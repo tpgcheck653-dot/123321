@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kết cấu thép cầu dẫn PBB</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--panel:light-dark(#f4f4f5,#1b1c1f);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#5b6068,#9a9fa7);--line:light-dark(#d8dadd,#2c2e33);--acc:#ff4f00;--sky:light-dark(#eef1f5,#0e0f11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;font-weight:600;line-height:1.1}
+header a{color:var(--acc);text-decoration:none;font-size:13px}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:7px 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;border-right:1px solid var(--line);text-align:left;line-height:1.25}
+.seg button:last-child{border-right:0}
+.seg button small{display:block;color:var(--mute);font-size:11px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#view{position:relative;background:var(--sky);min-height:0}
+#view canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;text-align:center;padding:20px;pointer-events:none}
+#hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mute);background:var(--bg);padding:3px 8px;border-radius:5px;opacity:.9;pointer-events:none}
+aside{border-left:1px solid var(--line);overflow:auto;padding:12px 14px;background:var(--bg)}
+aside h2{font-size:13px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+aside h2:first-child{margin-top:0}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kp div{background:var(--panel);border-radius:7px;padding:7px 9px}.kp b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.15}.kp span{font-size:11px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--mute);font-weight:500;text-align:right}
+td:first-child,th:first-child{text-align:left}
+tr.cat{cursor:pointer}tr.cat:hover td{background:var(--panel)}
+tr.off td{opacity:.38}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid #0003}
+.tek{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mute)}
+.tek span{display:inline-flex;align-items:center}
+.ctl{display:grid;gap:8px}
+.ctl label{display:grid;gap:3px;font-size:13px}
+.ctl label.row{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+#info{background:var(--panel);border-radius:8px;padding:9px 11px;font-size:13px;min-height:40px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0}
+#info dt{color:var(--mute)}#info dd{margin:0;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+body.embed header{display:none}
+@media(max-width:820px){body{overflow:auto;display:block}.app{grid-template-columns:1fr}#view{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Kết cấu thép cầu dẫn hành khách</h1></div>
+<div class="seg" id="models" role="group" aria-label="Chọn mã hiệu cầu"></div>
+<a id="back" href="index.html">‹ Về bản đồ PBB</a>
+</header>
+<div class="app">
+<div id="view"><div id="msg">Đang tải mô hình…</div><div id="hint">Kéo chuột để xoay · cuộn để thu phóng · bấm vào chi tiết để xem thông tin</div></div>
+<aside>
+<h2>Tổng quan</h2>
+<div class="kp" id="kp"></div>
+<h2>Phân loại chi tiết (bấm để ẩn/hiện)</h2>
+<table id="cats"><thead><tr><th>Nhóm</th><th>SL</th><th>Khối lượng</th></tr></thead><tbody></tbody></table>
+<p class="note">Phân loại tự động theo hình dạng và kích thước, vì tệp IFC không ghi tên cấu kiện. Khối lượng là ước tính theo thể tích × 7.850 kg/m³ (thép).</p>
+<h2>Hiển thị</h2>
+<div class="ctl">
+<label class="row"><span>Tô màu theo</span><span class="seg" id="cm"><button type="button" data-m="cat" aria-pressed="true">Nhóm</button><button type="button" data-m="tek" aria-pressed="false">Lớp màu Tekla</button></span></label>
+<label>Cắt dọc theo chiều dài cầu<input type="range" id="clip" min="0" max="100" value="100"></label>
+<label>Độ trong suốt<input type="range" id="alpha" min="15" max="100" value="100"></label>
+</div>
+<div id="tekl" class="tek" style="margin-top:8px"></div>
+<h2>Chi tiết đang chọn</h2>
+<div id="info">Bấm vào một chi tiết trong mô hình.</div>
+</aside>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search);
+if(Q.get('embed')){document.body.classList.add('embed')}
+const MODELS={'A2-383':{t:'A2-383',s:'2 đoạn ống · tối đa 38,3 m'},'A3-431':{t:'A3-431',s:'3 đoạn ống · tối đa 43,1 m'}};
+const CAT={beam:['Dầm, cột chính','#e8453c'],rod:['Thanh giằng, thanh nhỏ','#2d7ff0'],plate:['Bản mã, gusset','#f0a500'],panel:['Tấm sàn, vách lớn','#3aa77a'],block:['Chi tiết khối, cụm cơ khí','#8e5bd1'],bolt:['Bu lông, đai ốc, vòng đệm','#7a7f87']};
+const ORDER=['beam','rod','plate','panel','block','bolt'];
+let cur=null,meta=null,scene,camera,renderer,ctl,meshes={},pts=null,pos,idx,partsMesh=[],sel=null,selMesh=null,clipPl,off={},mode='cat',busy=0;
+const fmt=(n,d=0)=>n.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mass=m=>m>=1000?fmt(m/1000,1)+' t':fmt(m)+' kg';
+// ---------- chọn mã hiệu ----------
+$('models').innerHTML=Object.entries(MODELS).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="false">${v.t}<small>${v.s}</small></button>`).join('');
+$('models').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k)};
+// ---------- khung 3D ----------
+const view=$('view');
+renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;
+view.prepend(renderer.domElement);
+scene=new THREE.Scene();
+camera=new THREE.PerspectiveCamera(40,1,.1,500);
+ctl=new OrbitControls(camera,renderer.domElement);ctl.enableDamping=true;ctl.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0x667088,1.05));
+const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-15,25,18);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.6);dl2.position.set(20,8,-20);scene.add(dl2);
+clipPl=new THREE.Plane(new THREE.Vector3(1,0,0),0);
+const grid=new THREE.GridHelper(80,80,0x888888,0xbbbbbb);grid.material.transparent=true;grid.material.opacity=.35;scene.add(grid);
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(view);size();
+(function loop(){requestAnimationFrame(loop);ctl.update();renderer.render(scene,camera)})();
+// ---------- tải dữ liệu ----------
+async function gunzip(buf){
+  const h=new Uint8Array(buf,0,2);if(!(h[0]===0x1f&&h[1]===0x8b))return buf;
+  if(typeof DecompressionStream==='undefined')throw new Error('Trình duyệt chưa hỗ trợ giải nén. Hãy dùng Chrome, Edge hoặc Safari bản mới.');
+  const s=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(s).arrayBuffer();
+}
+async function load(k){
+  if(!MODELS[k]||busy)return;busy=1;cur=k;
+  document.querySelectorAll('#models button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $('msg').style.display='grid';$('msg').textContent='Đang tải mô hình '+k+'…';
+  history.replaceState(null,'','?'+new URLSearchParams({...Object.fromEntries(Q),model:k}));
+  try{
+    const r=await fetch('steel/'+k+'.bin.gz');if(!r.ok)throw new Error('Không tải được tệp mô hình ('+r.status+')');
+    const raw=await gunzip(await r.arrayBuffer());
+    build(raw);$('msg').style.display='none';
+  }catch(e){$('msg').textContent=e.message||String(e);console.error(e)}
+  busy=0;
+}
+function clearScene(){
+  Object.values(meshes).forEach(m=>{scene.remove(m);m.geometry.dispose()});meshes={};
+  if(pts){scene.remove(pts);pts.geometry.dispose();pts=null}
+  if(selMesh){scene.remove(selMesh);selMesh=null}sel=null;partsMesh=[];
+}
+function build(raw){
+  clearScene();
+  const dv=new DataView(raw),hl=dv.getUint32(0,true);
+  meta=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,hl)));
+  const o=4+hl,o4=o+((4-o%4)%4),nv=meta.nv,nt=meta.nt;
+  const q=new Uint16Array(raw,o4,nv*3);idx=new Uint32Array(raw,o4+Math.ceil(nv*6/4)*4,nt*3);
+  const lo=meta.lo,hi=meta.hi,cx=(lo[0]+hi[0])/2,cz=(lo[2]+hi[2])/2,fy=lo[1];
+  pos=new Float32Array(nv*3);
+  for(let i=0;i<nv;i++){pos[3*i]=lo[0]+q[3*i]/65535*(hi[0]-lo[0])-cx;pos[3*i+1]=lo[1]+q[3*i+1]/65535*(hi[1]-lo[1])-fy;pos[3*i+2]=lo[2]+q[3*i+2]/65535*(hi[2]-lo[2])-cz}
+  meta.off=[cx,fy,cz];
+  const P=meta.parts;
+  // theo nhóm: mỗi nhóm là một lưới, các chi tiết nằm liền nhau theo thứ tự tam giác
+  const by={};P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+  const colAttr=new Float32Array(nv*3);meta.colAttr=colAttr;
+  ORDER.filter(k=>k!=='bolt'&&by[k]).forEach(k=>{
+    const a=by[k],t0=a[0].t[0],t1=a[a.length-1].t[1];
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(colAttr,3));
+    g.setIndex(new THREE.BufferAttribute(idx.subarray(t0*3,t1*3),1));
+    g.computeBoundingSphere();g.computeBoundingBox();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,metalness:.25,roughness:.55,side:THREE.DoubleSide,clippingPlanes:[clipPl],transparent:true}));
+    m.userData={k,t0,list:a};meshes[k]=m;scene.add(m);a.forEach(p=>partsMesh.push(p));
+  });
+  // bu lông: điểm
+  const B=by.bolt||[],bp=new Float32Array(B.length*3);
+  B.forEach((p,i)=>{bp[3*i]=p.p[0]-cx;bp[3*i+1]=p.p[1]-fy;bp[3*i+2]=p.p[2]-cz});
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+  bg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(B.length*3),3));
+  pts=new THREE.Points(bg,new THREE.PointsMaterial({size:3,sizeAttenuation:false,vertexColors:true,clippingPlanes:[clipPl],transparent:true}));pts.userData={list:B};scene.add(pts);
+  // khung nhìn
+  const w=hi[0]-lo[0],h=hi[1]-lo[1],d=hi[2]-lo[2];
+  meta.dim=[w,h,d];
+  grid.position.set(0,0,0);grid.scale.setScalar(Math.max(1,w/60));
+  ctl.target.set(0,h*.45,0);
+  const R=Math.max(w,d,h)*1.05;camera.position.set(-R*.35,h*.5+R*.45,R*1.1);camera.near=R/200;camera.far=R*20;camera.updateProjectionMatrix();ctl.update();
+  off={};$('clip').value=100;$('alpha').value=100;setClip();setAlpha();
+  paint();panel();
+}
+// ---------- tô màu ----------
+function hex(c){return new THREE.Color(c)}
+function paint(){
+  const ca=meta.colAttr,P=meta.parts;
+  const tcol={};P.forEach(p=>tcol[p.c]=(tcol[p.c]||0)+1);
+  P.forEach(p=>{
+    const c=hex(mode==='cat'?CAT[p.k][1]:p.c);
+    if(p.k==='bolt')return;
+    for(let t=p.t[0];t<p.t[1];t++)for(let j=0;j<3;j++){const v=idx[t*3+j];ca[3*v]=c.r;ca[3*v+1]=c.g;ca[3*v+2]=c.b}
+  });
+  Object.values(meshes).forEach(m=>m.geometry.attributes.color.needsUpdate=true);
+  const bc=pts.geometry.attributes.color,B=pts.userData.list;
+  B.forEach((p,i)=>{const c=hex(mode==='cat'?CAT.bolt[1]:p.c);bc.setXYZ(i,c.r,c.g,c.b)});bc.needsUpdate=true;
+  const used=Object.entries(tcol).sort((a,b)=>b[1]-a[1]);
+  $('tekl').style.display=mode==='tek'?'flex':'none';
+  $('tekl').innerHTML=used.map(([c,n])=>`<span><i class="sw" style="background:${c}"></i>${fmt(n)}</span>`).join('');
+}
+// ---------- bảng thông tin ----------
+function panel(){
+  const P=meta.parts,tot=P.reduce((s,p)=>s+p.m,0),asm=new Set(P.map(p=>p.a)).size;
+  $('kp').innerHTML=`<div><b>${fmt(P.length)}</b><span>chi tiết</span></div><div><b>${fmt(asm)}</b><span>cụm lắp ráp</span></div><div><b>${fmt(tot/1000,1)} t</b><span>khối lượng ước tính</span></div>`
+   +`<div><b>${fmt(meta.dim[0],1)} m</b><span>dài</span></div><div><b>${fmt(meta.dim[2],1)} m</b><span>rộng</span></div><div><b>${fmt(meta.dim[1],1)} m</b><span>cao</span></div>`;
+  const s={};P.forEach(p=>{const c=s[p.k]=s[p.k]||{n:0,m:0};c.n++;c.m+=p.m});
+  $('cats').tBodies[0].innerHTML=ORDER.filter(k=>s[k]).map(k=>`<tr class="cat${off[k]?' off':''}" data-k="${k}"><td><i class="sw" style="background:${CAT[k][1]}"></i>${CAT[k][0]}</td><td>${fmt(s[k].n)}</td><td>${mass(s[k].m)}</td></tr>`).join('')
+   +`<tr><td><b>Tổng</b></td><td><b>${fmt(P.length)}</b></td><td><b>${mass(tot)}</b></td></tr>`;
+}
+$('cats').onclick=e=>{const r=e.target.closest('tr.cat');if(!r||!meta)return;const k=r.dataset.k;off[k]=!off[k];
+  if(k==='bolt'){pts.visible=!off[k]}else meshes[k].visible=!off[k];
+  r.classList.toggle('off',!!off[k]);if(sel&&sel.k===k&&off[k])pick(null)};
+$('cm').onclick=e=>{const b=e.target.closest('button');if(!b||!meta)return;mode=b.dataset.m;document.querySelectorAll('#cm button').forEach(x=>x.setAttribute('aria-pressed',x===b));paint()};
+function setClip(){if(!meta)return;const v=+$('clip').value/100,w=meta.dim[0];clipPl.normal.set(-1,0,0);clipPl.constant=-w/2+w*v}
+function setAlpha(){const a=+$('alpha').value/100;Object.values(meshes).forEach(m=>{m.material.opacity=a;m.material.depthWrite=a>.95});if(pts)pts.material.opacity=a}
+$('clip').oninput=setClip;$('alpha').oninput=setAlpha;
+// ---------- chọn chi tiết ----------
+const ray=new THREE.Raycaster();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),camera);
+  const vis=Object.values(meshes).filter(m=>m.visible);
+  const hits=ray.intersectObjects(vis,false).filter(h=>clipPl.distanceToPoint(h.point)>=0);
+  if(!hits.length){pick(null);return}
+  const h=hits[0],m=h.object,gt=m.userData.t0+h.faceIndex,a=m.userData.list;
+  let lo=0,hi=a.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(a[mid].t[0]<=gt)lo=mid;else hi=mid-1}
+  pick(a[lo]);
+});
+function pick(p){
+  if(selMesh){scene.remove(selMesh);selMesh.geometry.dispose();selMesh=null}
+  sel=p;
+  if(!p){$('info').textContent='Bấm vào một chi tiết trong mô hình.';return}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(idx.subarray(p.t[0]*3,p.t[1]*3),1));
+  selMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff4f00,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,clippingPlanes:[clipPl]}));scene.add(selMesh);
+  const same=meta.parts.filter(x=>x.a===p.a);
+  $('info').innerHTML=`<b><i class="sw" style="background:${CAT[p.k][1]}"></i>${CAT[p.k][0]}</b><dl><dt>Cụm lắp ráp</dt><dd>#${p.a} (${same.length} chi tiết, ${mass(same.reduce((s,x)=>s+x.m,0))})</dd><dt>Kích thước</dt><dd>${fmt(p.L)} × ${fmt(p.W)} × ${fmt(p.T)} mm</dd><dt>Khối lượng</dt><dd>${fmt(p.m,1)} kg (ước tính)</dd><dt>Số mặt</dt><dd>${fmt(p.f)}</dd><dt>Lớp màu Tekla</dt><dd><i class="sw" style="background:${p.c}"></i>${p.c}</dd></dl>`;
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')pick(null)});
+// ---------- khởi động ----------
+load(MODELS[Q.get('model')]?Q.get('model'):'A3-431');
+window.__steel={get meta(){return meta},load,pick,paint,THREE};
+</script>
+</body>
+</html>

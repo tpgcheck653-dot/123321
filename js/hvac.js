@@ -1,0 +1,77 @@
+(function(){
+/* Hệ thống HVAC (AHU, FCU, quạt): tra cứu thông số và vị trí trên bản vẽ. Dữ liệu: data/hvac.json; bản vẽ: hvac/pages/hX_Y.webp */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const FLN={PIT:'Tầng hầm kỹ thuật (PIT)',GF:'Tầng trệt (GF)','1F':'Tầng 1','2F':'Tầng 2','3F':'Tầng 3','4F':'Tầng 4',FLB:'Cầu ống lồng (FLB)'};
+const FLO=['PIT','GF','1F','2F','3F','4F','FLB'],TYO=['AHU','FCU','Quạt'];
+const LIM=60;
+let R=[],P={},loaded=null,built=false,lim=LIM,cur=null,vw=null;
+const src=k=>'hvac/pages/h'+k.replace(':','_')+'.webp';
+const ptitle=k=>{const p=P[k]||[];return {no:p[0]||k,vn:p[1]||'',en:p[2]||''}};
+function load(){if(!loaded)loaded=fetch('data/hvac.json').then(r=>r.json()).then(d=>{R=d.rows;P=d.pages;R.forEach((r,i)=>{r.i=i;r._s=nz([r.k,r.mo,r.boq,r.hs,r.kv,r.t].join(' '))})});return loaded}
+function filt(){
+ const q=nz($('#hq').value),t=$('#hty').value,f=$('#hfl').value,l=$('#hlo').value;
+ return R.filter(r=>(!t||r.t===t)&&(!f||r.fl===f)&&(!l||(l==='y')===(r.p.length>0))&&(!q||r._s.includes(q)));
+}
+function opts(){
+ const cnt=(k,v)=>R.filter(r=>r[k]===v).length,y=R.filter(r=>r.p.length).length;
+ $('#hty').innerHTML='<option value="">Loại: tất cả</option>'+TYO.filter(v=>cnt('t',v)).map(v=>`<option value="${esc(v)}">${esc(v)} · ${cnt('t',v)}</option>`).join('');
+ $('#hfl').innerHTML='<option value="">Tầng: tất cả</option>'+FLO.filter(v=>cnt('fl',v)).map(v=>`<option value="${esc(v)}">${esc(FLN[v])} · ${cnt('fl',v)}</option>`).join('');
+ $('#hlo').innerHTML=`<option value="">Vị trí trên bản vẽ: tất cả</option><option value="y">Đã tìm thấy · ${y}</option><option value="n">Chưa tìm thấy · ${R.length-y}</option>`;
+}
+function card(r){return `<button type="button" class="tcard" data-i="${r.i}"><span class="tc">${esc(r.k)}</span> <span>· ${esc(r.t)}</span> ${r.p.length?`<span class="tst ok">${r.p.length} bản vẽ</span>`:'<span class="tst wait">Chưa thấy trên bản vẽ</span>'}<small>${esc(FLN[r.fl]||r.fl)}${r.kv&&r.kv!==r.fl?' · '+esc(r.kv):''}</small><small>${esc(r.mo||r.boq||'')}${r.q!=null?' · SL '+esc(r.q):''}</small></button>`}
+function list(){
+ cur=null;vw=null;const rows=filt();
+ $('#hcnt').textContent=rows.length.toLocaleString('vi')+' / '+R.length.toLocaleString('vi')+' thiết bị';
+ $('#hres').innerHTML=rows.length?rows.slice(0,lim).map(card).join('')+(rows.length>lim?`<button type="button" class="btn" id="hmore" style="margin:8px 0">Xem thêm (còn ${(rows.length-lim).toLocaleString('vi')})</button>`:''):'<div class="empty">Không có thiết bị phù hợp.</div>';
+}
+const kv=a=>a.filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('');
+function sortPages(r){return r.p.map(([k,pts])=>({k,pts,t:ptitle(k)})).sort((a,b)=>(/^MẶT BẰNG/i.test(b.t.vn)?1:0)-(/^MẶT BẰNG/i.test(a.t.vn)?1:0))}
+function detail(i){
+ const r=R[i];cur=r;const pg=sortPages(r);
+ let h=`<div class="tdet"><button class="btn back" type="button" id="hback">← Danh sách thiết bị HVAC</button><div class="tc">${esc(r.k)} ${r.p.length?'<span class="tst ok">Có trên bản vẽ</span>':'<span class="tst wait">Chưa thấy trên bản vẽ</span>'}</div><h2>${esc(r.t)}${r.ty?' · '+esc(r.ty):''} · ${esc(FLN[r.fl]||r.fl)}</h2>`;
+ h+=`<dl class="tdl">${kv([['Mã thiết bị',r.k],['Loại',r.t+(r.ty?' · '+r.ty:'')],['Tầng',FLN[r.fl]||r.fl],['Khu vực',r.kv],['Model theo BOQ',r.boq],['Model đệ trình được duyệt',r.mo],['Số lượng',r.q],['Hồ sơ phê duyệt',r.hs],['Ghi chú',r.gc]])}</dl>`;
+ h+='<h3>Vị trí trên bản vẽ</h3>';
+ if(pg.length){h+=`<div class="chips" id="hpg">${pg.map((x,j)=>`<button type="button" class="chip${j?'':' on'}" data-j="${j}">${esc(x.t.no)}<small>${esc(x.t.vn)}${x.pts.length>1?' · '+x.pts.length+' vị trí':''}</small></button>`).join('')}</div><div id="hvw"></div><p class="hint">Vị trí thiết bị được khoanh và nhấp nháy. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to. Mặt bằng xếp trước, sơ đồ nguyên lý xếp sau.</p>`}
+ else h+='<p class="hint">Chưa tìm thấy mã này trên bản vẽ cơ khí (MVAC Volume 01, 02). Mã trên bản vẽ có thể được ghi khác hoặc tách dòng.</p>';
+ h+='</div>';$('#hres').innerHTML=h;$('#hcnt').textContent='';
+ $('#hback').onclick=list;
+ if(pg.length){openVw(pg,0);$('#hpg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#hpg .chip').forEach(c=>c.classList.toggle('on',c===b));openVw(pg,+b.dataset.j)}}
+ try{$('#sys-hvac').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+}
+function openVw(pg,j){
+ const box=$('#hvw'),L=pg[j];
+ box.innerHTML=`<div class="hbar"><button class="btn" data-z="out" type="button" aria-label="Thu nhỏ">−</button><button class="btn" data-z="fit" type="button">Vừa khung</button><button class="btn" data-z="in" type="button" aria-label="Phóng to">+</button><button class="btn" data-z="mk" type="button">Về vị trí</button><a class="btn" data-z="open" href="${src(L.k)}" target="_blank" rel="noopener">Mở ảnh gốc</a></div><div class="hvp" tabindex="0"><div class="hvi"><img alt="${esc(L.t.no+' '+L.t.vn)}" draggable="false"></div><div class="hld">Đang tải bản vẽ…</div></div><p class="hcap">${esc(L.t.no)} · ${esc(L.t.vn)}${L.t.en?' · '+esc(L.t.en):''}</p>`;
+ const pane=box.querySelector('.hvp'),iw=box.querySelector('.hvi'),im=iw.querySelector('img'),ld=box.querySelector('.hld');
+ let s=1,x=0,y=0,s0=1,NW=0,NH=0;
+ const apply=()=>{iw.style.transform=`translate(${x}px,${y}px) scale(${s})`;iw.querySelectorAll('.hmk').forEach(m=>m.style.transform=`scale(${1/s})`)};
+ const clamp=()=>{const W=pane.clientWidth,H=pane.clientHeight,w=NW*s,h=NH*s;x=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,x));y=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,y))};
+ const zoomAt=(ns,cx,cy)=>{ns=Math.min(Math.max(ns,s0*.9),3);x=cx-(cx-x)*ns/s;y=cy-(cy-y)*ns/s;s=ns;clamp();apply()};
+ const fit=()=>{const W=pane.clientWidth,H=pane.clientHeight;s0=s=Math.min(W/NW,H/NH);x=y=0;clamp();apply()};
+ const goMk=()=>{if(!L.pts.length){fit();return}const W=pane.clientWidth,H=pane.clientHeight,ns=Math.min(Math.max(s0*4,.55),1.6),p=L.pts[0];s=ns;x=W/2-p[0]*NW*s;y=H/2-p[1]*NH*s;clamp();apply()};
+ im.onload=()=>{NW=im.naturalWidth;NH=im.naturalHeight;iw.style.width=NW+'px';iw.style.height=NH+'px';ld.remove();
+  L.pts.forEach(p=>{const m=document.createElement('div');m.className='hmk';m.style.left=p[0]*100+'%';m.style.top=p[1]*100+'%';iw.appendChild(m)});fit();goMk()};
+ im.onerror=()=>{ld.textContent='Không tải được bản vẽ.'};
+ im.src=src(L.k);
+ box.querySelector('.hbar').onclick=e=>{const b=e.target.closest('[data-z]');if(!b||b.dataset.z==='open')return;const W=pane.clientWidth/2,H=pane.clientHeight/2,z=b.dataset.z;if(z==='in')zoomAt(s*1.5,W,H);else if(z==='out')zoomAt(s/1.5,W,H);else if(z==='fit')fit();else goMk()};
+ pane.addEventListener('wheel',e=>{e.preventDefault();const r=pane.getBoundingClientRect();zoomAt(s*(e.deltaY<0?1.2:1/1.2),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ const pt=new Map();let d0=0,sd=0;
+ pane.addEventListener('pointerdown',e=>{pane.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const a=[...pt.values()];d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);sd=s}});
+ pane.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId);
+  if(pt.size===1){x+=e.clientX-o[0];y+=e.clientY-o[1];clamp();apply()}
+  else if(pt.size===2){pt.set(e.pointerId,[e.clientX,e.clientY]);const a=[...pt.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),r=pane.getBoundingClientRect();if(d0)zoomAt(sd*d/d0,(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top)}
+  pt.set(e.pointerId,[e.clientX,e.clientY])});
+ const up=e=>{pt.delete(e.pointerId)};pane.addEventListener('pointerup',up);pane.addEventListener('pointercancel',up);
+ window.addEventListener('resize',()=>{if(NW)fit()},{once:true});
+}
+function build(){
+ if(built)return;built=true;
+ opts();
+ let tm;$('#hq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{lim=LIM;list()},180)});
+ ['#hty','#hfl','#hlo'].forEach(s=>$(s).addEventListener('change',()=>{lim=LIM;list()}));
+ $('#hres').addEventListener('click',e=>{const c=e.target.closest('.tcard');if(c){detail(+c.dataset.i);return}if(e.target.closest('#hmore')){lim+=LIM;list()}});
+ list();
+}
+window.hvacInit=function(){load().then(build).catch(()=>{$('#hres').innerHTML='<div class="empty">Không tải được dữ liệu HVAC.</div>'})};
+})();

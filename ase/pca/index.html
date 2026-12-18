@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiết bị cấp khí lạnh PCA</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--panel:light-dark(#f4f4f5,#1b1c1f);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#5b6068,#9a9fa7);--line:light-dark(#d8dadd,#2c2e33);--acc:#ff4f00;--ok:light-dark(#157a4a,#4cc68a);--mk:light-dark(#fff1a8,#5a4d00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{padding:16px 20px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0;font-weight:600}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px;max-width:70ch}
+.kpi{display:flex;gap:22px;flex-wrap:wrap}.kpi div{display:grid}.kpi b{font-size:24px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mute)}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+nav button{font:inherit;font-size:14px;padding:9px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+main{padding:16px 20px 40px;max-width:1500px;margin:0 auto}
+section[hidden]{display:none}
+h2{font-size:17px;margin:22px 0 8px;font-weight:600}h2:first-child{margin-top:0}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.card{background:var(--panel);border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=search],select{font:inherit;font-size:15px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;max-width:520px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.row select{width:auto}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;background:var(--acc);color:#fff}
+.pill.g{background:var(--ok)}.pill.m{background:var(--line);color:var(--mute)}
+.stands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.st{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.st b{font-size:16px}.st div{display:flex;gap:4px;margin-top:5px}
+.st.hl{outline:2px solid var(--acc)}
+
+.mapw{border:1px solid var(--line);border-radius:10px;overflow:auto;background:#fff;max-height:78vh}
+.mapw .in{position:relative;min-width:820px}.mapw img{display:block;width:100%;height:auto;opacity:.5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mapw{background:#0e0f11}:root:not([data-theme=light]) .mapw img{filter:invert(1) brightness(.85);opacity:.45}}
+:root[data-theme=dark] .mapw{background:#0e0f11}:root[data-theme=dark] .mapw img{filter:invert(1) brightness(.85);opacity:.45}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;gap:2px;align-items:center;padding:2px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);box-shadow:0 1px 4px #0003}
+.pin b{font-size:11px;padding:0 3px;font-variant-numeric:tabular-nums}.pin.no{opacity:.55}
+.pin button{font:inherit;font-size:10px;font-weight:700;border:0;border-radius:10px;min-width:22px;height:20px;padding:0 4px;cursor:pointer;color:#111;background:var(--k)}
+.pin button:hover,.pin button.on{outline:2px solid var(--ink)}
+.pin.dim{opacity:.18}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.leg span{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.sq{display:inline-block;width:13px;height:13px;border-radius:4px;background:var(--k);border:1px solid #0004}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;background:var(--k);color:#111;white-space:nowrap}
+tr.u{cursor:pointer}tr.u:hover td{background:var(--panel)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--bg);color:var(--ink);width:min(1180px,96vw);max-height:94vh}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.dh b{font-size:16px}
+.dh button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 12px;cursor:pointer}
+.db{display:grid;grid-template-columns:300px minmax(0,1fr);height:min(680px,78vh)}.db dl{margin:0;padding:12px 14px;overflow:auto;border-right:1px solid var(--line)}
+.db dt{font-size:12px;color:var(--mute);margin-top:8px}.db dd{margin:0}.db iframe{width:100%;height:100%;border:0}
+@media(max-width:800px){.db{grid-template-columns:1fr;height:auto}.db dl{border-right:0;border-bottom:1px solid var(--line)}.db iframe{height:70vh}}
+.sup{display:grid;gap:3px}
+a{color:var(--acc)}
+.err{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--bg)}
+.err h3{margin:0;font-size:15px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.err code{background:var(--panel);padding:1px 7px;border-radius:5px;font-size:13px}
+.err ol,.err ul{margin:6px 0 4px;padding-left:20px}.err p{margin:4px 0}
+.err .m{font-size:12px;color:var(--mute)}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
+summary{padding:10px 14px;cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center}
+summary small{color:var(--mute);font-weight:400}
+details .in{padding:0 14px 12px}
+details h4{margin:12px 0 4px;font-size:14px}
+details ol{margin:4px 0;padding-left:22px}details li{margin:3px 0}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.doc{display:block;border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.doc:hover{border-color:var(--acc)}.doc b{display:block}.doc small{color:var(--mute)}
+.hit{border-bottom:1px solid var(--line);padding:8px 0}.hit a{font-weight:600}.hit p{margin:3px 0 0;font-size:14px}
+mark{background:var(--mk);color:inherit;border-radius:2px}
+.empty{color:var(--mute);padding:14px 0}
+@media(max-width:700px){main{padding:12px}nav{padding:8px 8px 0}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Thiết bị cấp khí lạnh PCA</h1><p>ITW GSE 3500 (Pre-Conditioned Air) và cuộn ống Air Coil AHR của hệ ASE. Thông số, vị trí, mã lỗi, quy trình nghiệm thu và tra cứu trong sổ tay gốc, có dẫn số trang.</p></div>
+<div class="kpi" id="kpi"></div>
+</header>
+<nav role="tablist" id="tabs">
+<button role="tab" data-t="spec" aria-selected="true">Thông số</button>
+<button role="tab" data-t="pos" aria-selected="false">Vị trí lắp đặt</button>
+<button role="tab" data-t="err" aria-selected="false">Mã lỗi</button>
+<button role="tab" data-t="mt" aria-selected="false">Bảo trì</button>
+<button role="tab" data-t="tc" aria-selected="false">Nghiệm thu T&amp;C</button>
+<button role="tab" data-t="doc" aria-selected="false">Tài liệu và tra cứu</button>
+</nav>
+<main>
+<section id="p-spec"></section>
+<section id="p-pos" hidden></section>
+<section id="p-err" hidden></section>
+<section id="p-mt" hidden></section>
+<section id="p-tc" hidden></section>
+<section id="p-doc" hidden></section>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const pdf=(id,p)=>'../../'+D.docs[id].f+(p?'#page='+p:'');
+let D=null,TX=null;
+/* ---------- dữ liệu trình bày tay từ tài liệu ---------- */
+const WARN=[['Cooling Module X Warning','VFD A11 (CM X)','Xem bảng trạng thái module làm lạnh bên dưới'],['Filter Clogged','Filter Guard S3','Kiểm tra bộ lọc, vệ sinh hoặc thay nếu cần'],['Condensate Pump Failure','Cầu chì bơm F5/F6','Kiểm tra bơm nước ngưng, vệ sinh hoặc thay nếu cần'],['Pre-Fuse Current Reached','Cảm biến dòng T2','Giảm tải PCA nếu có thể; kiểm tra dòng đầu vào và cài đặt cầu chì'],['Cabin sensor too hot or defective','Cảm biến cabin S11','Kiểm tra cảm biến cabin, thay nếu cần']];
+const CM=[['1','1','Dòng IGBT quá cao','Kiểm tra chạm chập máy nén'],['2','2','Nhiệt độ IGBT cao','Kiểm tra quạt VFD, thay VFD hoặc quạt'],['3','4','Dòng cao, I > 110 A','Kiểm tra máy nén và lượng gas lạnh'],['4','8','Nhiệt độ máy nén cao','Kiểm tra dàn nóng có bị cản gió'],['5','16','Lỗi sưởi cacte','Đo điện trở sưởi (khoảng 4 Ω)'],['6','32','Áp suất hút thấp','Kiểm tra thiếu gas lạnh'],['7','64','Áp suất đẩy cao','Kiểm tra quạt dàn nóng và dàn nóng'],['8','128','Điện áp DC quá thấp/cao hoặc lỗi watchdog','Kiểm tra điện áp DC của VFD (đo khi đang chạy); cài lại hoặc cập nhật phần mềm VFD; kiểm tra bo điều khiển VFD'],['9','256','Máy nén không khởi động (tần số dưới 10 Hz)','Kiểm tra CAN-bus, VFD và dây'],['10','512','Máy nén không chạy (tần số trên 10 Hz, dòng dưới 15 A hoặc chênh áp dưới 1 bar)','Kiểm tra dòng, cảm biến áp suất và dây'],['11','1024','Module không hoạt động','VFD không phản hồi; kiểm tra CAN bus, VFD và dây'],['-','2048','Nhiệt độ ra của sưởi cao','Kiểm tra TR2, contactor Q10 hoặc thanh sưởi (kèm mã lỗi 4300)'],['-','4096','Dòng máy nén cao khi sưởi','Kèm mã lỗi 4500'],['-','8192','Cập nhật phần mềm VFD thất bại','Kèm mã lỗi 6000'],['-','16384','Chưa chọn hoặc chọn sai môi chất lạnh','Cài lại dipswitch SW3 trên VFD']];
+const TEST={
+ pca:{doc:'672615BB',title:'PCA ITW GSE 3500',sec:[
+  ['Kiểm tra bên ngoài',['Vỏ tủ có hư hỏng cơ khí, trầy sơn không','Đủ phụ kiện (ốc xiết cáp, chi tiết gá)','Ống PCA lắp đúng','Đường thoát nước ngưng lắp đúng','Có sổ tay và sơ đồ','Cáp nguồn đầu vào lắp đúng','Có nối đất','Bảng điều khiển từ xa lắp đúng','Cảm biến cabin (nếu có)','Cảm biến cầu (nếu có)','Dây điều khiển từ xa (nếu có)','Kết nối truyền thông dữ liệu (nếu có)']],
+  ['Sấy máy nén',['PCA phải được cấp điện và ở chế độ chờ đủ 24 giờ trước khi chạy thử chức năng']],
+  ['An toàn trước khi thử',['Kéo ống PCA ra hết, bảo đảm đầu ống không quật được khi máy chạy; hoặc thử khi chưa nối ống']],
+  ['Thử chức năng',['Cập nhật phần mềm nếu có bản mới, ghi số và phiên bản','Cắm USB có sẵn tệp usblog.txt vào màn hình','Đặt Service Mode: bật; quạt chính 35 Hz; tắt sưởi, quạt dàn nóng, tần số module lạnh, bơm nước ngưng, hot gas bypass','Đo điện áp vào ở chế độ chờ theo nhãn máy (+15% / -10%)','Thử nút dừng khẩn cấp và thông tin trên màn hình','Nếu có cuộn ống: đặt Hose Interlock = Active, thử nút điều khiển từ xa, máy chỉ sẵn sàng khi ống đã kéo ra','Nếu có van gió ở cửa ra số 2: thử theo Hose Interlock hoặc theo loại tàu bay (Cat. E/Jumbo)','Thử hộp điều khiển từ xa và đèn báo','Thử tín hiệu liên động cầu (nếu có)','Chạy quạt chính, ghi công suất tác dụng và biểu kiến (gần bằng nhau, nếu lệch là sai thứ tự pha)','Kiểm tra cảm biến nhiệt độ môi trường, cửa ra và từng module lạnh','Kiểm tra áp suất, nhiệt độ từng module lạnh, ghi giá trị trung bình','Nếu có sưởi: đặt 50% công suất, so với công suất đầu vào khi chưa sưởi: PCA150 cộng 36 ±4 kW, PCA210 cộng 60 ±7 kW']],
+  ['Thử máy nén',['Thử khi đã tháo ống (hoặc tháo đầu nối 8 inch và côn thu)','Chạy từng module ở 50 Hz trong 15 phút, bắt đầu từ module 1','Áp suất hút phải trong khoảng 4 đến 11,5 bar; chỉnh quạt chính từng 2 Hz nếu ngoài khoảng','Với module có van HGBP: bật van và kiểm tra nhiệt độ hút tăng trong 90 giây','Dừng máy, đặt Service Mode về Disabled']],
+  ['Thử tùy chọn',['Cảm biến cabin: chế độ tự động hiển thị đúng nhiệt độ cabin; máy chỉ sẵn sàng khi cảm biến rời khỏi giá đỡ','RS-485: đặt địa chỉ JBUS slave theo yêu cầu','TCP/IP: đặt địa chỉ JBUS và địa chỉ IP theo yêu cầu','Van gió cầu: đặt nhiệt độ làm mát 22 °C, sưởi 19 °C, hẹn giờ 1440 phút (mặc định); thử nút Start/Stop trên bảng điều khiển cầu, van gió mở/đóng đúng, phản hồi nhiệt độ cầu']],
+  ['Chỉnh lần cuối',['Chọn Selectable Aircraft/Modes theo yêu cầu tại chỗ','Gate Configuration: 1 PCA = Single, 2 PCA = Dual','Max. Prefuse Current theo cầu chì thực tế','Đặt đồng hồ thời gian thực theo giờ địa phương; Customer ID theo số cổng','Kéo ống ra thẳng nhất, chọn loại tàu bay nhỏ nhất, chạy chế độ sưởi (hoặc thông gió nếu không có sưởi), ghi áp suất ra rồi đặt Hose compensation ở mức thấp kế tiếp','Cuốn ống vào, để máy luôn có điện','Rút USB, nén tệp log và lưu cùng bản sao biên bản']]]},
+ ahr:{doc:'674511B',title:'Cuộn ống Air Coil AHR',sec:[
+  ['Kiểm tra bên ngoài',['Có sổ tay và sơ đồ','Cáp nguồn 50/60 Hz lắp đúng','Có nối đất vào cực đất','Dây điều khiển nối vào X1 và X2 lắp đúng','Ống cấp khí lắp đúng']],
+  ['Thử chức năng',['Đầu nối/khớp xoay ống PCA hoạt động đúng','Điều khiển và chỉ báo không dây hoạt động đúng','Khi ống cuốn hết (phát hiện băng phản quang): giữ đồng thời nút Hose In và Out 10 giây để đặt lại chiều dài ống','Điện áp điều khiển tại G1: 25 ±0,1 VDC','Thử các cực I/O X1 và X2','Đèn xanh báo hiệu (nếu X2:10-12 nối với PCA)','Tang cuốn quay êm, gồm ổ bi, bánh vít và cơ cấu dẫn ống','Công tắc hành trình ống (cảm biến quang/tiệm cận và đĩa điều khiển) chỉnh đúng, chạy đúng','Nếu có giá treo xoay phía trên: chỉnh và khóa theo thực tế sử dụng']],
+  ['Thử tùy chọn',['Hộp điều khiển từ xa hoạt động đúng']],
+  ['Chỉnh lần cuối',['Có silicone ở các tấm chắn thời tiết bằng cao su','Tất cả dây đất đã nối vào tủ']]]}
+};
+/* ---------- khởi động ---------- */
+fetch('../../data/pca.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#p-spec').innerHTML='<p class="empty">Không tải được dữ liệu PCA.</p>'});
+function init(){
+ const n1=D.units.filter(u=>u.arm==='L1').length;
+ $('#kpi').innerHTML=`<div><b>${D.units.length}</b><span>bộ PCA (${D.units.length-n1} nhánh L2, ${n1} nhánh L1)</span></div><div><b>32</b><span>vị trí đỗ</span></div><div><b>${Object.keys(D.docs).length}</b><span>tài liệu gốc</span></div>`;
+ spec();pos();err();mt();tc();doc();
+ const go=t=>{document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['spec','pos','err','mt','tc','doc'].forEach(k=>$('#p-'+k).hidden=k!==t);try{history.replaceState(null,'','#'+t)}catch(e){}};
+ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+ const h=location.hash.slice(1);if(['spec','pos','err','mt','tc','doc'].includes(h))go(h);
+}
+/* ---------- bảo trì ---------- */
+function mt(){
+ const L=(a)=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ const S=[
+ ['Ba cấp bảo trì','MT-SETUP',[ 'Cấp Operator: kiểm tra hằng ngày, không cần dụng cụ.','Cấp Advanced: kỹ thuật viên có kiến thức điện và điều hòa, được đào tạo, dùng PCA Tool Box, thay thế theo module, không mở mạch lạnh.','Cấp Expert: kỹ thuật viên lạnh có chứng chỉ, dùng bộ Cool Kit, được xử lý môi chất. Khi liên hệ ITW GSE cần số S/N của PCA và mã module làm lạnh.']],
+ ['Hằng ngày (cấp Operator)','MT-DAILY',['Kiểm tra ống gió: rò rỉ, hư hỏng, kẹp lỏng.','Kiểm tra giỏ ống, cuộn thu ống và hố chứa ống.','Xem cảm biến nhiệt độ cabin trên màn hình.']],
+ ['Hằng tháng','MT-MONTHLY',['Cửa và tấm vỏ đóng chắc.','Bu lông giá treo và chân đế siết chặt (có lò xo lá).','Lọc gió không bị nghẹt.','Ống thoát nước ngưng không bị gập.','Trạm điều khiển từ xa hoạt động.','Nếu để chờ lâu: chạy 2 phút ở chế độ thông gió.','Nghe tiếng quạt chính để phát hiện bất thường.']],
+ ['Trước mùa làm lạnh (mùa xuân, 2 lần/năm nếu dùng quanh năm; 29 bước)','MT-COOL',['Cô lập nguồn, kiểm tra cáp và dây điện.','Kiểm tra giảm chấn rung, kiểm tra biến tần.','Rửa dàn bằng nước áp thấp, vệ sinh khay nước ngưng.','Kính quan sát môi chất: xanh là tốt, vàng là có ẩm. Kiểm tra mức dầu máy nén.','Thử cảm biến khói và liên động (giỏ ống, cầu dẫn PBB).','Thử cảm biến áp suất khí: vặn ống tới khoảng 5000 Pa thì quạt giảm tốc.','Thử 4 bơm nước ngưng.','Thử báo nghẹt lọc ở mức tắc 90%.','Cuối cùng khóa lại Service Mode bằng công tắc DIP.']],
+ ['Trước mùa sưởi (mùa thu)','MT-HEAT',['Kiểm tra điện tương tự mùa làm lạnh, vệ sinh thanh sưởi.','Chạy chế độ sưởi với nhiệt độ ra 40 °C; lưu lượng tàu thân hẹp khoảng 4500 m³/h.','Cảm biến cabin yêu cầu chênh lệch ít nhất 3 °C giữa điểm đặt làm lạnh và sưởi.']],
+ ['Lỗi RCM, đo cách điện máy nén','MT-RCM',['Chờ 5 phút cho tụ xả điện, cắt nguồn.','Dùng megger tối đa 1000 VDC đo từng pha U, V, W của máy nén với đất; giá trị đúng trên 10 MΩ.','Phần sưởi đo tương tự qua thanh cái âm chung.','RCM gồm biến dòng T7 và rơ le A5 (đầu X6 9-10).']],
+ ['Ghi dữ liệu và Service Tool','USB-LOG',['Ghi log USB: định dạng USB, chép tệp "usblog" vào, cắm vào bo màn hình, gửi dữ liệu về support@itwgse.com khi cần hỗ trợ.','Service Tool (Windows): đọc dữ liệu trực tiếp và đã lưu, hộp đen, nhật ký công suất; chỉnh giá trị cài đặt. Kết nối TCP/IP chỉ dùng để cập nhật cài đặt.','Bộ cài .msi và setup.exe không đưa vào trang web này; dùng bản từ ITW GSE.']]
+ ];
+ $('#p-mt').innerHTML=`<h2>Bảo trì PCA và Air Coil</h2><p class="note">Tóm tắt tiếng Việt từ bộ tài liệu đào tạo ITW GSE (bản cũ ghi thương hiệu AXA Power / ITW GSE). Khi thực hiện cần đối chiếu tài liệu gốc ở mỗi mục.</p>`+S.map((x,i)=>`<details${i<2?' open':''}><summary>${esc(x[0])} <small><a href="${pdf(x[1])}" target="_blank" rel="noopener">${esc(D.docs[x[1]].t)}</a></small></summary><div class="in">${L(x[2])}</div></details>`).join('');
+}
+/* ---------- thông số ---------- */
+function spec(){
+ const M=D.models;
+ $('#p-spec').innerHTML=`<h2>Dòng ITW GSE 3500 (loại AEF)</h2>
+ <p class="note">Tài liệu gửi kèm chưa ghi mã loại (Type) và số serial của từng bộ đang lắp tại Long Thành. Các cột dưới là toàn dòng sản phẩm, nguồn: sổ tay 572.610CB mục 5.2, trang 48.</p>
+ <div class="tw"><table><thead><tr><th>Mã loại</th><th class="n">Máy nén (tấn)</th><th class="n">Lưu lượng (kg/phút)</th><th class="n">Lưu lượng (lb/phút)</th><th class="n">Khối lượng (kg)</th><th class="n">Sưởi tùy chọn (kW)</th><th>Dòng điện vào (A)</th></tr></thead><tbody>${M.map(r=>`<tr><td><b>${esc(r[0])}</b></td>${r.slice(1,6).map(x=>`<td class="n">${esc(x)}</td>`).join('')}<td>${esc(r[6])}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Áp suất ra 10.000 Pa (40 inH₂O). Điện áp vào: 3x400 V 50 Hz (CE) hoặc 3x480 V 60 Hz (UL). Số module làm lạnh: 2 (150/2 và 150/2X), 3 (210/3), 4 (210/4).</p>
+ <div class="grid" style="margin-top:14px">
+ <div class="card"><h3>Dữ liệu chung PCA <small class="note">(trang 47)</small></h3><table><tbody>
+ ${[['Nhiệt độ cấp khí','Xuống tới 0 °C (tùy nhiệt độ môi trường, độ ẩm, lưu lượng)'],['Điện áp, sai số','±10%; hệ số công suất > 0,97 ở tải 100%'],['Chỉnh lưu','12 xung; méo dòng < 10%'],['Kết cấu','Khung thép bắt bu lông, ống gió inox, sơn RAL7035'],['Nhiệt độ làm việc','-30 đến +50 °C, độ ẩm 10 đến 100% không ngưng'],['Độ ồn','< 85 dB(A) tại 4,6 m'],['Cấp bảo vệ','IP54 (tủ điện), dùng ngoài trời'],['Môi chất lạnh','R410A 8,9 kg hoặc R454B 8,6 kg mỗi module (xem nhãn máy)'],['MTTR','Điển hình 20 phút']].map(r=>`<tr><th style="position:static;width:38%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Cuộn ống Air Coil AHR-150 <small class="note">(sổ tay 574.510BB, trang 21 và 22)</small></h3><table><tbody>
+ ${[['Nguồn','400 đến 480 V ±10%, 50/60 Hz, dòng 6 A'],['Ống','Tang cuốn tối đa 30 m (ống tùy chọn)'],['Động cơ','Hộp số bánh vít 1,1 kW (tự hãm); biến tần 1,5 kW'],['Tốc độ cuốn','30 m/phút'],['Điều khiển','Tín hiệu vào 16 đến 30 VDC; tiếp điểm ra tối đa 250 VAC / 30 VDC, 2 A; ghép với mọi loại PCA qua tiếp điểm khô'],['Điều khiển từ xa','Không dây 2,4 GHz, pin 3 x AAA (khoảng 100 giờ), IP67'],['Kích thước, khối lượng','1206 x 1314 x 1298 mm; 190 kg không kèm ống'],['Bảo vệ','Quá tải động cơ khi ống kẹt; lỗi biến tần (ngắn mạch, quá tải, quá nhiệt)']].map(r=>`<tr><th style="position:static;width:30%">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div></div>
+ <h2>Bảng mã loại và mã hàng (24 biến thể)</h2>
+ <div class="row"><input type="search" id="rq" placeholder="Lọc theo mã, tiêu chuẩn, môi chất… ví dụ 150/2X, UL, R454B" aria-label="Lọc mã loại"></div>
+ <div class="tw"><table id="rt"><thead><tr><th>Mã loại</th><th>Tiêu chuẩn</th><th>Môi chất</th><th class="n">Máy nén (tấn)</th><th class="n">Số module</th><th>Sưởi</th><th>Mã hàng</th><th>Sơ đồ điện</th></tr></thead><tbody></tbody></table></div>
+ <p class="note">Nguồn: sổ tay 572.610CB, trang 5. Mã có hậu tố I hoặc II là máy có quản lý công suất thông minh (IPM).</p>`;
+ const rt=()=>{const q=norm($('#rq').value);$('#rt').tBodies[0].innerHTML=D.ratings.filter(r=>!q||q.split(/\s+/).every(t=>norm(r.join(' ')).includes(t))).map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Không có biến thể nào khớp.</td></tr>'};
+ $('#rq').oninput=rt;rt();
+}
+/* ---------- vị trí ---------- */
+const ST={m:['Đã lắp đặt cơ khí','#c9a227'],k:['Đã kéo điện','#4b8fe0'],h:['Hoàn tất, chưa T&C','#f07a1a'],t:['Đang T&C','#ffe14d'],ok:['Đã T&C','#3fb56b'],x:['Chưa cập nhật','#b4b8be']};
+const TY={'PCA 210/3':'210/3','PCA 210/4':'210/4','PCA 150/2':'150/2'};
+function pos(){
+ const U=D.units,cnt={};U.forEach(u=>cnt[u.st]=(cnt[u.st]||0)+1);
+ const d=D.status.date.split('-').reverse().join('/');
+ const gl=k=>U.filter(u=>u.st===k).map(u=>u.g+(u.both?'-'+u.arm:'')).join(', ')||'—';
+ const ty={};U.forEach(u=>ty[u.pca]=(ty[u.pca]||0)+1);
+ $('#p-pos').innerHTML=`<h2>Vị trí lắp đặt PCA trên mặt bằng</h2>
+ <p class="note">${U.length} bộ PCA ở 32 vị trí đỗ (nhánh L2 và L1 của cầu dẫn). Trạng thái theo ${esc(D.status.src)}. Bấm L1 hoặc L2 trên bản vẽ để xem cấu hình và mô hình 3D.</p>
+ <div class="leg">${Object.entries(ST).map(([k,v])=>`<span><i class="sq" style="--k:${v[1]}"></i>${v[0]} <b>${cnt[k]||0}</b></span>`).join('')}</div>
+ <div class="row"><input type="search" id="pq" placeholder="Lọc: số vị trí, L1/L2, 210/3, 150/2, 210/4, hoặc trạng thái" aria-label="Lọc"></div>
+ <div class="mapw"><div class="in" id="pmap"><img src="../pbb/img/layout.jpg" alt="Mặt bằng vị trí đỗ" width="2031" height="1252"></div></div>
+ <h2>Tiến độ PCA (${d})</h2>
+ <div class="tw"><table><thead><tr><th>Trạng thái</th><th class="n">Số bộ</th><th>Vị trí</th></tr></thead><tbody>${['m','k','h','t','ok','x'].map(k=>`<tr><td><span class="tag" style="--k:${ST[k][1]}">${ST[k][0]}</span></td><td class="n">${cnt[k]||0}</td><td>${gl(k)}</td></tr>`).join('')}<tr><td><b>Tổng</b></td><td class="n"><b>${U.length}</b></td><td>${Object.entries(ty).map(([k,v])=>k+': '+v).join(' · ')}</td></tr></tbody></table></div>
+ <h2>Bảng cấu hình theo vị trí</h2>
+ <div class="tw"><table id="ut"><thead><tr><th>Vị trí</th><th>Cầu dẫn</th><th>Loại cổng</th><th>PCA</th><th class="n">GPU</th><th class="n">Air Coil</th><th class="n">PWS</th><th class="n">Cao rotunda (mm)</th><th>Bản vẽ</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+ <p class="note">Bản vẽ: ${Object.entries(D.cfg).map(([k,v])=>k+' = '+esc(v)).join('; ')}. Các thông số cầu, loại PCA, GPU, Air Coil, PWS lấy từ bảng của bản vẽ lắp đặt SDS-0134 (trang 9 và 10).</p>
+ <p class="note">Nhánh L1 không có PCA tại ${D.nopca.length} cầu: ${D.nopca.map(x=>x.g+'-'+x.arm).join(', ')}.</p>
+ <dialog id="pd"><div class="dh"><b id="pdt"></b><button type="button" id="pdx">Đóng</button></div><div class="db"><dl id="pdl"></dl><iframe id="pdf3" title="Mô hình 3D PCA" loading="lazy"></iframe></div></dialog>`;
+ fetch('../pbb/pbb.json').then(r=>r.json()).then(P=>{
+  $('#pmap').insertAdjacentHTML('beforeend',P.stands.map(s=>{const us=U.filter(u=>u.g===s.st).sort((a,b)=>a.arm<b.arm?-1:1);
+   return `<div class="pin${us.length?'':' no'}" data-g="${s.st}" style="left:${s.x}%;top:${s.y}%" title="Vị trí ${s.st}${us.length?'':' (chưa có PCA)'}"><b>${String(s.st).padStart(2,'0')}</b>${us.map(u=>`<button type="button" data-g="${u.g}" data-a="${u.arm}" style="--k:${ST[u.st][1]}" title="${u.pca} · ${ST[u.st][0]}">${u.arm}</button>`).join('')}</div>`}).join(''));
+  draw()}).catch(()=>{$('#pmap').insertAdjacentHTML('beforeend','<p class="empty">Không tải được tọa độ vị trí.</p>')});
+ const key=u=>norm([u.g,u.arm,u.pca,u.pbb,u.gt,ST[u.st][0],u.dwg].join(' '));
+ function draw(){const q=norm($('#pq').value).trim(),hit=u=>!q||q.split(/\s+/).every(t=>/^\d+$/.test(t)?String(u.g)===t:key(u).includes(t));
+  const L=U.filter(hit);
+  $('#ut').tBodies[0].innerHTML=L.map(u=>`<tr class="u" data-g="${u.g}" data-a="${u.arm}"><td><b>${u.g}</b> ${u.arm}</td><td>${esc(u.pbb)}<br><small>${u.len/1000} m</small></td><td>${u.gt}</td><td>${u.pca}</td><td class="n">${u.gpu}</td><td class="n">${u.coil}</td><td class="n">${u.pws}</td><td class="n">${u.h}</td><td>${u.dwg}</td><td><span class="tag" style="--k:${ST[u.st][1]}">${ST[u.st][0]}</span></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Không có bộ nào khớp.</td></tr>';
+  const gs=new Set(L.map(u=>u.g+u.arm));document.querySelectorAll('#pmap .pin').forEach(p=>p.classList.toggle('dim',!!q&&![...p.querySelectorAll('button')].some(b=>gs.has(b.dataset.g+b.dataset.a))))}
+ $('#pq').oninput=draw;
+ const open=(g,a)=>{const u=U.find(x=>x.g==g&&x.arm===a);if(!u)return;
+  $('#pdt').textContent='Vị trí '+u.g+' · nhánh '+u.arm+' · '+u.pca;
+  $('#pdl').innerHTML=[['Cầu dẫn',u.pbb+' ('+u.len/1000+' m)'],['Loại cổng',u.gt],['PCA',u.pca],['Số GPU / Air Coil / PWS',u.gpu+' / '+u.coil+' / '+u.pws],['Cao rotunda',u.h+' mm'],['Bản vẽ cấu hình',u.dwg+' · '+(D.cfg[u.dwg]||'')],['Trạng thái',ST[u.st][0]+' (theo báo cáo '+d+')'],['Tài liệu','<a href="'+pdf('0134',9)+'" target="_blank" rel="noopener">Bản vẽ SDS-0134</a> · <a href="'+pdf('572610CB')+'" target="_blank" rel="noopener">Sổ tay PCA</a>']].map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Tài liệu'?r[1]:esc(r[1])}</dd>`).join('');
+  $('#pdf3').src='model.html?embed=1&t='+TY[u.pca];document.querySelectorAll('#pmap .pin button').forEach(b=>b.classList.toggle('on',b.dataset.g==g&&b.dataset.a===a));$('#pd').showModal()};
+ $('#p-pos').onclick=e=>{const b=e.target.closest('.pin button'),r=e.target.closest('tr.u');if(b)open(b.dataset.g,b.dataset.a);else if(r)open(r.dataset.g,r.dataset.a);else if(e.target.id==='pdx')$('#pd').close()};
+ $('#pd').onclose=()=>{$('#pdf3').removeAttribute('src');document.querySelectorAll('#pmap .pin button.on').forEach(b=>b.classList.remove('on'))};
+ draw();
+}
+/* ---------- mã lỗi ---------- */
+function err(){
+ $('#p-err').innerHTML=`<h2>Mã lỗi (sổ tay 572.610CB, mục 9.2, trang 98 đến 106)</h2>
+ <p class="note">Mã gồm 4 chữ số xxyy: xx là nhóm lỗi, yy là vị trí lỗi. Thực hiện các bước xử lý theo thứ tự; trước khi thay bo mạch hoặc module phải kiểm tra đầu nối và dây.</p>
+ <div class="row"><input type="search" id="eq" placeholder="Gõ mã lỗi (ví dụ 4305, 3500) hoặc từ khóa (ví dụ flow, blower, smoke)" aria-label="Tìm mã lỗi"></div>
+ <div id="el"></div>
+ <h2>Cảnh báo (mục 9.1, trang 96 và 97)</h2>
+ <p class="note">Cảnh báo làm sáng đèn vàng, không dừng máy.</p>
+ <div class="tw"><table><thead><tr><th>Thông báo</th><th>Nguồn gốc</th><th>Xử lý</th></tr></thead><tbody>${WARN.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Trạng thái module làm lạnh (cảnh báo Cooling Module X)</h2>
+ <div class="tw"><table><thead><tr><th>Mã cảnh báo</th><th class="n">Giá trị trạng thái</th><th>Nguyên nhân</th><th>Xử lý</th></tr></thead><tbody>${CM.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Mã cảnh báo 17 là tổ hợp của hai giá trị trạng thái; xem ví dụ ở trang 97 của sổ tay. <a href="${pdf('572610CB',97)}" target="_blank" rel="noopener">Mở trang 97</a></p>`;
+ const draw=()=>{const q=norm($('#eq').value.trim()),num=/^\d{4}$/.test(q)?+q:null;
+  const a=D.errors.filter(e=>!q||(num!=null?(num>=+e.a&&num<=+e.b):q.split(/\s+/).every(t=>norm(e.t+' '+e.x.join(' ')+' '+e.a).includes(t))));
+  $('#el').innerHTML=a.map(e=>{const steps=e.x.filter(l=>/^\d+\.\s/.test(l)),other=e.x.filter(l=>!/^\d+\.\s/.test(l)&&!/^Corrective actions/i.test(l));
+   return `<div class="err"><h3><code>${e.a}${e.b!==e.a?' – '+e.b:''}</code>${esc(e.t)}</h3>${other.length?`<p>${esc(other.join(' · '))}</p>`:''}${steps.length?`<p class="m"><b>Xử lý theo thứ tự:</b></p><ol>${steps.map(s=>`<li>${esc(s.replace(/^\d+\.\s*/,''))}</li>`).join('')}</ol>`:''}<p class="m">Nguồn: sổ tay 572.610CB, <a href="${pdf('572610CB',e.p)}" target="_blank" rel="noopener">trang ${e.p}</a></p></div>`}).join('')||'<p class="empty">Không có mã lỗi nào khớp.</p>'};
+ $('#eq').oninput=draw;draw();
+}
+/* ---------- nghiệm thu ---------- */
+function tc(){
+ $('#p-tc').innerHTML=`<h2>Quy trình nghiệm thu và chạy thử tại chỗ</h2>
+ <p class="note">Tóm tắt tiếng Việt từ hai biên bản mẫu của hãng. Bản gốc có cột ghi giá trị, mức chấp nhận và ký xác nhận, mở bằng nút bên dưới để in.</p>`+Object.values(TEST).map(t=>`<details open><summary>${esc(t.title)} <small>${esc(D.docs[t.doc].t)}, ${D.docs[t.doc].p} trang</small></summary><div class="in"><p class="note"><a href="${pdf(t.doc)}" target="_blank" rel="noopener">Mở biên bản gốc (PDF)</a></p>${t.sec.map(s=>`<h4>${esc(s[0])}</h4><ol>${s[1].map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`).join('')}</div></details>`).join('')
+ +`<h2>Tham khảo nhanh khi chạy thử</h2><div class="grid"><div class="card"><h3>Áp suất theo nhiệt độ bay hơi</h3><table><thead><tr><th>°C</th><th class="n">R410A (barg)</th><th class="n">R454B (barg)</th></tr></thead><tbody>${[[-15,3.8,3.4],[-10,4.7,4.2],[-5,5.8,5.2],[0,7.0,6.3],[5,8.4,7.5],[10,9.9,8.9],[15,11.6,10.5],[20,13.5,12.2],[25,15.7,14.2],[30,18.0,16.3],[35,20.6,18.6],[40,23.4,21.2],[45,26.4,24.1],[50,29.8,27.2]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1].toFixed(1)}</td><td class="n">${r[2].toFixed(1)}</td></tr>`).join('')}</tbody></table><p class="note">Nguồn: biên bản 672615 rev. B, phụ lục. Với giá trị khác, dùng phần mềm tra môi chất.</p></div>
+ <div class="card"><h3>Nhiệt độ ra theo công suất sưởi</h3><p>T<sub>ra</sub> = T<sub>môi trường</sub> + P<sub>sưởi</sub> / (K x lưu lượng)</p><p class="note">Hệ mét: K = 0,36, lưu lượng tính bằng m³/h. Ví dụ 20 °C, sưởi 20 kW, 4500 m³/h cho 32,3 °C. Hệ Anh: K = 4,33, lưu lượng lb/phút.</p></div></div>`;
+}
+/* ---------- tài liệu và tìm kiếm ---------- */
+function doc(){
+ $('#p-doc').innerHTML=`<h2>Tài liệu gốc</h2><div class="docs">${[...new Set(Object.values(D.docs).map(d=>d.k))].map(k=>`<h3 style="grid-column:1/-1;margin:10px 0 0;font-size:14px">${esc(k)}</h3>`+Object.entries(D.docs).filter(([i,d])=>d.k===k).map(([i,d])=>`<a class="doc" href="${pdf(i)}" target="_blank" rel="noopener"><b>${esc(d.t)}</b><small>${esc(d.en)}<br>${d.k} · ${d.p} trang · ${d.s} MB · số hiệu ${i}</small></a>`).join('')).join('')}</div>
+ <h2>Tìm trong nội dung sổ tay</h2><div class="row"><input type="search" id="tq" placeholder="Ví dụ: filter clogged, thay pin, hose compensation, dipswitch" aria-label="Tìm trong sổ tay"></div><div id="tr"></div>`;
+ let tm=0;$('#tq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,180)};
+}
+async function run(){
+ const q=norm($('#tq').value.trim()),out=$('#tr');
+ if(q.length<3){out.innerHTML='';return}
+ if(!TX){out.innerHTML='<p class="empty">Đang tải nội dung (khoảng 0,2 MB, chỉ một lần)…</p>';TX=await fetch('../../data/pca_text.json').then(r=>r.json());TX.__l={};for(const k in TX)if(k!=='__l')TX.__l[k]=TX[k].map(norm)}
+ if(norm($('#tq').value.trim())!==q)return;
+ const toks=[...new Set(q.split(/\s+/).filter(t=>t.length>=2))],res=[];
+ for(const id in TX.__l)TX.__l[id].forEach((l,p)=>{let sc=0;for(const t of toks){const n=l.split(t).length-1;if(!n){sc=0;break}sc+=Math.min(n,8)}if(sc){if(l.includes(q))sc+=10;res.push([sc,id,p])}});
+ res.sort((a,b)=>b[0]-a[0]);
+ out.innerHTML=res.slice(0,25).map(([sc,id,p])=>{const txt=TX[id][p],low=TX.__l[id][p];let i=Math.min(...toks.map(t=>{const k=low.indexOf(t);return k<0?1e9:k}));if(i>=1e9)i=0;const a=Math.max(0,i-80),b=Math.min(txt.length,i+220);
+  let s=esc(txt.slice(a,b));toks.forEach(t=>{try{s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')}catch(e){}});
+  return `<div class="hit"><a href="${pdf(id,p+1)}" target="_blank" rel="noopener">${esc(D.docs[id].t)} · trang ${p+1}</a><p>${a?'… ':''}${s}${b<txt.length?' …':''}</p></div>`}).join('')||'<p class="empty">Không tìm thấy trong các tài liệu PCA.</p>';
+ if(res.length>25)out.insertAdjacentHTML('beforeend',`<p class="note">Còn ${res.length-25} trang khác, hãy gõ cụ thể hơn.</p>`);
+}
+})();
+</script>
+</body>
+</html>

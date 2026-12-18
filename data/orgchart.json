@@ -1,0 +1,48 @@
+{
+ "doitruong": "Phạm Văn Phúc",
+ "doipho": [
+  "Phạm Văn Phúc",
+  "",
+  ""
+ ],
+ "nhom": [
+  {
+   "ten": "Cơ khí",
+   "mau": "ck",
+   "kysu": [
+    "Lê Đình Thiệu",
+    "Đào Đăng Sơn",
+    "Trần Minh Phi",
+    "Đinh Quang Minh",
+    "Nguyễn Văn Tình"
+   ],
+   "nhanvien": [
+    "Hà Huy Trung Quân",
+    "Trịnh Xuân Tiến",
+    "Nguyễn Trọng Cường",
+    "Huỳnh Quốc Bảo",
+    "Trần Đỗ Nguyên",
+    "Đào Xuân Thắng"
+   ],
+   "nkysu": 5,
+   "nnv": 6
+  },
+  {
+   "ten": "Điện lạnh",
+   "mau": "dl",
+   "kysu": [
+    "Lê Anh Tài",
+    "Ngô Thanh Duẫn",
+    "Đinh Vũ Triều"
+   ],
+   "nhanvien": [
+    "Hoàng Nghĩa Trung",
+    "Cao Xuân Thắng",
+    "Trần Đình Linh"
+   ],
+   "nkysu": 3,
+   "nnv": 3
+  }
+ ],
+ "tamgiao": true
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danh sách cầu dẫn hành khách</title>
+<meta name="claude:search" content="Danh sách 64 cầu dẫn hành khách (PBB) theo 32 vị trí đỗ tàu bay trên mặt bằng tổng thể. Bấm vào vị trí trên bản vẽ hoặc dòng trong bảng để xem thông số kỹ thuật và mô hình 3D của cầu 2 hoặc 3 đoạn ống, dựng theo chiều dài vươn thực tế. Giống một sổ quản lý thiết bị sân đỗ có bản đồ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--panel:light-dark(#f4f4f5,#1b1c1f);--ink:light-dark(#111214,#ecedef);--mute:light-dark(#5b6068,#9a9fa7);--line:light-dark(#d8dadd,#2c2e33);--acc:#ff4f00;--two:#1f7fb8;--three:#2f9e5a;--mars:#9b5fc0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+header{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(24px,3.2vw,36px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}header a{color:var(--acc)}
+.kpi{display:flex;gap:22px;flex-wrap:wrap}
+.kpi div{display:grid}.kpi b{font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mute)}
+.app{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);min-height:calc(100vh - 92px)}
+.map{position:relative;border-right:1px solid var(--line);background:#fff;overflow:auto}
+.map .in{position:relative;min-width:760px}
+.map img{display:block;width:100%;height:auto;opacity:.55}
+:root[data-theme=dark] .map img{filter:invert(1) brightness(.85);opacity:.5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .map img{filter:invert(1) brightness(.85);opacity:.5}:root:not([data-theme=light]) .map{background:#0e0f11}}
+:root[data-theme=dark] .map{background:#0e0f11}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;gap:2px;align-items:center;padding:2px;border-radius:14px;background:var(--bg);border:1.5px solid var(--c);box-shadow:0 1px 4px #0003;z-index:1}
+.pin b{font-size:11px;font-weight:600;padding:0 3px;color:var(--c);font-variant-numeric:tabular-nums}
+.pin button{font:inherit;font-size:10px;font-weight:600;border:0;border-radius:10px;min-width:21px;height:19px;padding:0 3px;cursor:pointer;background:var(--k);color:#fff}
+.pin button.on,.pin button:hover{background:var(--acc)}
+.pin.dim{opacity:.25}
+.pin.hit{z-index:3;animation:pulse 1s ease-in-out infinite}
+.pin button.blink{animation:blink .7s steps(2,jump-none) infinite;outline:3px solid var(--acc);outline-offset:1px}
+@keyframes blink{0%{background:var(--acc)}100%{background:var(--k)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ff4f0099}50%{box-shadow:0 0 0 12px #ff4f0000}}
+@media(prefers-reduced-motion:reduce){.pin.hit,.pin button.blink{animation:none}.pin button.blink{background:var(--acc)}}
+.find{display:flex;flex-direction:column;gap:2px;flex:1 1 220px}.find label{font-size:13px;color:var(--mute)}.tools .find input{flex:none}
+#hint{font-size:13px;color:var(--mute);min-height:20px;flex:1 1 100%}#hint button{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.legend{position:sticky;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;font-size:13px;background:color-mix(in srgb,var(--bg) 90%,transparent);border-top:1px solid var(--line);color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:6px;vertical-align:-1px}
+.side{display:flex;flex-direction:column;max-height:calc(100vh - 92px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tools input{flex:1 1 160px;font:inherit;font-size:16px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.tools button{font:inherit;font-size:14px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.list{overflow:auto;flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--mute);font-weight:500;font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--panel)}
+tr.on td{background:color-mix(in srgb,var(--acc) 15%,transparent)!important}
+td:first-child{font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px;color:#fff;background:var(--k)}
+.bar{position:relative;height:8px;background:var(--panel);border-radius:4px;margin-top:4px;min-width:90px}
+.bar span{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+small{color:var(--mute);font-size:13px}
+.warn{color:var(--acc)}
+dialog{border:0;padding:0;width:min(1500px,98vw);height:min(960px,96vh);max-width:none;max-height:none;background:var(--bg);color:var(--ink);border-radius:8px;overflow:hidden}
+dialog::backdrop{background:#000b}
+.dg{display:grid;grid-template-rows:auto 1fr;height:100%}
+.dh{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:24px;line-height:1.1;font-weight:600}
+.dh dl{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;flex:1}
+.dh dl div{display:grid}.dh dt{font-size:12px;color:var(--mute)}.dh dd{margin:0;font-size:14px;font-weight:500}
+.dh .x{display:flex;gap:6px}
+.dh .tabs{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.dh .tabs button{font:inherit;font-size:13px;height:40px;padding:0 12px;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.dh .tabs button:last-child{border-right:0}.dh .tabs button[aria-pressed=true]{background:var(--acc);color:#fff}.dh .tabs button:disabled{opacity:.4;cursor:not-allowed}
+.dh .x button{font:inherit;font-size:14px;height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.dh .x button.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+iframe{border:0;width:100%;height:100%;display:block}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.map{border-right:0;border-bottom:1px solid var(--line);max-height:70vh}.side{max-height:none}}
+@media(max-width:700px){
+ dialog{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+ .dh{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:8px 10px}
+ .dh h2{font-size:18px}
+ .dh .x{gap:4px}.dh .x button{height:36px;padding:0 10px;font-size:13px}
+ .dh dl{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;gap:14px;padding-bottom:4px;scrollbar-width:thin}
+ .dh dl:focus{outline:none} .dh dl div{flex:none}.dh dd{white-space:nowrap;font-size:13px}.dh dt{font-size:11px}
+}
+@media(max-width:600px){.hide-s{display:none}.kpi b{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>Danh sách cầu dẫn hành khách theo vị trí đỗ</h1>
+<p>64 cầu ShinMaywa trên 32 vị trí đỗ, mỗi vị trí 2 cầu (L1, L2). Bấm vào vị trí trên bản vẽ hoặc dòng trong bảng để xem thông số và mô hình 3D. <a href="model.html">Mô hình mẫu và danh mục linh kiện</a> · <a href="steel.html">Kết cấu thép A2-383, A3-431 (IFC)</a></p>
+</div>
+<div class="kpi" id="kpi"></div>
+</header>
+<div class="app">
+<div class="map"><div class="in" id="map"><img src="img/layout.jpg" alt="Mặt bằng tổng thể vị trí đỗ tàu bay" width="2031" height="1252"></div>
+<div class="legend"><span><i style="background:var(--two)"></i>Cầu 2 đoạn ống</span><span><i style="background:var(--three)"></i>Cầu 3 đoạn ống</span><span><i style="border:2px solid var(--mars);background:none"></i>Vị trí MARS</span><span><i style="border:2px solid #c58a00;background:none"></i>Code C/D/E/F</span><span><i style="border:2px solid var(--mute);background:none"></i>Code C/D/E</span></div>
+</div>
+<div class="side">
+<div class="tools">
+<div class="find"><label for="q">Tra cứu PBB</label><input id="q" type="search" placeholder="Gõ PBB 1L1, 15L2, vị trí 13, A3-456…" autocomplete="off"></div>
+<button type="button" data-f="all" aria-pressed="true">Tất cả</button>
+<button type="button" data-f="2" aria-pressed="false">2 ống</button>
+<button type="button" data-f="3" aria-pressed="false">3 ống</button>
+<button type="button" data-f="MARS" aria-pressed="false">MARS</button>
+<div id="hint" aria-live="polite"></div>
+</div>
+<div class="list"><table id="tbl"><thead><tr><th>Cầu</th><th>Vị trí</th><th>Loại</th><th>Mã hiệu</th><th class="hide-s">Thu ngắn – kéo dài (m)</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+<dialog id="dlg" aria-labelledby="dT"><div class="dg">
+<div class="dh"><h2 id="dT"></h2><dl id="dS"></dl><div class="tabs" id="dTab" role="group" aria-label="Chế độ xem"><button type="button" data-v="m" aria-pressed="true">Mô hình 3D</button><button type="button" data-v="s" aria-pressed="false">Kết cấu thép</button></div><div class="x"><button type="button" id="dP">‹ Trước</button><button type="button" id="dN">Sau ›</button><button type="button" class="k" id="dX">Đóng</button></div></div>
+<iframe id="fr" title="Mô hình 3D cầu dẫn"></iframe>
+</div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let D=null,filt='all',cur=null,shown=[];
+const col=p=>p.n===2?'var(--two)':'var(--three)';
+const ring=c=>c==='MARS'?'var(--mars)':c.includes('F')?'#c58a00':'var(--mute)';
+const slug=id=>id.toLowerCase();
+function kpi(){const P=D.pbb,two=P.filter(p=>p.n===2).length;
+ $('kpi').innerHTML=[[P.length,'cầu dẫn'],[D.stands.length,'vị trí đỗ'],[two,'cầu 2 ống'],[P.length-two,'cầu 3 ống'],[Math.max(...P.map(p=>p.max)).toFixed(1)+' m','vươn xa nhất']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
+function pins(){const by=id=>D.pbb.find(p=>p.id===id);
+ $('map').insertAdjacentHTML('beforeend',D.stands.map(s=>{const a=D.pbb.filter(p=>p.st===s.st);
+  return `<div class="pin" data-st="${s.st}" style="left:${s.x}%;top:${s.y}%;--c:${ring(s.code)}" title="Vị trí ${s.st} · ${esc(s.code)}"><b>${String(s.st).padStart(2,'0')}</b>${a.map(p=>`<button type="button" data-id="${esc(p.id)}" style="--k:${col(p)}" aria-label="${esc(p.id)}">${esc(p.leg)}</button>`).join('')}</div>`}).join(''))}
+const key=id=>id.toLowerCase().replace(/^pbb/,'').replace(/[^a-z0-9]/g,'');
+function nq(){return $('q').value.trim().toLowerCase().replace(/(\d+)\s*[-_]\s*([12])\b/,'$1l$2').replace(/[\s\-_.]/g,'').replace(/^pbb/,'')}
+// mã cầu gõ vào (1L1, PBB 1L1, 1-1, 1L) hoặc số vị trí (13) -> danh sách cầu khớp chính xác để nhấp nháy
+function hits(){const k=nq();if(!k)return[];
+ if(/^\d+l\d?$/.test(k))return D.pbb.filter(p=>key(p.id).startsWith(k));
+ if(/^\d+$/.test(k)||/^(vịtrí|stand|vt)\d+$/.test(k))return D.pbb.filter(p=>p.st===+k.replace(/\D/g,''));return[]}
+function match(p){const h=hits();if(h.length)return h.includes(p);const q=$('q').value.trim().toLowerCase();
+ if(filt==='2'&&p.n!==2||filt==='3'&&p.n!==3||filt==='MARS'&&p.code!=='MARS')return false;
+ return !q||[p.id,p.stand,p.code,p.model,'vị trí '+p.st].join(' ').toLowerCase().includes(q)}
+function list(){shown=D.pbb.filter(match);const mx=Math.max(...D.pbb.map(p=>p.max));
+ $('tbl').tBodies[0].innerHTML=shown.map(p=>`<tr data-id="${esc(p.id)}" class="${p.id===cur?'on':''}"><td>${esc(p.id)}</td><td>${p.st}<br><small>${esc(p.code)}</small></td><td><span class="tag" style="--k:${col(p)}">${p.n} ống</span></td><td>${esc(p.model)}${chk(p)?`<br><small class="warn">${chk(p)}</small>`:''}</td><td class="hide-s">${p.min.toFixed(1)} – ${p.max.toFixed(1)}<div class="bar"><span style="left:${p.min/mx*100}%;right:${100-p.max/mx*100}%"></span></div></td></tr>`).join('')||'<tr><td colspan="5"><small>Không có cầu nào khớp.</small></td></tr>';
+ const ids=new Set(shown.map(p=>p.id));document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('dim',![...e.querySelectorAll('button')].some(b=>ids.has(b.dataset.id))))}
+function chk(p){const m=p.model.match(/^A(\d)/);return m&&+m[1]!==p.n?`Mã hiệu A${m[1]} nhưng ghi ${p.n} đoạn`:''}
+function open(id,push=true){const p=D.pbb.find(x=>x.id===id);if(!p)return;cur=id;
+ $('dT').textContent=p.id;
+ $('dS').innerHTML=[['Vị trí',`Stand ${p.st} · ${p.code}`],['Loại cổng',p.gate],['Loại',`${p.n} đoạn ống`],['Mã hiệu',p.model],['Kéo dài tối đa',p.max+' m'],['Thu ngắn tối đa',p.min+' m'],['Hành trình',(p.max-p.min).toFixed(1)+' m'],['Quay quanh rotunda','trái 87.5° / phải 87.5°'],['Cao độ sàn cabin','1.8 – 5.5 m'],['Xoay cabin','trái 90° / phải 30° (khoảng)'],['Động cơ',p.power],['Tiêu chuẩn',p.std],['Ống lồng',p.tube],['Nhãn hiệu',p.brand]].map(([t,d])=>`<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('');
+ view('m');
+ if(!$('dlg').open)$('dlg').showModal();
+ document.querySelectorAll('.pin button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ document.querySelectorAll('#tbl tr[data-id]').forEach(r=>r.classList.toggle('on',r.dataset.id===id));
+ if(push&&location.hash!=='#'+slug(id))history.replaceState(null,'','#'+slug(id))}
+const STEEL={'A2-383':1,'A3-431':1};
+function steelCode(p){const m=(p&&p.model||'').match(/^A\d-\d+/);return m&&STEEL[m[0]]?m[0]:''}
+function view(v){const p=D.pbb.find(x=>x.id===cur);if(!p)return;const sc=steelCode(p);if(v==='s'&&!sc)v='m';
+ document.querySelectorAll('#dTab button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===v);if(b.dataset.v==='s'){b.disabled=!sc;b.title=sc?'':'Chưa có tệp kết cấu thép cho mã '+p.model}});
+ if(v==='s')$('fr').src='steel.html?'+new URLSearchParams({embed:1,model:sc});
+ else $('fr').src='model.html?'+new URLSearchParams({embed:1,n:p.n,min:p.min,max:p.max,id:p.id,model:p.model})}
+$('dTab').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)view(b.dataset.v)};
+function step(k){const a=shown.length?shown:D.pbb,i=a.findIndex(p=>p.id===cur);open(a[(i+k+a.length)%a.length].id)}
+function close(){$('dlg').close()}
+$('dlg').addEventListener('close',()=>{$('fr').src='about:blank';cur=null;history.replaceState(null,'',location.pathname+location.search);document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))});
+$('dX').onclick=close;$('dP').onclick=()=>step(-1);$('dN').onclick=()=>step(1);
+$('map').addEventListener('click',e=>{const b=e.target.closest('.pin button');if(b)open(b.dataset.id);else{const pn=e.target.closest('.pin');if(pn){$('q').value=pn.dataset.st;list();blink()}}});
+$('tbl').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r)open(r.dataset.id)});
+function blink(){const h=hits().length?hits():($('q').value.trim()&&shown.length<D.pbb.length?shown:[]),ids=new Set(h.map(p=>p.id));
+ document.querySelectorAll('.pin button').forEach(b=>b.classList.toggle('blink',ids.has(b.dataset.id)));
+ document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('hit',[...e.querySelectorAll('button')].some(b=>ids.has(b.dataset.id))));
+ const first=document.querySelector('.pin.hit');if(first)first.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+ $('hint').innerHTML=h.length?`Đang nhấp nháy trên bản vẽ: ${h.map(p=>`<button type="button" data-id="${esc(p.id)}">${esc(p.id)}</button>`).join(', ')}. Bấm vào để xem chi tiết${h.length===1?', hoặc nhấn Enter':''}.`:($('q').value.trim()&&!shown.length?'Không tìm thấy cầu nào.':'')}
+$('q').addEventListener('input',()=>{list();blink()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const h=hits();const p=h[0]||shown[0];if(p)open(p.id)}});
+$('hint').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)open(b.dataset.id)});
+document.querySelectorAll('.tools button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.tools button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
+function route(){const h=location.hash.slice(1);const p=h&&D.pbb.find(x=>slug(x.id)===h);if(p)open(p.id,false)}
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',D.pbb.map(p=>({'Cầu':p.id,'Vị trí':p.st,'Loại vị trí':p.code,'Số đoạn ống':p.n,'Mã hiệu':p.model,'Thu ngắn (m)':p.min,'Kéo dài (m)':p.max,'Động cơ':p.power,'Tiêu chuẩn':p.std,'Nhãn hiệu':p.brand}))));
+fetch('pbb.json').then(r=>r.json()).then(d=>{D=d;kpi();pins();list();route()});
+}
+</script>
+</body>
+</html>
