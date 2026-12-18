@@ -1,7 +1,7 @@
 /* Lop can tro sao chep (deterrent). Khong thay the viec gioi han truy cap bang Cloudflare Access.
    Sua ALLOW neu doi ten mien. */
 (function(){
- var ALLOW=['tra-cuu-thiet-bi-long-thanh','localhost','127.0.0.1'];
+ var ALLOW=['tpgcheck653','tra-cuu-thiet-bi-long-thanh','localhost','127.0.0.1'];
  var h=location.hostname;
  if(location.protocol!=='file:'&&!ALLOW.some(function(a){return h.indexOf(a)>-1})){
   document.documentElement.innerHTML='<body style="font:16px sans-serif;padding:40px;text-align:center">Nội dung này chỉ hiển thị trên tên miền chính thức của hệ thống.</body>';
