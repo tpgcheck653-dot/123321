@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
+<head><script src="../../js/guard.js"></script><meta name="robots" content="noindex,nofollow,noarchive"><meta name="copyright" content="Bản quyền thuộc tác giả - ACV LTIA, chỉ dùng nội bộ">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mô hình 3D PCA ITW GSE 3500</title>
@@ -16,7 +16,7 @@ header h1{margin:0;font-size:18px;font-weight:600}
 .seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;border-right:1px solid var(--line);text-align:left;line-height:1.25}
 .seg button:last-child{border-right:0}.seg button small{display:block;color:var(--mute);font-size:11px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:0}
 #view{position:relative;background:var(--sky);min-height:0;overflow:hidden}
 #view canvas{display:block;width:100%;height:100%}
 #lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -35,6 +35,7 @@ aside h2{font-size:12px;margin:14px 0 6px;text-transform:uppercase;letter-spacin
 .ctl{display:grid;gap:8px}.ctl>label{display:grid;gap:2px;font-size:13px}.ctl input[type=range]{width:100%;accent-color:var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:500;width:44%}
 #info{background:var(--panel);border-radius:8px;padding:9px 11px;font-size:13px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;overflow:auto;display:none;padding:10px}#lb img{display:block;margin:0 auto;width:min(96vw,1400px);cursor:zoom-in;background:#fff}#lb.z img{width:auto;max-width:none;cursor:zoom-out}#lb p{color:#fff;text-align:center;margin:4px}.ph{margin:8px 0}.ph img{width:100%;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;background:#fff;display:block}.ph small{display:block;color:var(--mute);margin-top:2px}.pt{width:100%;border-collapse:collapse;font-size:12px}.pt td{border-top:1px solid var(--line);padding:3px 4px;vertical-align:top}.pt td:first-child{white-space:nowrap;font-weight:600}.sec{font-weight:600;margin:10px 0 2px;color:var(--acc)}
 #info b{font-size:14px}#info p{margin:5px 0}#info a{color:var(--acc)}
 .note{font-size:12px;color:var(--mute);margin:6px 0}
 body.embed header h1{display:none}
@@ -46,18 +47,20 @@ body.embed header h1{display:none}
 <div class="seg" id="types"></div></header>
 <div class="app">
 <div id="view"><div id="msg">Đang tải thư viện 3D…</div><div id="lab"></div><div id="views"></div><div id="hint">Kéo để xoay · cuộn để thu phóng · bấm vào bộ phận để xem thông tin</div></div>
+<div id="lb"><p id="lbc"></p><img id="lbi" alt=""></div>
 <aside>
+<h2>Bộ phận đang chọn</h2><div id="info">Bấm vào một bộ phận trong mô hình.</div>
 <h2>Thông số kiểu đã chọn</h2><table id="spec"></table>
 <h2>Bộ phận (bật/tắt)</h2><div class="tg" id="tg"></div>
 <h2>Hiển thị</h2>
 <div class="ctl">
-<label>Độ trong suốt vỏ máy<input type="range" id="cov" min="0" max="100" value="55"></label>
+<label>Độ cao treo (đáy PCA cách sân): <b id="hv">526 mm</b><input type="range" id="hgt" min="526" max="3300" value="526" step="10"></label>
+<label>Độ trong suốt vỏ máy<input type="range" id="cov" min="0" max="100" value="100"></label>
 <label>Rút module làm lạnh (như xe nâng kéo ra)<input type="range" id="pull" min="0" max="100" value="0"></label>
 <label>Tách rời các bộ phận<input type="range" id="exp" min="0" max="100" value="0"></label>
-<div class="tg"><label><input type="checkbox" id="cl" checked> Nhãn tên bộ phận</label><label><input type="checkbox" id="dm" checked> Kích thước theo bản vẽ</label><label><input type="checkbox" id="ct" checked> Cầu, Air Coil, GPU, PWS xung quanh</label></div>
+<div class="tg"><label><input type="checkbox" id="cl" checked> Nhãn tên bộ phận</label><label><input type="checkbox" id="dr" checked> Mở cửa tủ điện</label><label><input type="checkbox" id="dm" checked> Kích thước theo bản vẽ</label><label><input type="checkbox" id="ct" checked> Air Coil và ống gió</label></div>
 </div>
-<h2>Bộ phận đang chọn</h2><div id="info">Bấm vào một bộ phận trong mô hình.</div>
-<p class="note">Cấu tạo bên trong vẽ minh họa theo hình trong sổ tay 572.610CB (trang 17, 24, 49) và bản vẽ lắp đặt 10049 đến 10054. Kích thước ngoài và khoảng hở theo bản vẽ lắp đặt.</p>
+<p class="note">Hình dáng theo ảnh thực tế FLB 01/02, hình trong Danh mục phụ tùng (Figure 1 đến 12) và sổ tay 572.610CB (trang 17, 24); bố trí theo bản vẽ lắp đặt 10049 đến 10054. Kích thước ngoài và khoảng hở theo bản vẽ lắp đặt.</p>
 </aside>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -70,9 +73,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DOC={m:'../../docs/pca/ITW-GSE-3500-PCA-Manual-572610CB.pdf',a:'../../docs/pca/ITW-GSE-3500-Air-Coil-Manual-574510BB.pdf',d:'../../docs/pca/LTIA-PBB3-PCA-GPU-PWS-Installation-Drawing-0134.pdf',i150:'../../docs/pca/ITW-GSE-3500-PCA150-Illustrated-Parts-List.pdf',i210:'../../docs/pca/ITW-GSE-3500-PCA210-Illustrated-Parts-List.pdf'};
 /* ---------- kiểu PCA ---------- */
 const TYPES={
- '210/3':{n:'PCA 210/3',L:4.7,mods:3,tons:90,air:210,kg:3700,heat:120,out:2,gpu:2,coil:2,pws:1,kieu:'Kiểu 1 (bản vẽ 10049)',cur:'275 A (400 V, CE) / 236 A (480 V, UL)',ipl:'i210'},
- '210/4':{n:'PCA 210/4',L:4.7,mods:4,tons:120,air:210,kg:4200,heat:120,out:2,gpu:2,coil:2,pws:1,kieu:'Kiểu 2, 3, 5 (bản vẽ 10050, 10051, 10053)',cur:'345 A (400 V, CE) / 289 A (480 V, UL)',ipl:'i210'},
- '150/2':{n:'PCA 150/2',L:2.99,mods:2,tons:45,air:150,kg:2500,heat:72,out:1,gpu:1,coil:1,pws:1,kieu:'Kiểu 4 (bản vẽ 10052), cầu Mars',cur:'145 A (400 V, CE / 480 V, UL)',ipl:'i150'}
+ '210/3':{n:'PCA 210/3',L:4.7,mods:3,tons:90,air:210,kg:3700,heat:120,out:2,coil:2,kieu:'Kiểu 1 (bản vẽ 10049)',cur:'275 A (400 V, CE) / 236 A (480 V, UL)',ipl:'i210'},
+ '210/4':{n:'PCA 210/4',L:4.7,mods:4,tons:120,air:210,kg:4200,heat:120,out:2,coil:2,kieu:'Kiểu 2, 3, 5 (bản vẽ 10050, 10051, 10053)',cur:'345 A (400 V, CE) / 289 A (480 V, UL)',ipl:'i210'},
+ '150/2':{n:'PCA 150/2',L:2.99,mods:2,tons:45,air:150,kg:2500,heat:72,out:1,coil:1,kieu:'Kiểu 4 (bản vẽ 10052), cầu Mars',cur:'145 A (400 V, CE / 480 V, UL)',ipl:'i150'}
 };
 const SEL=TYPES[Q.get('t')]?Q.get('t'):'210/3';
 $('types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===SEL}">${v.n}<small>${v.kieu.split(' (')[0]}</small></button>`).join('');
@@ -80,6 +83,29 @@ $('types').onclick=e=>{const b=e.target.closest('button');if(b){const u=new URL(
 const T=TYPES[SEL];
 /* ---------- thông tin bộ phận ---------- */
 const C={
+ bus:['Thanh cái và đầu cáp vào','Input busbar and cable glands','Bốn đầu luồn cáp nguồn vào (3 pha và PE) bắt lên thanh đồng ở phía trên tủ. Tiếp đó là Q1 cắt điện tổng và cầu chì bán dẫn F1-F3.','i210',3],
+ dcb:['Cụm đấu nối DC, điốt','DC terminal block, diodes','Cụm đầu nối dạng cột giữa tủ, gắn nhiệt điện trở bảo vệ TR1 và điện trở varistor R7-R8. Phía trên có các điốt 1A 1000V (hình 3 IPL).','i210',3],
+ tr1:['TR1: Rơ le nhiệt','Thermostat TR1','Mã TR7010, tiếp điểm thường đóng, ngắt ở 110±3 °C. Gắn vào cụm đấu nối DC để bảo vệ quá nhiệt.','i210',3],
+ r78:['R7-R8: Varistor','Varistor R7-R8','Mã VR7510, loại S20K510. Bảo vệ quá áp xung cho mạch DC.','i210',3],
+ a9:['A9: Module DC','DC Module A9','Mã 572608 (module DC của PCA 210). Chỉnh lưu cấp bus DC cho các biến tần và quạt.','i210',3],
+ q3:['Q3: Aptomat','MCB Q3','Mã DP1231, 63 A, 690 VAC, 3 cực. Bảo vệ nhánh phụ trợ.','i210',3],
+ q47:['Q4-Q7: Công tơ nối và rơ le nhiệt','Contactor and thermal O/L relay Q4-Q7','Mã KO4378 (cuộn 24 VDC) kèm rơ le nhiệt KO4379 chỉnh 10-14 A. Mỗi bộ cấp cho một quạt dàn ngưng.','i210',3],
+ s4:['S4: Cảm biến áp suất','Pressure transmitter S4','Mã AE2024, 0-500 Pa hoặc 0-1000 Pa. Đo chênh áp qua bộ lọc để báo lọc bẩn.','i210',3],
+ q2:['Q2: Công tơ nối chính','Contactor Q2','Mã KO4355, 250-500 V, 50-60 Hz. Công tơ chính nối nguồn cho mạch công suất sau cầu chì bán dẫn.','i210',3],
+ f13:['F1-F3: Cầu chì bán dẫn','Semiconductor fuses F1-F3','Mã SI4931/SI4932, 630 A, 690 V. Ba cầu chì bảo vệ mạch vào (xuất hiện ở cả vùng trên và vùng dưới).','i210',3],
+ q8:['Q8: Công tơ nối','Contactor Q8','Mã KO4376, cuộn 24 VDC. Phối hợp với điện trở R9 trong mạch khởi động mềm.','i210',4],
+ r9:['R9: Điện trở công suất','Power resistor R9','Mã MO0595, 22 Ω. Nằm sau tấm nền, giới hạn dòng nạp bus DC khi khởi động mềm.','i210',4],
+ a5:['A5: Rơ le dòng rò','Residual current monitor A5','Mã RE2000, 0,03-30 A, 50-60 Hz. Giám sát dòng rò; chạm đất sẽ báo lỗi và dừng máy.','i210',5],
+ a1:['A1: Bo điều khiển','Control board A1','Mã 579526. Bo điều khiển chính của PCA: đọc cảm biến, điều khiển biến tần, module làm lạnh và giao tiếp với hộp điều khiển.','i210',5],
+ a2:['A2: Bo giao tiếp, cầu chì F1-F5','Interface board A2 and fuses F1-F5','Mã 579555. Bo giao tiếp đầu vào ra. Cầu chì ATO 2 A (F1-F4) và 10 A (F5-F6) nằm trên bo.','i210',5],
+ g1:['G1: Nguồn một chiều','DC power supply G1','Mã PS0040, 400 VAC sang 24-28 VDC, 40 A. Cấp nguồn cho bo điều khiển, công tơ và cảm biến.','i210',5],
+ q9:['Q9: Aptomat','MCB Q9','Mã DP1234, 10 A, 480 VAC, 3 cực. Bảo vệ đầu vào nguồn G1.','i210',5],
+ q12:['Q12: Công tơ nối','Contactor Q12','Mã KO4006, cuộn 24 VDC.','i210',5],
+ term:['Dãy domino đấu dây','Terminal rails','Hai hàng domino đấu dây tín hiệu và nguồn 24 VDC ở phía dưới bên trái tủ.','i210',5],
+ t7:['T7: Biến dòng','Current transformer T7','Mã IT0300, vòng Ø110 mm, 100 mA-1250 A. Đo dòng tổng đầu vào.','i210',5],
+ q1:['Q1: Cầu dao tổng và tay gạt','Disconnect switch Q1 and handle','Mã AF0271, 3 cực 600 A; tay gạt AF0273 xoay 90°. Cắt toàn bộ nguồn vào máy.','i210',5],
+ rfi:['RFI: Bo lọc nhiễu','Input RFI board','Mã 579504, 300 V (pha-trung tính). Lọc nhiễu tần số vô tuyến ở đầu vào.','i210',5],
+ t2:['T2 và V11: Biến dòng, điốt Zener','Current transformer T2 and Zener diode V11','T2 mã IT0401, 400/0,2 A, 3,5 VA, cấp 1. V11 mã DI0068, TVS 12 V 600 W.','i210',5],
  frame:['Khung thép mạ kẽm','Galvanized bolted steel frame','Khung thép mạ kẽm bắt bu lông, đỡ mọi module, quạt, ống gió, tủ điện và các cuộn từ. Vỏ sơn RAL7035.','m',17],
  cover:['Vỏ máy và lưới gió','Cover panels and louvres','Các tấm vỏ tháo được. Hai mặt dài và hai đầu có lưới gió cho dàn ngưng; cửa bên cạnh quạt chính để vào tủ và quạt.','m',17],
  module:['Module làm lạnh','Self-contained cooling module','Mỗi module là một mạch lạnh kín độc lập (máy nén scroll kín biến tần, dàn ngưng micro-channel nhôm, van tiết lưu, dàn bay hơi). Dòng này có 2 đến 4 module; kéo ra bằng xe nâng không cần thao tác lạnh. Mỗi module nạp R410A 8,9 kg hoặc R454B 8,6 kg.','m',24],
@@ -97,15 +123,24 @@ const C={
  filter:['Bộ lọc gió vào','Air intake filter','Lọc gió vào có cảm biến Filter Guard S3: báo "Filter Clogged" khi bẩn. Kiểm tra hằng tháng.','m',96],
  pump:['Bơm nước ngưng','Condensate pump','Bơm màng đặt cạnh quạt chính, đẩy nước ngưng ra ống thoát. Báo "Condensate Pump Failure" khi hỏng.','m',17],
  outlet:['Cửa ra khí 14 inch','Outlet for 14" hose','Miệng nối ống mềm 14 inch dẫn khí lạnh tới Air Coil rồi ra cửa tàu bay. PCA 150 có 1 cửa, PCA 210 có 2 cửa.','d',11],
- bracket:['Giá treo dưới cầu','Bridge mounting brackets','PCA treo dưới thân cầu bằng 6 điểm bắt bu lông M16. Khoảng hở từ đáy cầu đến đỉnh PCA 163 mm, từ sàn đỗ đến đáy PCA 526 mm (cầu A3-456PW, cabin thấp nhất).','m',31],
+ bracket:['Giá treo dưới cầu','Bridge mounting brackets','PCA treo dưới thân cầu bằng 6 điểm ren M16 trên nóc, tải danh định 5550 N mỗi điểm. Khoảng hở từ đáy cầu đến đỉnh PCA 163 mm, từ sàn đỗ đến đáy PCA 526 mm (cầu A3-456PW, cabin thấp nhất).','m',31],
  hose:['Ống gió mềm','Air delivery hose','Ống mềm dẫn khí từ cửa ra của PCA tới Air Coil dọc dưới thân cầu.','d',11],
  coil:['Air Coil (cuộn ống)','3500 Air Coil, AHR-150','Cuộn thu ống gió ITW GSE: ống tới 30 m, tốc độ cuốn 30 m/phút, mô tơ 1,1 kW với hộp số bánh vít tự hãm, biến tần 1,5 kW, điều khiển không dây 2,4 GHz. Kích thước 1206 x 1314 x 1298 mm, nặng 190 kg không kèm ống.','a',21],
- gpu:['GPU Skywinder','Ground Power Unit, Smart Airport Systems','Thiết bị cấp điện mặt đất SkyWinder, rộng 1000 mm, cao 1291 mm, treo dưới cabin; đáy cách sân đỗ 55 mm.','d',11],
- pws:['Hệ nước sinh hoạt PWS','Potable Water System','Thiết bị cấp nước sạch đặt trên xe bánh của trụ đỡ, rộng 905 mm, cao 1180 mm.','d',11],
- tunnel:['Thân cầu (Tunnel C) và cabin','Passenger boarding bridge tunnel C and cab','Đoạn ống lồng cuối và cabin của cầu dẫn. PCA, GPU, Air Coil treo dưới đoạn này.','d',11],
- column:['Trụ đỡ và xe bánh','Drive column and wheel carriage','Trụ đỡ có xe bánh chạy trên sân đỗ. Kích thước và vị trí trụ có thể khác theo từng cổng.','d',11]
+ aclamp:['H1: Đèn báo xanh','Green lamp','Đèn xanh trên mái che, báo trạng thái hoạt động của Air Coil.','a',28],
+ acant:['W1: Ăng ten','Antenna','Ăng ten thu tín hiệu điều khiển từ xa 2,4 GHz.','a',28],
+ acpho:['S5, S7: Cảm biến quang','Photo sensors (front and rear)','Hai cảm biến quang trước và sau dưới mái che, phát hiện băng phản quang trên ống để biết ống đã cuốn hết (đặt lại chiều dài ống bằng giữ Hose In và Out 10 giây).','a',28],
+ acrem:['S10: Điều khiển từ xa không dây','Wireless remote','Điều khiển từ xa IP67, gắn trên đầu ống, dùng nút Hose In và Out.','a',28],
+ acvfd:['G2: Biến tần ABB (VFD)','Variable frequency drive, ABB','Biến tần 1,5 kW điều khiển mô tơ cuốn ống, tốc độ cuốn khoảng 30 m/phút. Lỗi biến tần: ngắn mạch, quá tải, quá nhiệt (xem sổ tay mục 7.0).','a',28],
+ acrx:['G3: Bộ thu không dây','Wireless receiver','Nhận lệnh từ điều khiển từ xa 2,4 GHz (Hose In/Out).','a',28],
+ acterm:['K2, X3, F1, X1-X2: Rơ le, domino, cầu chì','Relay, terminals, fuse','Rơ le K2 và domino X3 phía trên; cầu chì F1 và domino X1-X2 phía dưới; đấu dây tín hiệu với PCA.','a',28],
+ acpsu:['G1: Nguồn một chiều','DC power supply, Delta','Nguồn DC cấp cho mạch điều khiển.','a',28],
+ acq1:['Q1: Aptomat đầu vào','Input circuit breaker','Aptomat bảo vệ đầu vào, nguồn 400 đến 480 V, dòng khoảng 6 A.','a',28],
+ acgear:['Hộp giảm tốc bánh vít và trục tang','Worm gearbox and reel hub','Hộp giảm tốc tự hãm, vòng xanh trên trục tang. Hai cảm biến cảm ứng S6 và S8 nằm sau giá mô tơ (báo vị trí tang).','a',28],
+ acmot:['M1: Mô tơ và hộp số','Motor and gear','Mô tơ 1,1 kW qua hộp số bánh vít tự hãm, dẫn động tang cuốn ống.','a',28],
+ accable:['Cửa vào cáp','Cable entry','Cáp nguồn và tín hiệu vào hộp điều khiển ở góc dưới.','a',28],
+ acbox:['Hộp điều khiển Air Coil','Air Coil control box','Nắp bên ngoài có logo 3500. Bên trong: biến tần ABB 1,5 kW, mô tơ 1,1 kW qua hộp giảm tốc bánh vít (vòng xanh trên trục tang), bộ thu điều khiển từ xa 2,4 GHz, nguồn 24 V, MCB và domino đấu dây. Cắt điện trước khi mở nắp.','a',28],
 };
-const GROUPS=[['frame','Khung thép','#9aa3ad'],['cover','Vỏ máy, lưới gió','#cfd4da'],['module','Module làm lạnh','#2e8b57'],['blower','Quạt chính','#2f6fd0'],['duct','Ống gió inox, cảm biến khói','#c8ccd1'],['heater','Bộ sưởi (tùy chọn)','#e0482f'],['elec','Tủ điện, biến áp','#8a949e'],['filter','Bộ lọc, bơm nước ngưng','#d6c58a'],['outlet','Cửa ra khí, ống mềm','#444c55'],['ctx','Cầu, Air Coil, GPU, PWS','#b9c1ca']];
+const GROUPS=[['frame','Khung thép','#9aa3ad'],['cover','Vỏ máy, lưới gió','#cfd4da'],['module','Module làm lạnh','#2e8b57'],['blower','Quạt chính','#2f6fd0'],['duct','Ống gió inox, cảm biến khói','#c8ccd1'],['heater','Bộ sưởi (tùy chọn)','#e0482f'],['elec','Tủ điện, biến áp','#8a949e'],['filter','Bộ lọc, bơm nước ngưng','#d6c58a'],['outlet','Cửa ra khí, ống mềm','#444c55'],['ctx','Air Coil','#b9c1ca']];
 /* ---------- khung 3D ---------- */
 const view=$('view');
 let renderer;
@@ -126,122 +161,213 @@ function reg(mesh,grp,part,o={}){mesh.userData.part=part;mesh.userData.grp=grp;i
 function box(w,h,d,mat,x,y,z,grp,part,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return reg(m,grp,part,o)}
 function cyl(r,len,mat,ax,x,y,z,grp,part,o,seg=32){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,o&&o.r2!=null?o.r2:r,len,seg),mat);if(ax==='x')m.rotation.z=Math.PI/2;if(ax==='z')m.rotation.x=Math.PI/2;m.position.set(x,y,z);return reg(m,grp,part,o)}
 /* ---------- kích thước (m) ---------- */
-const L=T.L,W=2.15,H=1.419,Y0=.526,Yc=Y0+H/2;
-// PCA nằm trong nhóm pca; tâm x=0, z=0
+const L=T.L,W=2.21,H=1.419,Y0=.526,Yc=Y0+H/2,BASE=.113,STUD=.06;
 pca.position.set(0,0,0);
-const mFrame=M(0x9aa3ad,{metalness:.6,roughness:.4}),mCov=M(0xd3d8dd,{transparent:true,opacity:.55,roughness:.7,metalness:.1,side:THREE.DoubleSide,depthWrite:false});covMats.push(mCov);
-const mLouv=M(0x3d444c,{transparent:true,opacity:.55,roughness:.6,depthWrite:false});covMats.push(mLouv);
+const mFrame=M(0x9aa3ad,{metalness:.6,roughness:.4});
 const mSS=M(0xcfd3d8,{metalness:.85,roughness:.28}),mBlue=M(0x2f6fd0,{metalness:.3,roughness:.4}),mGreen=M(0x2e8b57,{metalness:.3,roughness:.45}),mCu=M(0xc46f3b,{metalness:.7,roughness:.35}),mBlk=M(0x1d2024,{roughness:.8}),mRed=M(0xe0482f,{emissive:0x401008}),mGry=M(0x7d8791,{metalness:.5}),mCab=M(0x8f99a3,{metalness:.4,roughness:.5});
-// khung: 4 cột đứng + thanh dọc/ngang dưới và trên
-const fx=L/2,fz=W/2,t=.05;
-[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(t,H,t,mFrame,a*fx,Yc,b*fz,'frame','frame',{parent:pca}));
-[-1,1].forEach(a=>[-1,1].forEach(b=>{[Y0+.03,Y0+H-.03].forEach(y=>{box(L,t,t,mFrame,0,y,b*fz,'frame','frame',{parent:pca,noPick:false});box(t,t,W,mFrame,a*fx,y,0,'frame','frame',{parent:pca})})}));
-box(L-.1,.05,W-.1,mFrame,0,Y0+.03,0,'frame','frame',{parent:pca});
-// vỏ: sàn trên, hai mặt dài, hai đầu với lưới gió
-const cov=(w,h,d,x,y,z,louv)=>{const m=box(w,h,d,louv?mLouv:mCov,x,y,z,'cover','cover',{parent:pca});m.userData.home=m.position.clone();return m};
-const top=cov(L-.02,.02,W-.02,0,Y0+H,0);
-const sideZ=[];
-[-1,1].forEach(s=>{
-  // mặt dài: lưới gió chiếm phần có module, phần còn lại là nắp kín
-  const lw=L-1.0;sideZ.push(cov(lw,H-.12,.02,-(1.0/2)*0-.5+(-0),Yc,s*fz,true));
-  sideZ.push(cov(1.0-.02,H-.12,.02,L/2-.5-.01,Yc,s*fz,false));
-});
-sideZ.forEach((m,i)=>{});
-// vị trí chính xác cho các tấm mặt dài (sửa x)
-sideZ[0].position.x=-0.5;sideZ[0].userData.home.x=-0.5;sideZ[2].position.x=-0.5;sideZ[2].userData.home.x=-0.5;
-[0,2].forEach(i=>{sideZ[i].geometry.dispose();sideZ[i].geometry=new THREE.BoxGeometry(L-1.0-.02,H-.12,.02);sideZ[i].position.x=-(1.0/2)-0.01;sideZ[i].userData.home.x=sideZ[i].position.x});
-[1,3].forEach(i=>{sideZ[i].position.x=L/2-.5-.01;sideZ[i].userData.home.x=sideZ[i].position.x});
-// hai đầu: lưới hai bên, giữa là tấm kín có cửa ra (đầu +X)
-[-1,1].forEach(s=>{
-  cov(.02,H-.12,.86,s*fx,Yc,-.62,true);cov(.02,H-.12,.86,s*fx,Yc,.62,true);cov(.02,H-.12,.42,s*fx,Yc,0,false);
-});
-// ---------- module làm lạnh ----------
-const mods=[];
-const slots=T.mods===2?[[-.85,-.5],[-.85,.5]]:T.mods===3?[[-L/2+.62,-.5],[-L/2+.62,.5],[L/2-.62,.5]]:[[-L/2+.62,-.5],[-L/2+.62,.5],[L/2-.62,-.5],[L/2-.62,.5]];
-slots.forEach(([x,z],i)=>{
-  const g=new THREE.Group();g.position.set(x,Y0+.1,z);g.userData.home=new THREE.Vector3(x,Y0+.1,z);g.userData.dir=z<0?-1:1;pca.add(g);mods.push(g);
+
+const mCov=M(0xd3d8dd,{transparent:true,opacity:1,roughness:.7,metalness:.1,side:THREE.DoubleSide,depthWrite:false});covMats.push(mCov);
+const mLouv=mCov;
+const fx=L/2,fz=W/2;
+// ---- vật liệu có khe gió (louvre) ----
+const slatCanvas=(base,line)=>{const c=document.createElement('canvas');c.width=16;c.height=32;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,16,32);x.fillStyle=line;x.fillRect(0,0,16,5);return c};
+const slatMat=(base,line,h,pitch=.05)=>{const t=new THREE.CanvasTexture(slatCanvas(base,line));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,Math.max(1,h/pitch));const m=M(0xffffff,{map:t,transparent:true,opacity:1,roughness:.55,metalness:.35,depthWrite:false});covMats.push(m);return m};
+const lg=document.createElement('canvas');lg.width=256;lg.height=512;{const c=lg.getContext('2d');c.fillStyle='#d9dcdf';c.fillRect(0,0,256,512);c.fillStyle='#1d5f8f';c.fillRect(70,40,120,70);c.fillStyle='#fff';c.font='bold 40px sans-serif';c.textAlign='center';c.fillText('ITW',130,92);c.fillStyle='#222';c.font='bold 62px sans-serif';c.fillText('3500',128,200);c.font='16px sans-serif';c.fillText('ECOGATE ENABLED',128,230)}
+const mSil=M(0xffffff,{transparent:true,opacity:1,roughness:.5,metalness:.3,map:new THREE.CanvasTexture(lg),depthWrite:false});covMats.push(mSil);
+const mSilP=M(0xd9dcdf,{transparent:true,opacity:1,roughness:.5,metalness:.3,depthWrite:false});covMats.push(mSilP);
+const gc=document.createElement('canvas');gc.width=64;gc.height=64;{const c=gc.getContext('2d');c.fillStyle='#c7cbd0';c.fillRect(0,0,64,64);c.strokeStyle='#7d858d';c.lineWidth=3;c.strokeRect(0,0,64,64)}
+const gt=new THREE.CanvasTexture(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(3,Math.round(L/.8));
+const mTop=M(0xffffff,{map:gt,transparent:true,opacity:1,roughness:.6,metalness:.3,depthWrite:false});covMats.push(mTop);
+const cov=(w,h,d,x,y,z,mat)=>{const m=box(w,h,d,mat,x,y,z,'cover','cover',{parent:pca});m.userData.home=m.position.clone();return m};
+// ---- khung: khay đáy 113 mm, bốn cột, thanh trên ----
+box(L,BASE,W,mFrame,0,Y0+BASE/2,0,'frame','frame',{parent:pca});
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.06,H-BASE,.06,mFrame,a*(fx-.03),Y0+BASE+(H-BASE)/2,b*(fz-.03),'frame','frame',{parent:pca}));
+[-1,1].forEach(b=>box(L,.04,.06,mFrame,0,Y0+H-.02,b*(fz-.03),'frame','frame',{parent:pca}));
+[-1,1].forEach(a=>box(.06,.04,W,mFrame,a*(fx-.03),Y0+H-.02,0,'frame','frame',{parent:pca}));
+const hb=H-BASE-.04,yb=Y0+BASE+hb/2;
+cov(L-.02,.02,W-.02,0,Y0+H,0,mTop);                                                    // nắp trên chia ô
+// ---- mặt dài (hình 4.6 đến 4.9): tấm đen 1710 | cửa tủ điện 1220 | tấm đen còn lại ----
+const segs=SEL==='150/2'?[[1.71,'b'],[1.22,'d'],[L-2.93,'f']]:[[1.71,'b'],[1.22,'d'],[L-2.93,'b']];
+let x0=-fx;const segC=[];let DOOR=null;
+segs.forEach(([w,k])=>{segC.push([x0+w/2,w,k]);x0+=w});
+[-1,1].forEach(sg=>segC.forEach(([xc,w,k])=>{
+  if(k==='f')return;
+  const mat=k==='b'?slatMat('#14181d','#2a3038',hb,.04):(sg<0?mSil:mSilP);
+  const cm_=cov(w-.02,hb,.02,xc,yb,sg*fz,mat);if(k==='d'&&sg<0)DOOR={m:cm_,xc,w:w-.02}}));
+// ---- hai đầu: đầu hút gió toàn lưới; đầu xả: lưới | tấm giữa có cửa ra | lưới ----
+const gw=[.72,.77,.72],egz=[-.745,0,.745];
+[0,1,2].forEach(i=>cov(.02,hb,gw[i]-.02,-fx,yb,egz[i],slatMat('#b9bfc5','#6d747b',hb,.045)));
+[0,2].forEach(i=>cov(.02,hb,gw[i]-.02,fx,yb,egz[i],slatMat('#b9bfc5','#6d747b',hb,.045)));
+cov(.02,hb,gw[1]-.02,fx,yb,0,mSilP);
+// ---- bản lề treo: 8 điểm M16 (210) hoặc 6 điểm (150), cách nhau 2150 mm ----
+const sx=SEL==='150/2'?[-fx+.03,-fx+1.71,fx-.03]:[-fx+.03,-fx+1.71,-fx+2.93,fx-.03];
+[-1,1].forEach(sg=>sx.forEach(x=>{box(.06,STUD,.06,mFrame,x,Y0+H+STUD/2,sg*1.075,'frame','bracket',{parent:pca});box(.1,.163-STUD+.0,.1,mFrame,x,Y0+H+STUD+(.163-STUD)/2,sg*1.075,'frame','bracket',{parent:pca})}));
+// ---- module làm lạnh nằm trong tấm đen ----
+const mods=[];let DY=0;
+const bx1=-fx+.855,bx2=fx-(L-2.93)/2;
+const mz=.72;
+const slots=T.mods===2?[[bx1,-mz],[bx1,mz]]:T.mods===3?[[bx1,-mz],[bx1,mz],[bx2,mz]]:[[bx1,-mz],[bx1,mz],[bx2,-mz],[bx2,mz]];
+slots.forEach(([x,z])=>{
+  const sg=z<0?-1:1;
+  const g=new THREE.Group();g.position.set(x,Y0+BASE,z);g.userData.home=new THREE.Vector3(x,Y0+BASE,z);g.userData.dir=sg;g.scale.z=.78;pca.add(g);mods.push(g);
   const o={parent:g};
-  box(1.0,.05,.94,mFrame,0,0,0,'module','module',o);                       // khay
-  box(.9,1.18,.03,mBlk,0,.64,(z<0?-1:1)*.44,'module','cond',o);            // dàn ngưng (mặt ngoài)
-  box(.9,1.18,.03,M(0x4f7aa8,{metalness:.5}),0,.64,(z<0?-1:1)*-.1,'module','module',o);  // dàn bay hơi
-  cyl(.18,.46,mGreen,'y',0,.34,0,'module','comp',o);                        // máy nén scroll
-  cyl(.1,.2,M(0x1f6f44),'y',0,.64,0,'module','comp',o);
-  box(.2,.24,.12,M(0x2d3640),.3,.9,0,'module','module',o);
-  [[-.25,.55],[.25,.55],[0,.8]].forEach(([a,b])=>cyl(.015,.5,mCu,'z',a,b,.1*(z<0?-1:1),'module','module',o));
-  cyl(.28,.05,mGry,'z',-.0,.62,(z<0?-1:1)*.38,'module','fan',o);           // quạt dàn ngưng sau lưới
-  box(.18,.12,.08,M(0x3a4048),-.3,.18,-.1,'module','module',o);
+  box(1.0,.05,.94,mFrame,0,0,0,'module','module',o);
+  [[-.48,-.45],[.48,-.45],[-.48,.45],[.48,.45]].forEach(([a,b])=>box(.04,1.2,.04,mFrame,a,.62,b,'module','module',o));
+  box(.92,1.15,.02,M(0x14181d),0,.62,sg*.46,'module','cond',o);
+  const evap=box(.9,1.05,.05,M(0xc9a86a,{metalness:.6,roughness:.4}),0,.6,-sg*.12,'module','module',o);evap.rotation.y=sg*.35;
+  cyl(.3,.03,M(0x20252b),'z',0,.68,sg*.4,'module','fan',o);
+  for(let k=0;k<5;k++){const bl=box(.28,.04,.01,mGry,0,.68,sg*.375,'module','fan',o);bl.rotation.z=k*Math.PI/5}
+  cyl(.2,.42,mGreen,'y',-.22,.3,0,'module','comp',o);cyl(.12,.16,M(0x1f6f44),'y',-.22,.6,0,'module','comp',o);
+  box(.16,.24,.1,M(0x2d3640),.34,.9,0,'module','module',o);
+  cyl(.04,.24,M(0xcfd3d8),'y',.3,.35,.1*sg,'module','module',o);
+  [[-.22,.7],[.05,.55],[.25,.85]].forEach(([a,b])=>cyl(.015,.5,mCu,'z',a,b,.1*sg,'module','module',o));
 });
-// ---------- vùng giữa: quạt chính, tủ điện, lọc, sưởi, ống gió ----------
-const cx=T.mods===2?.25:0;
-// quạt chính (ốc ly tâm)
-const blow=new THREE.Group();blow.position.set(cx-.1,Y0+.7,.05);pca.add(blow);
-box(.6,.7,.6,mBlue,0,0,0,'blower','blower',{parent:blow});
-cyl(.38,.36,mBlue,'z',0,0,0,'blower','blower',{parent:blow});
-cyl(.17,.4,M(0x23293a),'z',0,0,.42,'blower','blower',{parent:blow});
-[-.26,.26].forEach(a=>[-.26,.26].forEach(b=>cyl(.04,.09,mBlk,'y',a,-.4,b,'blower','blower',{parent:blow})));
-// ống gió inox: từ quạt tới đầu +X
-const dX0=cx+.2,dX1=fx-.05;
-const duct=cyl(.2,dX1-dX0,mSS,'x',(dX0+dX1)/2,Y0+.82,0,'duct','duct',{parent:pca});
-cyl(.205,.1,mBlk,'x',(dX0+dX1)/2,Y0+.82,0,'duct','duct',{parent:pca});
-box(.12,.1,.1,M(0xe7e0c0),dX0+.5,Y0+1.06,0,'duct','smoke',{parent:pca});
-if(T.out===2)cyl(.2,dX1-dX0-.2,mSS,'x',(dX0+dX1)/2-.1,Y0+.45,-.1,'duct','duct',{parent:pca});
-// bộ sưởi
-const hx=fx-.75;
-box(.5,.9,1.0,M(0x6b727a),hx,Y0+.62,T.mods===3?-.5:0,'heater','heater',{parent:pca,noPick:false});
-for(let k=0;k<6;k++)cyl(.02,.9,mRed,'z',hx,Y0+.22+k*.12,T.mods===3?-.5:0,'heater','heater',{parent:pca});
-// tủ điện, biến áp (mặt -Z)
-box(.9,1.0,.4,mCab,cx-.3,Y0+.6,-.62,'elec','elec',{parent:pca});
-box(.34,.6,.02,M(0x39c6c0,{emissive:0x0b4a46}),cx-.45,Y0+.85,-.83,'elec','panel',{parent:pca});
-cyl(.035,.03,mRed,'z',cx-.2,Y0+.75,-.84,'elec','estop',{parent:pca});
-[0x2f6fd0,0xe8c11b,0xd7352a].forEach((c,i)=>cyl(.012,.02,M(c,{emissive:c}),'z',cx-.45+i*.05,Y0+.62,-.84,'elec','panel',{parent:pca}));
-box(.45,.5,.38,M(0x5d4a35),cx+.3,Y0+.35,-.65,'elec','trafo',{parent:pca});
-for(let k=0;k<3;k++)cyl(.1,.4,mCu,'y',cx+.15+k*.15,Y0+.4,-.65,'elec','trafo',{parent:pca});
-// bộ lọc gió vào (mặt +Z, chỗ giữa) và bơm nước ngưng
-box(.9,.9,.06,M(0xdac98c,{roughness:.9}),cx-.2,Y0+.7,.9,'filter','filter',{parent:pca});
-for(let k=0;k<4;k++)cyl(.04,.14,mGry,'y',cx+.15+k*.12,Y0+.12,.45,'filter','pump',{parent:pca});
-// cửa ra khí (đầu +X)
-const outs=T.out===2?[[-.28,.95],[.3,.55]]:[[0,.85]];
-outs.forEach(([z,y])=>{cyl(.178,.14,mBlk,'x',fx+.07,Y0+y,z,'outlet','outlet',{parent:pca});cyl(.22,.03,mGry,'x',fx+.01,Y0+y,z,'outlet','outlet',{parent:pca})});
-// giá treo (6 điểm) — nằm trong nhóm khung
-for(let k=0;k<6;k++){const bx=-L/2+.3+(L-.6)*(k%3)/2,bz=k<3?-.7:.7;box(.12,.163,.12,mFrame,bx,Y0+H+.082,bz,'frame','bracket',{parent:pca})}
-/* ---------- vật xung quanh (cầu, Air Coil, GPU, PWS) ---------- */
-const mTun=M(0xe9edf1,{transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}),mTunE=M(0x6a737d,{metalness:.5});
-const ctx=G.ctx;
-const tx0=-3.4,tx1=6.9,ty0=Y0+H+.6,ty1=Y0+H+3.0;
-box(tx1-tx0,ty1-ty0,2.9,mTun,(tx0+tx1)/2,(ty0+ty1)/2,0,'ctx','tunnel',{parent:ctx});
-// khung gầm dưới thân cầu (910 mm)
-box(tx1-tx0,.08,2.9,mTunE,(tx0+tx1)/2,Y0+H+.163+.04,0,'ctx','tunnel',{parent:ctx,noPick:true});
-for(let k=0;k<8;k++)box(.06,.35,2.9,mTunE,tx0+.3+k*(tx1-tx0-.6)/7,Y0+H+.163+.25,0,'ctx','tunnel',{parent:ctx,noPick:true});
-// cabin
-box(2.7,2.4,2.5,M(0xdde2e7,{transparent:true,opacity:.55,depthWrite:false}),tx1+1.35,3.1,0,'ctx','tunnel',{parent:ctx});
-// trụ đỡ + xe bánh + PWS
-cyl(.16,3.0,mGry,'y',4.0,1.6,0,'ctx','column',{parent:ctx});
-box(.9,.3,1.4,mGry,4.0,.5,0,'ctx','column',{parent:ctx});
-[-.55,.55].forEach(z=>cyl(.25,.22,mBlk,'z',4.0,.25,z*1.0,'ctx','column',{parent:ctx}));
-if(T.pws)box(.905,1.18,.98,M(0x2c6e9e),3.3,.95,0,'ctx','pws',{parent:ctx});
-// Air Coil (trục dọc theo cầu, đường kính 1,3 m, dài 1,2 m)
+// ---- khoang giữa: hút gió + lọc | quạt chính (z+) | tủ điện (z-) | sưởi | cửa xả ----
+const cx=SEL==='150/2'?-fx+1.71+.61:0;
+const fl=SEL==='150/2'?.45:1.5,iX=-fx+fl/2+.05;
+box(fl,.9,.6,M(0xdac98c,{roughness:.9}),iX,Y0+.7,0,'filter','filter',{parent:pca});
+box(.15,.2,.12,M(0xe8c11b),iX+.9,Y0+1.0,0,'filter','filter',{parent:pca,noPick:true});
+const blow=new THREE.Group();blow.position.set(cx,Y0+.7,.52);pca.add(blow);
+cyl(.38,.3,M(0xaab2ba,{metalness:.5}),'z',0,0,0,'blower','blower',{parent:blow});
+box(.4,.4,.3,M(0xaab2ba,{metalness:.5}),0,.35,0,'blower','blower',{parent:blow});
+cyl(.17,.3,mBlue,'z',0,0,.3,'blower','blower',{parent:blow});
+[-.26,.26].forEach(a=>[-.2,.2].forEach(b=>cyl(.04,.09,mBlk,'y',a,-.4,b,'blower','blower',{parent:blow})));
+for(let k=0;k<4;k++)cyl(.04,.14,mGry,'y',cx+.4+k*.1,Y0+.2,.62,'filter','pump',{parent:pca});
+const dX0=cx+.3,dX1=fx-.05;
+const OUT=T.out===2?[[.12,1.026],[-.12,.676]]:[[0,.851]];
+OUT.forEach(([z,y],i)=>{cyl(.15,dX1-dX0,mSS,'x',(dX0+dX1)/2,Y0+y,z*2,'duct','duct',{parent:pca})});
+box(.12,.1,.1,M(0xe7e0c0),dX0+.5,Y0+OUT[0][1]+.2,OUT[0][0]*2,'duct','smoke',{parent:pca});
+const hx=fx-1.0;
+box(.8,.9,.6,M(0x6b727a),hx,Y0+.62,0,'heater','heater',{parent:pca});
+for(let k=0;k<6;k++)cyl(.02,.8,mRed,'z',hx-.2+(k%2)*.4,Y0+.22+Math.floor(k/2)*.2,0,'heater','heater',{parent:pca});
+// ---- tủ điện: cửa mở được, bên trong theo hình IPL (hình 2 và 4) ----
+{
+const cx0=DOOR.xc,CW=1.08,CY0=Y0+.06,CH=1.3,BZ=-.6,PXM=CW/625;
+const mG=M(0xaab0b6,{metalness:.4,roughness:.5});
+box(1.12,CH,.02,mG,cx0,CY0+CH/2,BZ+.01,'elec','elec',{parent:pca});
+[-1,1].forEach(a=>box(.02,CH,.42,mG,cx0+a*.56,CY0+CH/2,BZ-.2,'elec','elec',{parent:pca,noPick:true}));
+[0,1].forEach(a=>box(1.12,.02,.42,mG,cx0,CY0+a*CH,BZ-.2,'elec','elec',{parent:pca,noPick:true}));
+const RG={H:{x:62,y:308,t:Y0+CY0-Y0+CH-.02},L:{x:62,y:342,t:Y0+CY0-Y0+.66}};
+const W3p=(r,px,py)=>[cx0+CW/2-(px-RG[r].x)*PXM,RG[r].t-(py-RG[r].y)*PXM];
+const E=(part,r,x1,y1,x2,y2,d,col,mt)=>{const [xa,ya]=W3p(r,x1,y1),[xb,yb2]=W3p(r,x2,y2);return box(Math.abs(xa-xb),Math.abs(ya-yb2),d,mt||M(col,{roughness:.6,metalness:.2}),(xa+xb)/2,(ya+yb2)/2,BZ-.02-d/2,'elec',part,{parent:pca})};
+const wh=0xeceeee,gr=0x6b7178,dk=0x2a2d31,gn=0x2e8b57,bg=0xd9d4c0;
+// vùng trên (hình 2)
+for(let k=0;k<4;k++){const [x,y]=W3p('H',320+k*29,352);cyl(.02,.05,M(0x15181b),'z',x,y,BZ-.05,'elec','bus',{parent:pca})}
+E('bus','H',265,392,440,412,.015,0xc46f3b,mCu);E('bus','H',280,380,430,392,.03,0xc9ccd0);
+E('dcb','H',300,480,362,640,.06,dk);E('tr1','H',284,542,302,556,.04,0xcfd3d8);E('r78','H',303,630,347,648,.04,0x3b5fb0);
+E('a9','H',130,598,210,660,.03,gn);
+E('q3','H',493,375,528,415,.07,wh);
+for(let k=0;k<4;k++){E('q47','H',540+k*18,345,556+k*18,430,.08,gr);E('q47','H',540+k*18,345,556+k*18,372,.1,dk)}
+E('s4','H',655,340,682,372,.05,0xaab0b6);
+E('q2','H',540,495,645,625,.1,0x4a4f55);E('q2','H',552,520,632,545,.115,wh);
+[545,577,608].forEach(x=>E('f13','H',x,655,x+26,692,.07,0xf1ede2));
+E('q8','H',245,430,275,458,.06,gr);
+cyl(.03,.12,M(0xc99a2e),'x',cx0,CY0+.75,BZ+.06,'elec','r9',{parent:pca,noPick:false});
+// vùng dưới (hình 4)
+E('a5','L',78,448,125,478,.05,0x8d949b);
+E('a1','L',130,350,235,462,.025,gn);E('a2','L',150,395,222,445,.04,0x1f6b45);
+[160,172,184,196,208].forEach((x,i)=>E('a2','L',x,430,x+8,442,.05,[0xe9c12a,0xd7352a,0xe9c12a,0x2f6fd0,0xe9c12a][i]));
+E('g1','L',125,508,210,590,.12,0xb7bbc0);E('g1','L',150,545,190,575,.125,0xe8c11b);
+E('q9','L',205,515,245,585,.07,wh);
+E('q12','L',235,538,262,560,.07,gr);
+for(let k=0;k<2;k++)E('term','L',95,610+k*30,262,632+k*30,.04,bg);
+{const [x,y]=W3p('L',380,405);E('t7','L',340,385,420,425,.03,0x9aa0a6);cyl(.04,.045,M(0x15181b),'z',x,y,BZ-.06,'elec','t7',{parent:pca})}
+E('elec','L',415,510,490,575,.07,gr);E('elec','L',415,577,490,632,.07,gr);
+E('q1','L',513,420,565,520,.09,0x5a5f66);E('q1','L',528,445,552,505,.11,0xc9302a);
+E('elec','L',567,430,650,520,.08,dk);
+[565,597,628].forEach(x=>E('f13','L',x,350,x+24,392,.07,0xf1ede2));
+E('rfi','L',595,560,640,590,.03,gn);E('t2','L',580,598,602,614,.04,0x2a2d31);
+// biến áp, cuộn cảm nằm sau tủ
+box(.4,.5,.3,M(0x5d4a35),cx0+.42,Y0+.35,-.28,'elec','trafo',{parent:pca});
+for(let k=0;k<3;k++)cyl(.09,.4,mCu,'y',cx0+.29+k*.13,Y0+.4,-.28,'elec','trafo',{parent:pca});
+// cửa tủ: dùng chính tấm cửa bạc có logo, bản lề phía trái, thêm hộp điều khiển từ xa (A3 màn hình, A4 phím, S7 dừng khẩn)
+const pv=new THREE.Group();pv.position.set(DOOR.xc+DOOR.w/2,DOOR.m.position.y,-fz);pca.add(pv);
+pv.add(DOOR.m);DOOR.m.position.set(-DOOR.w/2,0,0);delete DOOR.m.userData.home;
+box(.3,.22,.03,M(0x2a2d31),-DOOR.w/2+.35,-.28,-.025,'cover','panel',{parent:pv});
+box(.14,.07,.01,M(0x39c6c0,{emissive:0x0b4a46}),-DOOR.w/2+.35,-.22,-.045,'cover','panel',{parent:pv});
+cyl(.025,.03,mRed,'z',-DOOR.w/2+.45,-.33,-.045,'cover','estop',{parent:pv});
+window.__door={pv,set:o=>{pv.rotation.y=o?-1.75:0}};pv.rotation.y=-1.75;
+window.__cab=DOOR.xc;
+}
+// ---- cửa ra khí Ø14" nhô 116 mm (hình 4.15) ----
+const outs=OUT;
+outs.forEach(([z,y])=>{cyl(.178,.136,M(0xc5cacf,{metalness:.8,roughness:.35}),'x',fx+.048,Y0+y,z,'outlet','outlet',{parent:pca});cyl(.19,.03,mGry,'x',fx+.1,Y0+y,z,'outlet','outlet',{parent:pca})});
+/* ---------- vật xung quanh theo bản vẽ 10049 đến 10054 (gốc x=0 là tâm PCA) ---------- */
+const ctx=G.ctx,lifts=[];
+const lf=m=>{m.userData.by=m.position.y;lifts.push(m);return m};
+const colX=7.3;   // điểm đi ống gió (không vẽ trụ)
+// Air Coil: đường kính 1,3 m, trục dọc cầu, cách nhau 1604 mm, ngang tầm PCA
 const coilZ=T.coil===2?[-.802,.802]:[.4];
-const coilX=6.0,coilY=1.5;
+const coilX=11.4,coilYo=Yc;
+const coilY=coilYo;
 coilZ.forEach(z=>{
-  const g=new THREE.Group();g.position.set(coilX,coilY,z);ctx.add(g);
-  cyl(.66,1.2,M(0x4a5560,{metalness:.5,transparent:true,opacity:.35,depthWrite:false}),'x',0,0,0,'ctx','coil',{parent:g});
-  for(let k=0;k<5;k++)cyl(.5,.2,M(0xb55a2d,{roughness:.8}),'x',-.4+k*.2,0,0,'ctx','coil',{parent:g,r2:.5});
-  cyl(.22,1.25,M(0xe38b2c),'x',0,0,0,'ctx','coil',{parent:g});
-  box(.7,.7,.5,M(0x39414a),0,0,.0,'ctx','coil',{parent:g,noPick:true});
+  const g=new THREE.Group();g.position.set(coilX,coilYo,z);g.rotation.y=z<0?-Math.PI/2:Math.PI/2;ctx.add(g);lf(g);
+  const o={parent:g},mSt=M(0xb9bfc5,{metalness:.3,roughness:.45});
+  [-.37,.37].forEach(x=>{const pl=cyl(.66,.05,mSt,'x',x,0,0,'ctx','coil',o,64);pl.geometry=new THREE.CylinderGeometry(x<0?.6:.68,x<0?.68:.6,.05,64);const rm=new THREE.Mesh(new THREE.TorusGeometry(.67,.012,8,64),mSt);rm.rotation.y=Math.PI/2;rm.position.set(x+(x<0?-.03:.03),0,0);reg(rm,'ctx','coil',{parent:g,noPick:true})});
+  for(let k=-3;k<=3;k++){const rg2=new THREE.Mesh(new THREE.TorusGeometry(.58,.05,8,48),M(0xc4441f,{roughness:.95}));rg2.rotation.y=Math.PI/2;rg2.position.set(k*.1,0,0);reg(rg2,'ctx','coil',{parent:g,noPick:true})}
+  cyl(.58,.7,M(0xe2552b,{roughness:.9}),'x',0,0,0,'ctx','coil',o,40);
+  cyl(.3,.75,mSt,'x',0,0,0,'ctx','coil',o);
+  const bg=new THREE.Group();bg.position.x=-.15;g.add(bg);
+  // hộp điều khiển: nắp có logo (trong suốt theo thanh "Độ trong suốt vỏ máy") và linh kiện bên trong (hình 7.0.1)
+  const mAc=M(0xffffff,{transparent:true,opacity:1,map:new THREE.CanvasTexture(lg),depthWrite:false});covMats.push(mAc);
+  const P=(px,py)=>[.12-(py-360)/560*.75,-(px-410)/540*.65];          // toạ độ ảnh (hình 7.0.1) -> y,z cục bộ
+  const ac=(part,w,h,c,px,py,dx=.05)=>{const [y,z]=P(px,py);return box(dx,h*.75/560,w*.65/540,c,.6+dx/2,y,z,'ctx',part,{parent:bg})};
+  box(.02,.75,.65,M(0xc9ccd0),.57,.12,0,'ctx','acbox',{parent:bg,noPick:true});          // tấm nền
+  const cv=box(.02,.75,.65,mAc,.8,.12,0,'ctx','acbox',{parent:bg,noPick:true});cv.userData.cover=true;
+  ac('acvfd',110,175,M(0xe9e9e9),230,300,.07);                                           // G2 biến tần ABB
+  ac('acrx',70,45,M(0xf2a900),445,170);                                                   // G3 bộ thu không dây
+  ac('acterm',95,40,M(0xd9d4c8),250,180,.03);                                              // K2 rơ le, X3 domino
+  ac('acpsu',80,90,M(0x4a78c0),230,540,.07);                                               // G1 nguồn DC
+  ac('acq1',50,70,M(0xe9e9e9),300,520,.05);                                                // Q1 aptomat vào
+  ac('acterm',110,40,M(0xd9d4c8),400,525,.03);                                             // F1, X1-X2
+  const gb=ac('acgear',230,230,M(0xb9bfc5,{metalness:.8,roughness:.4}),440,360,.09);gb.rotation.x=-.5;  // hộp giảm tốc nghiêng
+  const [ry,rz]=P(440,360);
+  const rg=cyl(.09,.04,M(0x1f5fbf),'x',.715,ry,rz,'ctx','acgear',{parent:bg});                // vòng xanh trên trục tang
+  cyl(.05,.05,M(0xcfd3d8,{metalness:.8}),'x',.74,ry,rz,'ctx','acgear',{parent:bg,noPick:true});
+  const [my,mz]=P(590,200);
+  const mt=cyl(.075,.26,M(0xcfd3d8,{metalness:.7}),'x',.66,my,mz,'ctx','acmot',{parent:bg});mt.rotation.set(0,0,Math.PI/2);mt.rotation.y=0;mt.rotation.x=0;mt.rotation.z=1.0;   // M1 mô tơ trên hộp số
+  cyl(.06,.1,M(0x1f5fbf),'x',.68,my-.07,mz+.03,'ctx','acmot',{parent:bg,noPick:true});
+  const [cy,cz]=P(560,570);box(.03,.12,.22,M(0x1b1e22),.62,cy,cz,'ctx','accable',{parent:bg}).rotation.x=.6;   // cửa vào cáp
+  box(.9,.03,1.38,mSt,0,.74,0,'ctx','coil',o);
+  [-.4,.4].forEach(x=>[-.62,.62].forEach(zz=>box(.04,.08,.04,mSt,x,.69,zz,'ctx','coil',{parent:g,noPick:true})));
+  cyl(.05,.12,M(0x1f9d55,{emissive:0x0b4020}),'y',.1,.82,.45,'ctx','aclamp',o);               // H1 đèn báo xanh
+  cyl(.006,.22,M(0x111),'y',-.55,.87,.6,'ctx','acant',o);                                      // W1 ăng ten
+  [-.5,.5].forEach(x=>box(.08,.05,.08,M(0x2b3138),x,.69,.2,'ctx','acpho',o));                  // S5, S7 cảm biến quang trước, sau
+  box(.07,.14,.05,M(0x111),-.1,-.9,.36,'ctx','acrem',o);
+  const cd=[];for(let t=-2.0;t<=.5;t+=.1)cd.push(new THREE.Vector3(.54,.12+.6*Math.sin(t),.6*Math.cos(t)*-1));
+  const cdm=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cd),40,.018,8),mSt);reg(cdm,'ctx','accable',{parent:bg});   // ống luồn cáp inox
+  const hd=new THREE.Mesh(new THREE.TorusGeometry(.62,.016,8,40,Math.PI*1.1),mSt);hd.rotation.y=Math.PI/2;hd.rotation.x=Math.PI*.95;hd.position.set(.46,0,0);reg(hd,'ctx','coil',{parent:g,noPick:true});   // tay vịn inox ngoài má tang
+  // cửa vào gió phía PCA: phễu nối ống mềm từ PCA vào trục tang (Left/Right inlet)
+  { // phễu hút gió màu kem (ảnh thực tế): đế chữ nhật áp lên má tang ngoài, thu dần về cổ tròn có kẹp, quay về phía PCA
+    const sg=z<0?1:-1,mF=new THREE.MeshStandardMaterial({color:0xe9e5d8,metalness:.1,roughness:.6,side:THREE.DoubleSide,flatShading:true});
+    const V=[[-.42,-.05,-.3],[-.42,-.05,.3],[-.42,.6,.3],[-.42,.6,-.3],[-.70,.35,.62],[-.40,.35,.62],[-.40,.65,.62],[-.70,.65,.62]].map(([x,y,zz])=>[x,y,sg*zz]);
+    const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(V.flat(),3));
+    gm.setIndex([0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7,0,3,2,0,2,1,4,5,6,4,6,7]);gm.computeVertexNormals();
+    reg(new THREE.Mesh(gm,mF),'ctx','coil',{parent:g});
+    const cl=cyl(.15,.3,M(0xcfd3d8,{metalness:.6,roughness:.4}),'z',-.55,.5,sg*.78,'ctx','coil',{parent:g},24);   // cổ tròn nối ống gió
+    cyl(.16,.04,M(0x888d93,{metalness:.7}),'z',-.55,.5,sg*.9,'ctx','coil',{parent:g,noPick:true},24);              // kẹp
+  }
+  // ống gió dẹt đỏ buông xuống thành chữ U tới đầu nối vàng
+  box(.3,.3,.03,M(0xe2552b),-.1,-.8,.22,'ctx','coil',o);
+  cyl(.13,.3,M(0xf2c200),'y',-.1,-.98,.22,'ctx','coil',o);[-.06,.06].forEach(d=>cyl(.135,.05,M(0x222),'y',-.1,-.98+d*2,.22,'ctx','coil',{parent:g,noPick:true}));
 });
-// GPU
-const gz=T.gpu===2?[-.85,.85]:[0];
-gz.forEach(z=>{box(1.121,1.291,1.0,M(0x3b4048),7.9,.055+.645,z,'ctx','gpu',{parent:ctx});box(.02,.3,.7,M(0xe8c11b),7.9-.57,.6,z,'ctx','gpu',{parent:ctx,noPick:true})});
-// ống mềm: từ từng cửa ra tới Air Coil
-const mHose=M(0x2b2f35,{roughness:.9});
-outs.forEach(([z,y],i)=>{
-  const cz=coilZ[Math.min(i,coilZ.length-1)];
-  const p=[new THREE.Vector3(fx+.14,Y0+y,z),new THREE.Vector3(fx+.8,Y0+y+.1,z*1.2),new THREE.Vector3(fx+1.6,Y0+H+.05,(z+cz)/2),new THREE.Vector3(coilX-1.6,Y0+H+.0,cz),new THREE.Vector3(coilX-.7,coilY+.3,cz)];
-  const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),48,.178,16),mHose);reg(tube,'outlet','hose',{parent:G.outlet});
-});
-// sàn đỗ và lưới
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,18),M(0xb6bcc3,{roughness:1,metalness:0}));floor.rotation.x=-Math.PI/2;scene.add(floor);
-const grid=new THREE.GridHelper(40,40,0x8e959d,0xaab0b7);grid.position.y=.002;grid.material.transparent=true;grid.material.opacity=.4;scene.add(grid);
+// ống mềm từ cửa ra PCA tới Air Coil, đi dọc dưới thân cầu
+const mHose=M(0xe3a31a,{roughness:.85});
+let hoseMeshes=[];
+function buildHoses(){hoseMeshes.forEach(m=>{G.outlet.remove(m);m.geometry.dispose()});hoseMeshes=[];
+ outs.forEach(([z,y],i)=>{
+  const cz=coilZ[Math.min(i,coilZ.length-1)],d=cz<0?1:-1,yy=Y0+DY+y,cy=coilYo+DY;
+  const p=[new THREE.Vector3(fx+.2,yy,z),new THREE.Vector3(fx+.9,yy+.12,z*1.3),new THREE.Vector3(fx+2.5,Y0+DY+H-.1,(z*1.3+cz)/2),new THREE.Vector3(colX-1,Y0+DY+H-.15,cz*1.1),new THREE.Vector3(coilX-2.4,cy+.45,cz-d*.55),new THREE.Vector3(coilX-1.5,cy+.5,cz-d*.55),new THREE.Vector3(coilX-.98,cy+.5,cz-d*.55)];
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),80,.178,16),mHose);reg(tube,'outlet','hose',{parent:G.outlet});hoseMeshes.push(tube)})}
+buildHoses();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,24),M(0xb6bcc3,{roughness:1,metalness:0}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+const grid=new THREE.GridHelper(60,60,0x8e959d,0xaab0b7);grid.position.y=.002;grid.material.transparent=true;grid.material.opacity=.4;scene.add(grid);
+// độ cao cầu: nâng PCA, thân cầu, Air Coil, GPU; trụ đỡ dài ra
+const dimG=new THREE.Group();
+function setLift(h){DY=h-.526;pca.position.y=DY;lifts.forEach(m=>m.position.y=m.userData.by+DY);
+ 
+ buildHoses();dims.position.y=DY;
+ if(groundLine){groundLine.scale.y=Y0+DY;groundLbl.copy(new THREE.Vector3(-fx-.3,(Y0+DY)/2,zf)).y=(Y0+DY)/2;if(groundEl)groundEl.textContent='Cách sân '+Math.round((Y0+DY)*1000)+' mm'}}
 /* ---------- kích thước theo bản vẽ ---------- */
 const dims=new THREE.Group();scene.add(dims);
 const dimLabels=[];
@@ -250,14 +376,19 @@ function dline(a,b,txt,col=0xff4f00){const g=new THREE.BufferGeometry().setFromP
   dimLabels.push([new THREE.Vector3().addVectors(a,b).multiplyScalar(.5),txt])}
 const zf=W/2+.35;
 dline(new THREE.Vector3(-fx,Y0-.25,zf),new THREE.Vector3(fx,Y0-.25,zf),'Dài '+(L*1000|0)+' mm');
-dline(new THREE.Vector3(fx+.3,Y0-.25,-W/2),new THREE.Vector3(fx+.3,Y0-.25,W/2),'Rộng 2150 mm');
-dline(new THREE.Vector3(-fx-.3,Y0,zf),new THREE.Vector3(-fx-.3,Y0+H,zf),'Cao 1419 mm');
-dline(new THREE.Vector3(-fx-.3,0,zf),new THREE.Vector3(-fx-.3,Y0,zf),'Cách sân 526 mm',0x2d7ff0);
+dline(new THREE.Vector3(fx+.3,Y0-.25,-W/2),new THREE.Vector3(fx+.3,Y0-.25,W/2),'Rộng 2210 mm (2246 cả chân)');
+dline(new THREE.Vector3(-fx-.3,Y0,zf),new THREE.Vector3(-fx-.3,Y0+H,zf),'Cao 1419 mm (1479 cả chân treo)');
+
 dline(new THREE.Vector3(-fx-.3,Y0+H,zf),new THREE.Vector3(-fx-.3,Y0+H+.163,zf),'Hở 163 mm',0x2d7ff0);
+const groundLbl=new THREE.Vector3(-fx-.3,Y0/2,zf);
+const groundLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-fx-.3,0,zf),new THREE.Vector3(-fx-.3,1,zf)]),new THREE.LineBasicMaterial({color:0x2d7ff0}));groundLine.scale.y=Y0;scene.add(groundLine);
+dimLabels.push([groundLbl,'Cách sân 526 mm']);
+let groundEl=null;
 /* ---------- điều khiển hiển thị ---------- */
 const tg=$('tg');tg.innerHTML=GROUPS.map(g=>`<label><input type="checkbox" data-g="${g[0]}" checked><span class="sw" style="background:${g[2]}"></span>${g[1]}</label>`).join('');
 tg.onchange=e=>{const i=e.target.closest('input');if(!i)return;const g=G[i.dataset.g];g.visible=i.checked;if(i.dataset.g==='frame'||i.dataset.g==='cover')pca.children.forEach(c=>{if(c.userData.grp===i.dataset.g)c.visible=i.checked});if(i.dataset.g==='module')mods.forEach(m=>m.visible=i.checked);if(i.dataset.g==='blower'||i.dataset.g==='duct'||i.dataset.g==='heater'||i.dataset.g==='elec'||i.dataset.g==='filter'||i.dataset.g==='outlet')pca.children.forEach(c=>{if(c.userData.grp===i.dataset.g)c.visible=i.checked});blow.visible=G.blower.visible!==false&&tg.querySelector('[data-g=blower]').checked};
-$('cov').oninput=()=>{const a=+$('cov').value/100;mCov.opacity=a;mLouv.opacity=Math.min(1,a+.05);mCov.visible=a>0.01;pca.children.forEach(c=>{if(c.userData.grp==='cover')c.visible=a>.01&&tg.querySelector('[data-g=cover]').checked})};
+$('hgt').oninput=()=>{const h=+$('hgt').value/1000;setLift(h);$('hv').textContent=$('hgt').value+' mm'};
+$('cov').oninput=()=>{const a=+$('cov').value/100;covMats.forEach(m=>m.opacity=Math.min(1,a+(m===mCov?0:.05)));mCov.visible=a>0.01;pca.children.forEach(c=>{if(c.userData.grp==='cover')c.visible=a>.01&&tg.querySelector('[data-g=cover]').checked})};
 $('pull').oninput=()=>{const v=+$('pull').value/100;mods.forEach(m=>{m.position.copy(m.userData.home);m.position.z+=m.userData.dir*v*1.25})};
 $('exp').oninput=()=>{const v=+$('exp').value/100;
  const off=(o,dx,dy,dz)=>{if(!o.userData.base)o.userData.base=o.position.clone();o.position.set(o.userData.base.x+dx*v,o.userData.base.y+dy*v,o.userData.base.z+dz*v)};
@@ -265,18 +396,20 @@ $('exp').oninput=()=>{const v=+$('exp').value/100;
   if(g==='elec')off(c,0,0,-1.4);if(g==='filter')off(c,0,0,1.4);if(g==='heater')off(c,.8,.4,0);if(g==='duct'||g==='outlet')off(c,0,.7,0);});
  off(blow,0,.9,0)};
 $('cl').onchange=()=>{lab.style.display=$('cl').checked?'':'none'};
+$('dr').onchange=()=>window.__door.set($('dr').checked);
 $('dm').onchange=()=>{dims.visible=$('dm').checked;dimEls.forEach(e=>e.style.display=dims.visible?'':'none')};
 $('ct').onchange=()=>{G.ctx.visible=$('ct').checked;G.ctx.children.forEach(c=>c.visible=G.ctx.visible);tg.querySelector('[data-g=ctx]').checked=$('ct').checked;[...G.outlet.children].forEach(c=>{if(c.userData.part==='hose')c.visible=$('ct').checked&&tg.querySelector('[data-g=outlet]').checked})};
 /* ---------- nhãn ---------- */
 const lab=$('lab');
-const LAB=[['module','Module làm lạnh',()=>mods[0].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.8,0))],['blower','Quạt chính',()=>blow.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.5,0))],['duct','Ống gió inox',()=>new THREE.Vector3((dX0+dX1)/2,Y0+1.1,0)],['elec','Tủ điện',()=>new THREE.Vector3(cx-.3,Y0+1.2,-.62)],['filter','Bộ lọc gió vào',()=>new THREE.Vector3(cx-.2,Y0+1.2,.9)],['heater','Bộ sưởi',()=>new THREE.Vector3(hx,Y0+1.15,0)],['outlet','Cửa ra 14"',()=>new THREE.Vector3(fx+.15,Y0+(outs[0][1]),outs[0][0])],['coil','Air Coil',()=>new THREE.Vector3(coilX,coilY+.8,coilZ[0])],['gpu','GPU',()=>new THREE.Vector3(7.9,1.4,gz[0])],['pws','PWS',()=>new THREE.Vector3(3.3,1.6,0)],['column','Trụ đỡ',()=>new THREE.Vector3(4,3.1,0)]];
+const W3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const LAB=[['module','Module làm lạnh',()=>mods[0].getWorldPosition(new THREE.Vector3()).add(W3(0,1.3,0))],['blower','Quạt chính',()=>blow.getWorldPosition(new THREE.Vector3()).add(W3(0,.5,0))],['duct','Ống gió inox',()=>W3((dX0+dX1)/2,Y0+DY+1.1,0)],['elec','Tủ điện',()=>W3(cx-.2,Y0+DY+1.2,-.4)],['filter','Cửa hút, lọc gió',()=>W3(iX,Y0+DY+1.2,0)],['heater','Bộ sưởi',()=>W3(hx,Y0+DY+1.15,0)],['outlet','Cửa ra 14"',()=>W3(fx+.15,Y0+DY+outs[0][1],outs[0][0])],['coil','Air Coil',()=>W3(coilX,coilYo+DY+.8,coilZ[0])]];
 const labEls=LAB.map(([part,txt,pos])=>{const e=document.createElement('div');e.className='lb';e.textContent=txt;e.onclick=()=>show(part);lab.appendChild(e);return [e,pos,part]});
-const dimEls=dimLabels.map(([p,t])=>{const e=document.createElement('div');e.className='lb dim';e.textContent=t;lab.appendChild(e);return e});
-const v3=new THREE.Vector3();
+const dimEls=dimLabels.map(([p,t])=>{const e=document.createElement('div');e.className='lb dim';e.textContent=t;lab.appendChild(e);return e});groundEl=dimEls[dimEls.length-1];
+const v3=new THREE.Vector3(),v3b=new THREE.Vector3();
 function place(e,p){v3.copy(p).project(camera);const vis=v3.z<1;e.style.display=vis?'':'none';e.style.left=((v3.x+1)/2*view.clientWidth)+'px';e.style.top=((1-v3.y)/2*view.clientHeight)+'px'}
 (function loop(){requestAnimationFrame(loop);ctl.update();renderer.render(scene,camera);
- if($('cl').checked)labEls.forEach(([e,pos,part])=>{const grp=part==='coil'||part==='gpu'||part==='pws'||part==='column'?'ctx':part==='module'?'module':part;const on=G[grp]&&tg.querySelector(`[data-g=${grp}]`)&&tg.querySelector(`[data-g=${grp}]`).checked&&(grp!=='ctx'||$('ct').checked);if(!on){e.style.display='none';return}place(e,pos())});
- if($('dm').checked)dimEls.forEach((e,i)=>place(e,dimLabels[i][0]))})();
+ if($('cl').checked)labEls.forEach(([e,pos,part])=>{const grp=part==='coil'?'ctx':part==='module'?'module':part;const on=G[grp]&&tg.querySelector(`[data-g=${grp}]`)&&tg.querySelector(`[data-g=${grp}]`).checked&&(grp!=='ctx'||$('ct').checked);if(!on){e.style.display='none';return}place(e,pos())});
+ if($('dm').checked)dimEls.forEach((e,i)=>{const p=dimLabels[i][0];place(e,i<dimEls.length-1?v3b.copy(p).setY(p.y+DY):p)})})();
 /* ---------- chọn bộ phận ---------- */
 const ray=new THREE.Raycaster();let down=null,sel=null;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -284,24 +417,44 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clie
  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),camera);
  const vis=picks.filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return !(m.userData.grp==='cover'&&mCov.opacity>.3)});
  const h=ray.intersectObjects(vis,false)[0];show(h?h.object.userData.part:null,h&&h.object)});
+
+const IM={H1:['ipl03','Hình 2 IPL: tủ điện, vùng trên (1/2)'],H2:['ipl04','Hình 3 IPL: tủ điện, vùng trên (2/2)'],LO:['ipl05','Hình 4 IPL: tủ điện, vùng dưới'],BL:['ipl06','Hình 5 IPL: khu quạt chính'],IN:['ipl07','Hình 6 IPL: khu điện bên trong'],FL:['ipl08','Hình 7-8 IPL: bộ lọc, van gió vào, cửa ra'],OU:['ipl09','Hình 9 IPL: cửa ra, cảm biến'],CM1:['ipl10','Hình 10 IPL: module làm lạnh (1/2)'],CM2:['ipl11','Hình 11 IPL: module làm lạnh (2/2)'],HT:['ipl12','Hình 12 IPL: module có bộ sưởi'],RC:['ipl13','Hình 13-14 IPL: hộp điều khiển từ xa'],VF:['ipl14','Hình 15-16 IPL: biến tần, cảm biến cabin'],EX:['ipl02','Hình 1 IPL: ngoại hình PCA 210'],
+S1:['sch1','Sơ đồ 472.600, trang 1: mạch chính và thiết bị đo'],S2:['sch2','Sơ đồ 472.600, trang 2'],S3:['sch3','Sơ đồ 472.600, trang 3: đầu vào ra bo điều khiển'],S4:['sch4','Sơ đồ 472.600, trang 4: đo dòng, màn hình'],
+FR:['field_reel','Ảnh hiện trường: cuộn Air Coil, phễu và đầu nối ống'],FP:['field_pca','Ảnh hiện trường FLB 11: PCA 3500'],FG:['field_gpu_reel','Ảnh hiện trường FLB 11: hai cuộn Air Coil dưới cầu'],AB:['acm28','Sổ tay Air Coil tr.28: hộp điều khiển (hình 7.0.1)'],AS:['acs1','Sơ đồ điện Air Coil 474.510']};
+const PI={};
+[['bus',['H1','LO'],['S1']],['dcb',['H2','H1'],['S1']],['tr1',['H1'],['S1']],['r78',['H1'],['S1']],['a9',['H1'],['S1']],['q3',['H1'],['S1']],['q47',['H1'],['S1']],['s4',['H1'],['S1','S2']],['q2',['H1'],['S1']],['f13',['H1','LO'],['S1']],['q8',['H2'],['S1']],['r9',['H2'],['S1']],
+['a5',['LO'],['S1','S3']],['a1',['LO'],['S3','S4']],['a2',['LO'],['S3','S4']],['g1',['LO'],['S1','S3']],['q9',['LO'],['S1']],['q12',['LO'],['S1']],['term',['LO'],['S3']],['t7',['LO'],['S1']],['q1',['LO'],['S1']],['rfi',['LO'],['S1']],['t2',['LO'],['S1']],
+['elec',['H1','H2','LO'],['S1','S2','S3','S4']],['trafo',['IN'],['S1']],['blower',['BL'],['S1']],['pump',['BL'],['S2']],['smoke',['IN'],['S1']],['filter',['FL'],['S2']],['duct',['IN','OU'],[]],['outlet',['OU'],[]],['heater',['HT'],['S1']],['module',['CM1','CM2'],['S1','S2']],['comp',['CM1','CM2'],['S1']],['cond',['CM1'],['S1']],['fan',['CM1'],['S1','S2']],['panel',['RC'],['S4']],['estop',['RC'],['S3']],['cover',['EX','FP'],[]],['frame',['EX'],[]],['bracket',['EX'],[]],['hose',['FP','FG'],[]],['coil',['FR','FG'],['AS']],
+['acbox',['AB','FR'],['AS']],['acvfd',['AB'],['AS']],['acrx',['AB'],['AS']],['acterm',['AB'],['AS']],['acpsu',['AB'],['AS']],['acq1',['AB'],['AS']],['acgear',['AB','FR'],['AS']],['acmot',['AB'],['AS']],['accable',['AB'],['AS']],['aclamp',['FR'],['AS']],['acant',['AB'],['AS']],['acpho',['FR'],['AS']],['acrem',['FR'],['AS']]
+].forEach(([k,a,b])=>PI[k]=[a,b]);
+const ELEC=['bus','dcb','tr1','r78','a9','q3','q47','s4','q2','f13','q8','r9','a5','a1','a2','g1','q9','q12','term','t7','q1','rfi','t2'];
+const lb=$('lb'),lbi=$('lbi');
+function openLb(src,cap){lbi.src=src;$('lbc').textContent=cap;lb.classList.remove('z');lb.style.display='block';lb.scrollTop=0}
+lbi.onclick=e=>{e.stopPropagation();lb.classList.toggle('z')};lb.onclick=()=>{lb.style.display='none'};
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.style.display='none'});
+function pics(part){const r=PI[part];if(!r)return'';const f=k=>{const [n,cap]=IM[k];return `<div class="ph"><img src="img/${n}.jpg" data-cap="${esc(cap)}" loading="lazy" alt=""><small>${esc(cap)}</small></div>`};
+ let h='';if(r[0].length)h+=`<div class="sec">Hình ảnh thực tế trong tài liệu</div>`+r[0].map(f).join('');
+ if(r[1].length)h+=`<div class="sec">Sơ đồ đi dây</div>`+r[1].map(f).join('');return h}
+function tbl(){return `<div class="sec">Toàn bộ thiết bị trong tủ điện (${ELEC.length} nhóm)</div><table class="pt">`+ELEC.map(k=>`<tr><td>${esc(C[k][0])}</td><td>${esc(C[k][2])}</td></tr>`).join('')+'</table>'}
 let hl=null;
 function show(part,obj){
  if(hl){hl.material.emissive&&hl.material.emissive.setHex(hl.userData.em||0);hl=null}
  if(!part||!C[part]){$('info').textContent='Bấm vào một bộ phận trong mô hình.';return}
  const c=C[part],p=c[4];
- $('info').innerHTML=`<b>${esc(c[0])}</b><p style="color:var(--mute);margin:0">${esc(c[1])}</p><p>${esc(c[2])}</p><p>Nguồn: <a href="${DOC[c[3]]}#page=${p}" target="_blank" rel="noopener">${c[3]==='m'?'Sổ tay 572.610CB':c[3]==='a'?'Sổ tay Air Coil 574.510BB':'Bản vẽ lắp đặt LTIA-PBB3-TY-XX-XX-10049'}, trang ${p}</a>${(c[3]==='m'&&['module','blower','heater','elec','duct','frame'].includes(part))?` · <a href="${DOC[T.ipl]}" target="_blank" rel="noopener">Danh mục phụ tùng ${T.n.replace(/\/.*/,'')}</a>`:''}</p>`;
+ $('info').innerHTML=`<b>${esc(c[0])}</b><p style="color:var(--mute);margin:0">${esc(c[1])}</p><p>${esc(c[2])}</p><p>Nguồn: <a href="${DOC[c[3]==='i210'?T.ipl:c[3]]}#page=${p}" target="_blank" rel="noopener">${c[3]==='i210'?'Danh mục phụ tùng (IPL)':c[3]==='m'?'Sổ tay 572.610CB':c[3]==='a'?'Sổ tay Air Coil 574.510BB':'Bản vẽ lắp đặt LTIA-PBB3-TY-XX-XX-10049'}, trang ${p}</a>${(c[3]==='m'&&['module','blower','heater','elec','duct','frame'].includes(part))?` · <a href="${DOC[T.ipl]}" target="_blank" rel="noopener">Danh mục phụ tùng ${T.n.replace(/\/.*/,'')}</a>`:''}</p>`+((ELEC.includes(part)||part==='elec')?`<p>Mã thiết bị và thông số: xem bảng bên dưới.</p>`:'')+pics(part)+(part==='elec'?tbl():'');
+ $('info').querySelectorAll('.ph img').forEach(i=>i.onclick=()=>openLb(i.src,i.dataset.cap));document.querySelector('aside').scrollTo({top:0,behavior:'smooth'});
  if(obj&&obj.material&&obj.material.emissive&&!obj.userData.grp.match(/cover/)){obj.userData.em=obj.material.emissive.getHex();obj.material=obj.material.clone();obj.material.emissive.setHex(0x552200);hl=obj}
 }
 /* ---------- thông số ---------- */
-const S=[['Mã loại',T.n],['Kiểu lắp đặt',T.kieu],['Máy nén',T.tons+' tấn, '+T.mods+' module làm lạnh'],['Lưu lượng',T.air+' kg/phút, áp suất ra 10.000 Pa'],['Kích thước (dài x rộng x cao)',(L*1000|0)+' x 2150 x 1419 mm'],['Khối lượng',T.kg.toLocaleString('vi-VN')+' kg (bảng thông số 5.2)'],['Sưởi tùy chọn',T.heat+' kW'],['Dòng điện vào',T.cur],['Cửa ra khí',T.out+' x ống 14 inch'],['Đi kèm cho mỗi bộ',T.coil+' Air Coil, '+T.gpu+' GPU, '+T.pws+' PWS']];
+const S=[['Mã loại',T.n],['Kiểu lắp đặt',T.kieu],['Máy nén',T.tons+' tấn, '+T.mods+' module làm lạnh'],['Lưu lượng',T.air+' kg/phút, áp suất ra 10.000 Pa'],['Kích thước (dài x rộng x cao)',(L*1000|0)+' x 2210 x 1419 mm'],['Khối lượng',T.kg.toLocaleString('vi-VN')+' kg (bảng thông số 5.2)'+(SEL==='150/2'?'; bản vẽ kích thước (hình 4.6, 4.7) ghi khoảng 3.200 kg tùy cấu hình':'; bản vẽ kích thước (hình 4.8, 4.9) ghi khoảng 4.500 kg tùy cấu hình')],['Tâm trọng lực',SEL==='150/2'?'cao 550 mm, cách đầu máy 1500 mm (hình 4.6, 4.7)':'cao 550 mm, giữa chiều dài, cách đầu máy 2350 mm (hình 4.9)'],['Điểm treo',(SEL==='150/2'?'6 lỗ ren M16 cái trên nóc, tải danh định 5550 N mỗi điểm':'8 lỗ ren M16 cái trên nóc, tải danh định 5700 N mỗi điểm')+' (ren sâu 65 mm), áp suất tiếp xúc khoảng 0,3 MN/m²'],['Kích thước thân (bản vẽ hãng)','rộng 2210 mm, 2246 đến 2274 mm tính cả chân; cao 1479 mm, đáy cách mặt đặt 113 mm'],['Sưởi tùy chọn',T.heat+' kW'],['Dòng điện vào',T.cur],['Cửa ra khí',T.out+' x ống 14 inch, nhô 116 mm; '+(T.out===2?'tâm cao 1026 và 676 mm so với đáy (hình 4.15)':'tâm cao 851 mm so với đáy (hình 4.15)')],['Đi kèm cho mỗi bộ',T.coil+' Air Coil, '+T.gpu+' GPU, '+T.pws+' PWS']];
 $('spec').innerHTML=S.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('');
 /* ---------- góc nhìn ---------- */
-const VW={'Tổng thể':[[-5,5.5,13],[3.2,2.2,0]],'Chỉ PCA':[[-4.2,3,5.6],[0,Y0+.7,0]],'Mặt trước':[[0.2,1.6,9],[0,Y0+.7,0]],'Từ trên':[[0,11,.01],[0,Y0,0]],'Dưới cầu':[[7,1.2,5.5],[5,1.7,0]]};
+const VW={'Tủ điện':[[window.__cab,Y0+.7,-3.1],[window.__cab,Y0+.7,-.7]],'Tổng thể':[[-2,9,31],[4.5,2.4,0]],'Chỉ PCA':[[-4.2,3,5.6],[0,Y0+.7,0]],'Mặt trước':[[0.2,1.6,9],[0,Y0+.7,0]],'Từ trên':[[0,13,.01],[0,Y0,0]]};
 $('views').innerHTML=Object.keys(VW).map(k=>`<button type="button">${k}</button>`).join('');
 $('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=VW[b.textContent];camera.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update()};
 camera.position.set(...VW['Tổng thể'][0]);ctl.target.set(...VW['Tổng thể'][1]);ctl.update();
 $('cov').oninput();$('msg').style.display='none';
-window.__pca={scene,camera,THREE,show,C,mods,T,G};
+window.__pca={ctl,scene,camera,THREE,show,C,mods,T,G};
 </script>
 </body>
 </html>

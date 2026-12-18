@@ -1,9 +1,15 @@
 # Nhật ký thay đổi
 
+## v36
+- PCA: bo cau, GPU, PWS khoi mo hinh; dung ben trong tu dien theo IPL (mo cua duoc); cuon Air Coil lam lai theo anh thuc te.
+- PCA: bam thiet bi hien thong so, anh thuc te tu tai lieu va so do di day (ase/pca/img).
+- Bao ve: js/guard.js (chan copy, khoa ten mien), _headers, robots.txt, noindex, BAN_QUYEN.txt.
+
 ## v35
 - Hệ ASE thêm tab thứ ba **Cấp khí lạnh PCA** (`ase/pca/index.html`): thông số ITW GSE 3500 và Air Coil AHR-150, tìm mã lỗi (28 nhóm, sổ tay 572.610CB), bảo trì (hằng ngày, hằng tháng, trước mùa làm lạnh/sưởi, đo cách điện RCM), biên bản nghiệm thu T&C, thư viện 24 tài liệu có tìm trong nội dung.
 - Vị trí lắp đặt: 44 bộ PCA (32 nhánh L2, 12 nhánh L1) trên mặt bằng, tô màu theo trạng thái báo cáo 20/11/2026; bảng cấu hình theo bản vẽ SDS-0134 (loại PCA, GPU, Air Coil, PWS, cao rotunda, số bản vẽ); bảng tiến độ.
 - Mô hình 3D PCA đầy đủ (`ase/pca/model.html`): PCA 210/3, 210/4, 150/2 với module làm lạnh, quạt chính, ống gió, sưởi, tủ điện, cầu, Air Coil, GPU, PWS; rút module, tách rời, kích thước theo bản vẽ.
+- Mô hình 3D chỉnh lại theo bản vẽ 10049/10050 và sổ tay hình 3.1: PCA ở đầu thân cầu C, trụ đỡ cách 7,3 m, Air Coil cách 11,4 m, GPU dưới cabin, cửa hút gió ở đầu -X, module ở bốn góc; có thanh chỉnh độ cao cầu.
 - Trợ lý hỏi đáp: thẻ PCA theo vị trí, mã lỗi và loại PCA; sửa lỗi nút "Mở trang hệ thống" không bấm được; cải thiện tìm trong sổ tay khi câu hỏi có từ không khớp.
 - Tài liệu mới trong `docs/pca/` (~76 MB, mỗi tệp dưới 25 MiB). Chưa đưa bộ cài Service Tool (.msi, setup.exe) lên web.
 
