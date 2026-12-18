@@ -247,3 +247,34 @@ body[data-sys=hvac] .hvp{height:min(78vh,860px)}
 @keyframes cring{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.28);opacity:0}}
 @media(prefers-reduced-motion:reduce){#cfab::after{animation:none}}
 .cstep{margin:4px 0 6px;padding-left:20px}.cstep li{margin:2px 0}
+
+.btn.tab[disabled]{opacity:.5;cursor:not-allowed}.btn.tab[disabled]:hover{transform:none;border-color:var(--ln)}
+@media(max-width:640px){.asetabs{flex-direction:column;width:100%}.asetabs .tab{width:100%}}
+
+/* ===== điện thoại ===== */
+@media (max-width:640px){
+ .devwrap{top:calc(env(safe-area-inset-top,0px) + 10px);right:12px}
+ .hin{padding-top:62px}
+ .toprow{text-align:center}
+ .flt{grid-template-columns:1fr}
+ .flt select{min-width:0;width:100%}
+ input,select,textarea{font-size:16px}
+ html,body{overflow-x:hidden}
+ table{max-width:100%}
+}
+
+/* ===== Mèo LTIA theo mùa / lễ ===== */
+#cfab::after{border-color:var(--mring,rgba(255,159,67,.65))}
+.cbadge{position:absolute;top:-8px;left:-6px;font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));pointer-events:none;transform:rotate(-14deg);animation:cbadge 2.8s ease-in-out infinite}
+.cbadge.s{top:-4px;left:auto;margin-left:-16px;font-size:16px;animation:none}
+@keyframes cbadge{0%,100%{transform:rotate(-14deg) scale(1)}50%{transform:rotate(-6deg) scale(1.12)}}
+#cbox{overflow:hidden}.cfx{position:absolute;left:0;right:0;top:56px;bottom:56px;overflow:hidden;pointer-events:none;z-index:3}
+.cfx i{position:absolute;top:-24px;font-style:normal;opacity:.4;animation:cfall linear infinite}
+@keyframes cfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(560px) rotate(120deg)}}
+html[data-mtheme=mua] .cfx i{opacity:.35}
+.chol{background:rgba(255,255,255,.7);border-radius:10px;padding:6px 8px;margin:0 0 8px}
+#clist{position:relative;z-index:2}
+@media(prefers-reduced-motion:reduce){.cfx i,.cbadge{animation:none}}
+.cwel{width:158px;height:auto;margin:0 0 6px 10px;border-radius:16px;box-shadow:0 4px 12px rgba(11,47,92,.22);animation:cwb 3.4s ease-in-out infinite}
+@keyframes cwb{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@media(max-width:560px){.cwel{width:128px}}@media(prefers-reduced-motion:reduce){.cwel{animation:none}}

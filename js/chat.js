@@ -211,6 +211,51 @@ async function ask(q){
  }catch(e){w.innerHTML='<p>Không tải được dữ liệu, hãy kiểm tra mạng rồi thử lại.</p>'}
  busy=false;
 }
+
+/* ===== Chủ đề theo mùa / ngày lễ ===== */
+function lunarOf(d){try{const f=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'}).formatToParts(d);let m='',dd='';f.forEach(x=>{if(x.type==='month')m=x.value;if(x.type==='day')dd=x.value});if(/bis/i.test(m))return null;return{m:parseInt(m),d:parseInt(dd)}}catch(e){return null}}
+const THEMES={
+ tet:{n:'Tết Nguyên Đán',b:'🧧',p:['🌸','🧧','✨','🌼'],g:'linear-gradient(135deg,#9d0b16,#e0301e)',bg:'#fff4e6',ring:'rgba(255,196,0,.9)',hi:'Chúc mừng năm mới! Vạn sự như ý, an khang thịnh vượng.',tip:'Chúc mừng năm mới! 🧧'},
+ trungthu:{n:'Tết Trung thu',b:'🏮',p:['🏮','⭐','🌕','✨'],g:'linear-gradient(135deg,#2a1a5e,#6a3fb5)',bg:'#fff8e1',ring:'rgba(255,214,64,.9)',hi:'Vui Tết Trung thu! Chúc các bé và cả nhà đêm rằm thật vui.',tip:'Vui Tết Trung thu! 🏮'},
+ thieunhi:{n:'Quốc tế Thiếu nhi',b:'🎈',p:['🎈','🎈','🎉','⭐'],g:'linear-gradient(135deg,#ff7a18,#e63e8b)',bg:'#fff0f7',ring:'rgba(255,105,180,.85)',hi:'Chúc mừng ngày Quốc tế Thiếu nhi 1/6!',tip:'Chúc mừng 1/6! 🎈'},
+ quockhanh:{n:'Quốc khánh 2/9',b:'🇻🇳',p:['🇻🇳','⭐','🎆'],g:'linear-gradient(135deg,#b3001b,#e8222f)',bg:'#fff3f3',ring:'rgba(255,205,0,.9)',hi:'Chào mừng Quốc khánh 2/9!',tip:'Mừng Quốc khánh 2/9 🇻🇳'},
+ lễ304:{n:'30/4 - 1/5',b:'🇻🇳',p:['🇻🇳','⭐','🌹'],g:'linear-gradient(135deg,#b3001b,#e8222f)',bg:'#fff3f3',ring:'rgba(255,205,0,.9)',hi:'Mừng ngày Giải phóng miền Nam 30/4 và Quốc tế Lao động 1/5!',tip:'Mừng 30/4 - 1/5 🇻🇳'},
+ giangsinh:{n:'Giáng sinh',b:'🎅',p:['❄️','❄️','⭐','🎄'],g:'linear-gradient(135deg,#0b5d2a,#c0242b)',bg:'#f1faf4',ring:'rgba(220,40,40,.85)',hi:'Giáng sinh an lành!',tip:'Giáng sinh vui vẻ! 🎄'},
+ nam:{n:'Năm mới',b:'🎆',p:['🎆','✨','🥂'],g:'linear-gradient(135deg,#0b2f5c,#7a3fc0)',bg:'#f5f3ff',ring:'rgba(255,214,64,.9)',hi:'Chúc mừng năm mới! Một năm vận hành an toàn, thông suốt.',tip:'Chúc mừng năm mới! 🎆'},
+ phunu:{n:'Quốc tế Phụ nữ 8/3',b:'🌷',p:['🌷','🌸','💐'],g:'linear-gradient(135deg,#c2185b,#f06292)',bg:'#fff0f5',ring:'rgba(255,105,180,.85)',hi:'Chúc mừng ngày Quốc tế Phụ nữ 8/3!',tip:'Chúc mừng 8/3 🌷'},
+ phunuvn:{n:'Phụ nữ Việt Nam 20/10',b:'🌹',p:['🌹','🌸','💐'],g:'linear-gradient(135deg,#c2185b,#f06292)',bg:'#fff0f5',ring:'rgba(255,105,180,.85)',hi:'Chúc mừng ngày Phụ nữ Việt Nam 20/10!',tip:'Chúc mừng 20/10 🌹'},
+ nhagiao:{n:'Nhà giáo Việt Nam 20/11',b:'🎓',p:['🌻','📚','🌸'],g:'linear-gradient(135deg,#0b5ea8,#27a3d8)',bg:'#f0f9ff',ring:'rgba(255,196,0,.9)',hi:'Chúc mừng ngày Nhà giáo Việt Nam 20/11!',tip:'Chúc mừng 20/11 🎓'},
+ mua:{n:'Mùa mưa',b:'☔',p:['💧','💧','💧'],g:'linear-gradient(135deg,#0b3a5c,#2a7fb0)',bg:'#eef6fb',ring:'rgba(80,160,220,.7)',hi:'',tip:'Trời mưa, nhớ mang áo mưa nhé ☔'},
+ kho:{n:'Mùa khô',b:'☀️',p:['☀️','🍃'],g:'linear-gradient(135deg,#0b2f5c,#0b63ce)',bg:'',ring:'rgba(255,159,67,.65)',hi:'',tip:''}
+};
+function pickTheme(d){
+ const q=new URLSearchParams(location.search).get('theme');if(q&&THEMES[q])return q;
+ const m=d.getMonth()+1,day=d.getDate(),L=lunarOf(d);
+ if(L){if((L.m===12&&L.d>=23)||(L.m===1&&L.d<=10))return'tet';if(L.m===8&&L.d>=8&&L.d<=16)return'trungthu'}
+ if((m===5&&day>=29)||(m===6&&day===1))return'thieunhi';
+ if((m===8&&day>=28)||(m===9&&day<=3))return'quockhanh';
+ if((m===4&&day>=28)||(m===5&&day<=2))return'lễ304';
+ if(m===12&&day>=15&&day<=26)return'giangsinh';
+ if((m===12&&day>=27)||(m===1&&day<=2))return'nam';
+ if(m===3&&day>=6&&day<=8)return'phunu';
+ if(m===10&&day>=18&&day<=20)return'phunuvn';
+ if(m===11&&day>=18&&day<=20)return'nhagiao';
+ return(m>=5&&m<=10)?'mua':'kho';
+}
+function applyTheme(fab,box,d){
+ const id=pickTheme(d||new Date()),T=THEMES[id];document.documentElement.dataset.mtheme=id;
+ box.querySelector('header').style.background=T.g;
+ const wi=box.querySelector('.cwel'),key=({tet:'m02',trungthu:'trungthu',nam:'m01',giangsinh:'m12'})[id]||('m'+String((d||new Date()).getMonth()+1).padStart(2,'0'));if(wi){const fb=wi.getAttribute('src');wi.onerror=()=>{wi.onerror=null;wi.src=fb};wi.src='assets/meo/'+key+'.webp'}
+ if(T.bg)box.querySelector('#clist').style.background=T.bg;
+ fab.style.setProperty('--mring',T.ring);
+ const bd=document.createElement('span');bd.className='cbadge';bd.textContent=T.b;fab.appendChild(bd);
+ const cav=box.querySelector('.cav');if(cav){const b2=document.createElement('span');b2.className='cbadge s';b2.textContent=T.b;cav.parentNode.insertBefore(b2,cav.nextSibling);cav.parentNode.style.position='relative'}
+ if(T.tip){const t=fab.querySelector('.ctip');if(t)t.textContent=T.tip}
+ const fx=document.createElement('div');fx.className='cfx';fx.setAttribute('aria-hidden','true');
+ const n=id==='mua'?16:12;for(let i=0;i<n;i++){const s=document.createElement('i');s.textContent=T.p[i%T.p.length];s.style.cssText='left:'+Math.round(Math.random()*96)+'%;animation-delay:'+(-Math.random()*9).toFixed(1)+'s;animation-duration:'+(7+Math.random()*6).toFixed(1)+'s;font-size:'+(12+Math.round(Math.random()*10))+'px';fx.appendChild(s)}
+ box.insertBefore(fx,box.querySelector('#clist'));
+ if(T.hi){const w=box.querySelector('.cm.b');if(w){const p=document.createElement('p');p.className='chol';p.innerHTML='<b>'+T.b+' '+T.hi+'</b>';w.insertBefore(p,w.querySelector('p'))}}
+}
 function build(){
  const fab=document.createElement('button');fab.type='button';fab.id='cfab';fab.setAttribute('aria-label','Mở trợ lý Mèo LTIA');fab.innerHTML=MASCOT+'<span class="ctip">Meo! Hỏi mình về thiết bị nhé</span>';
  box=document.createElement('section');box.id='cbox';box.hidden=true;box.setAttribute('aria-label','Trợ lý hỏi đáp Long Thành');
@@ -218,6 +263,7 @@ function build(){
  document.body.appendChild(fab);document.body.appendChild(box);
  list=$('#clist');inp=$('#cin');
  msg('b',`<img class="cwel" src="assets/mascot_full.webp" alt="Mèo LTIA" draggable="false"><p>Xin chào, mình là <b>Mèo LTIA</b>, trợ lý của Cảng HKQT Long Thành.</p><p>${HELP}</p>${chips(SUG)}`);
+ try{applyTheme(fab,box)}catch(e){}
  const toggle=v=>{open=v===undefined?!open:v;box.hidden=!open;fab.classList.toggle('on',open);if(open){setTimeout(()=>inp.focus(),50);const t=fab.querySelector('.ctip');if(t)t.classList.remove('show')}};
  fab.onclick=()=>toggle();$('#cx').onclick=()=>toggle(false);
  $('#cform').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';ask(v)};

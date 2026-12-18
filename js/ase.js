@@ -1,5 +1,5 @@
 (function(){
-/* Hệ ASE gồm ba thẻ VDGS, PBB và PCA; hệ HVAC là trang riêng. Mỗi trang nhúng bằng iframe, nạp khi mở lần đầu. */
+/* Hệ ASE gồm các thẻ PBB, PCA, VDGS (GPU, PWS sắp có); hệ HVAC là trang riêng. Mỗi trang nhúng bằng iframe, nạp khi mở lần đầu. */
 const TABS={
  vdgs:{src:'ase/vdgs.html',title:'Bản đồ VDGS và mô hình 3D',hint:'Cần kết nối mạng để tải thư viện 3D. Gõ vị trí như VDGS 12, 2-2 hoặc một đoạn số S/N vào ô tìm kiếm.'},
  pbb:{src:'ase/pbb/index.html',title:'Cầu dẫn hành khách PBB',hint:'Cần kết nối mạng để tải thư viện 3D và phông chữ. Gõ mã như PBB 1L1 vào ô tra cứu, hoặc bấm vào vị trí trên bản vẽ.'},
@@ -7,7 +7,7 @@ const TABS={
 };
 const made={};let cur='';
 function show(k){
- if(!TABS[k])k='vdgs';
+ if(!TABS[k])k='pbb';
  const box=document.getElementById('asebox');
  if(!box)return;
  for(const j in TABS){
@@ -23,7 +23,7 @@ function show(k){
  cur=k;
 }
 window.aseInit=function(s){
-  if(!cur)show('vdgs');
+  if(!cur)show('pbb');
 };
 document.addEventListener('click',e=>{const b=e.target.closest('#asetabs .btn');if(b)show(b.dataset.a)});
 })();

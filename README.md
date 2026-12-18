@@ -62,4 +62,3 @@ Nên dùng **kho riêng tư (private)**: trong `docs/` có sổ tay O&M của nh
 - **Thêm bản vẽ mới:** dùng khung Quản trị trong trang để tải `maps.json` và ảnh, chép ảnh vào `maps/`, chép `maps.json` vào `data/`, rồi chạy `python3 tools/pack_maps.py --xoa` để gom vào gói. Giữ mỗi gói dưới 24 MB.
 - **Sửa bản đồ VDGS:** file `ase/vdgs.html` là bản đóng gói sẵn (ảnh bản vẽ nhúng trong file). Cần sửa thì chỉnh trực tiếp hoặc đưa file mới thay vào.
 - **PDF O&M:** chép vào `docs/om/`, giữ tên file theo `data/om.json`.
-# 123321

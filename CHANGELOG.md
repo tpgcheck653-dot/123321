@@ -3,6 +3,7 @@
 ## v36
 - PCA: bo cau, GPU, PWS khoi mo hinh; dung ben trong tu dien theo IPL (mo cua duoc); cuon Air Coil lam lai theo anh thuc te.
 - PCA: bam thiet bi hien thong so, anh thuc te tu tai lieu va so do di day (ase/pca/img).
+- Dien thoai: sua nut Quan ly de logo, bo loc HVAC tran, tab PCA don chu; the ASE doi thu tu PBB, PCA, VDGS, GPU, PWS.
 - Bao ve: js/guard.js (chan copy, khoa ten mien), _headers, robots.txt, noindex, BAN_QUYEN.txt.
 
 ## v35
@@ -58,3 +59,9 @@
 
 ## v25
 - Bản gốc: BHS, thang, O&M, quản lý.
+
+## v37
+- Mèo LTIA đổi giao diện theo mùa / ngày lễ: Tết, Trung thu, 1/6, 30/4-1/5, 2/9, Giáng sinh, Tết Dương lịch, 8/3, 20/10, 20/11; mặc định mùa mưa / mùa khô. Xem thử: thêm `?theme=tet|trungthu|thieunhi|giangsinh|quockhanh|nam|phunu|mua|kho` vào URL.
+- Ảnh Mèo chào theo dịp: đặt ảnh vào `assets/meo/<mã>.webp` (tet, nam, phunu, le304, thieunhi, mua, quockhanh, trungthu, phunuvn, nhagiao, giangsinh, kho). Thiếu ảnh thì dùng ảnh mặc định. Đã có `trungthu.webp`.
+- Ảnh Mèo theo tháng: `assets/meo/m01..m12.webp` (cắt từ bộ ảnh 12 tháng), Tết = m02, Năm mới = m01, Giáng sinh = m12, Trung thu = trungthu.webp; ảnh lắc nhẹ trong lời chào.
+- Gỡ toàn bộ lớp bảo vệ (guard.js, _headers, robots.txt, BAN_QUYEN.txt, meta noindex).
