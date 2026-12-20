@@ -193,14 +193,24 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 // ---------- kích thước (ước lượng, m) ----------
 // tham số cầu (từ danh sách PBB qua ?n=&min=&max=&id=&model=); mặc định là cầu 3 ống mẫu
 const Q=new URLSearchParams(location.search),NT=Q.get('n')==='2'?2:3,RMIN=+Q.get('min')||0,RMAX=+Q.get('max')||0;
-const H0=4.2,RR=1.8,L=RMIN?+(RMIN-(NT===3?6.16:4.46)).toFixed(2):11.8;
+// Kích thước chuẩn đo từ file IFC (Tekla) của nhà sản xuất, ở trạng thái vươn hết:
+//  A3-431 (3 ống, 22,5–43,1 m): ống A/B/C dài 16,2/14,6/15,5 m, rộng 1,75/2,13/2,52 m, sàn đến mái 2,3/2,6/2,9 m
+//  A2-383 (2 ống, 25,3–38,3 m): ống A 1,75 × 18,93 m, ống C (ngoài) 2,13 × 18,27 m
+//  chung: rotunda Ø≈2,6 m, sàn rotunda cao ≈6,75 m, đoạn chồng giữa 2 ống khi vươn hết ≈4,1 m, cabin rộng 3,8 m.
+// Loại khác chưa có IFC: chiều dài ống suy theo hành trình mỗi đoạn s (theo quy luật của 2 file IFC):
+//  3 ống: s=(max-min)/2, ống B = s+4,3; A = B+1,6; C = B+0,9   (A3-431: s=10,3 → 16,2/14,6/15,5)
+//  2 ống: s=max-min, ống C = s+5,27; A = C+0,66               (A2-383: s=13 → 18,93/18,27)
+const H0=6.75,RR=1.3,SS=RMIN&&RMAX>RMIN?(RMAX-RMIN)/(NT-1):(NT===3?10.3:13);
+const LB=+(SS+4.3).toFixed(2),LC=+(NT===3?LB+.9:SS+5.27).toFixed(2),LA=+(NT===3?LB+1.6:LC+.66).toFixed(2),L=LC;
+const fmt=v=>String(+(+v).toFixed(2)).replace('.',',');
+const IFC_TYPE=/A3-431/i.test(Q.get('model')||'')||(!Q.get('model')&&NT===3)?'A3-431':/A2-383/i.test(Q.get('model')||'')||(!Q.get('model')&&NT===2)?'A2-383':'';
 const STK=RMIN&&RMAX>RMIN?(RMAX-RMIN)/(NT-1):0;
 if(Q.get('embed')){$('back').remove();document.querySelector('header').style.display='none'}
 {const hb=$('bHud'),hud=$('hud'),setH=o=>{hud.classList.toggle('min',!o);hb.setAttribute('aria-expanded',o);hb.textContent=o?'▾ Thu gọn':'▸ Thanh trượt'};
  hb.onclick=()=>setH(hud.classList.contains('min'));if($('view').clientHeight<560)setH(false)}
 if(Q.get('id')){$('ttl').textContent=`${Q.get('id')} · ${NT} đoạn ống`;
- document.querySelector('header p').textContent=`${Q.get('model')||''} · vươn ${RMIN}–${RMAX} m · ống dài ≈ ${L.toFixed(1)} m (ước tính) · bấm vào chi tiết để xem danh mục linh kiện`}
-const T={A:{w:2.2,h:2.55,y:0},B:{w:2.5,h:2.95,y:-.2},C:{w:2.8,h:3.4,y:-.4}};
+ document.querySelector('header p').textContent=`${Q.get('model')||''} · vươn ${RMIN}–${RMAX} m · ${NT===3?'ống A/B/C dài ≈ '+LA+'/'+LB+'/'+LC:'ống A/C dài ≈ '+LA+'/'+LC} m · bấm vào chi tiết để xem danh mục linh kiện`}
+const T={A:{w:1.75,h:2.35,y:0,L:LA},B:{w:2.13,h:2.65,y:-.15,L:LB},C:NT===3?{w:2.52,h:2.95,y:-.3,L:LC}:{w:2.13,h:2.65,y:-.15,L:LC}};
 const LIGHT='10-1';
 
 const root=new THREE.Group();scene.add(root);
@@ -209,9 +219,21 @@ const pitch=new THREE.Group();pitch.position.set(0,H0,0);slew.add(pitch);
 
 // ---------- 1. ROTUNDA ----------
 const REF='ref';
-B(root,REF,'*',1.0,H0-.55,1.0,M.conc,0,(H0-.55)/2,0,'Cột đỡ rotunda (tham khảo)');
+C(root,REF,'*',.36,H0-.55,M.wall,0,(H0-.55)/2,0,'y','Cột đỡ rotunda (tham khảo)',32);
+for(const a of[0,1,2,3]){const f=B(root,REF,'*',.7,1.7,.05,M.steel,0,1.25,0,'Gân tăng cứng chân cột (tham khảo)');f.rotation.y=a*Math.PI/4;f.userData.base=f.position.clone()}
+C(root,'1-1','P',.62,.12,M.steel,0,H0-.6,0,'y','Mặt bích đỉnh cột',32);
 B(root,REF,'*',2.6,.4,2.6,M.conc,0,.2,0,'Móng (tham khảo)');
-B(root,REF,'*',2,2.9,2.6,M.conc,-RR-1.2,H0+1.35,0,'Hành lang cố định từ nhà ga (tham khảo)');
+B(root,REF,'*',2,2.9,2.6,M.conc,-RR-1.62,H0+1.35,0,'Hành lang cố định từ nhà ga (tham khảo)');
+// khung cửa phía nhà ga (cố định): hộp cửa chữ nhật nhô ra khỏi rotunda, nối với hành lang cố định
+{const g=new THREE.Group();g.position.set(-RR-.22,H0,0);root.add(g);const W=2.2,Hh=2.75,D=.5,t=.12;
+ for(const s of[-1,1])B(g,'1-1','P',D,Hh,t,M.wall,0,Hh/2,s*(W/2-t/2),'Khung cửa phía nhà ga (cạnh)');
+ B(g,'1-1','P',D,t,W,M.wall,0,Hh-t/2,0,'Khung cửa phía nhà ga (đỉnh)');
+ B(g,'1-1','P',D,.06,W,M.floor,0,.03,0,'Ngưỡng cửa phía nhà ga');
+ for(const s of[-1,1])B(g,'1-1','P',.05,Hh-.2,.06,M.green,D/2-.03,Hh/2,s*(W/2-t-.03),'Nẹp khung cửa');
+ B(g,'1-1','P',.05,.06,W-.3,M.green,D/2-.03,Hh-t-.03,0,'Nẹp khung cửa');
+ // tấm khung xanh ốp quanh vành rotunda phía nhà ga
+ for(const s of[-1,1])B(g,'1-1','P',.06,Hh+.1,.35,M.blue,.3,Hh/2,s*(W/2+.12),'Khung ốp rotunda phía nhà ga');
+}
 C(root,'1-1','40',.8,.28,M.steel,0,H0-.42,0,'y','BEARING (ổ quay)',32);
 // main switch board & BMS on the column
 {const g=new THREE.Group();g.position.set(0,1.6,.5);root.add(g);
@@ -252,12 +274,29 @@ C(root,'1-1','40',.8,.28,M.steel,0,H0-.42,0,'y','BEARING (ổ quay)',32);
  B(g,'1-1','27',.5,.04,.5,M.steel,RR*.5-.05,.04,-RR*.866+.12,'CURTAIN PLATE (LL)');
  B(g,'1-1','28',.5,.04,.5,M.steel,RR*.5-.05,.04,RR*.866-.12,'CURTAIN PLATE (RL)');
  // khung cổng phía ống A
- B(g,'1-1','P',.25,2.75,.22,M.steel,RR*.9,1.37,-1.3,'Khung cổng rotunda (trái)');
- B(g,'1-1','P',.25,2.75,.22,M.steel,RR*.9,1.37,1.3,'Khung cổng rotunda (phải)');
- B(g,'1-1','P',.25,.25,2.82,M.steel,RR*.9,2.68,0,'Dầm trên khung cổng');
- C(g,'1-1','R',RR+.08,.18,M.roof,0,2.75,0,'y','Mái rotunda',48);
- B(g,'1-1','30',1.0,.08,1.0,M.wall,.6,2.88,0,'ROOF ACCESS COVER');
- B(g,'1-1','33',.4,.06,.4,M.steel,-.4,2.87,0,'COVER');
+ // khung cổng phía ống A (theo mô hình CAD): hộp khung sâu ~1 m bao quanh miệng ống A, khung kín ốp đệm quanh ống,
+ // dải ngang phía trên mặt trước, hai trụ hộp ốp hai bên tang rèm, mái chữ nhật kéo dài trùm lên khung
+ {const X0=RR-.25,DP=1.0,X1=X0+DP,HZ=T.A.w/2+.38,HT=T.A.h+.45,tk=.08;
+ for(const s of[-1,1]){B(g,'1-1','P',DP,HT,tk,M.wall,X0+DP/2,HT/2-.05,s*HZ,'Vách bên khung cổng');
+  B(g,'1-1','P',.12,HT,.3,M.wall,X1-.06,HT/2-.05,s*(HZ-.15),'Trụ mặt trước khung cổng');
+  B(g,'1-1','P',.45,2.75,.42,M.steel,RR-.42,1.4,s*1.32,'Trụ hộp ốp tang rèm')}
+ B(g,'1-1','P',DP,tk,2*HZ,M.wall,X0+DP/2,HT-.05,0,'Tấm nóc khung cổng');
+ B(g,'1-1','P',.12,.5,2*HZ,M.wall,X1-.06,HT-.3,0,'Dầm mặt trước khung cổng');
+ B(g,'1-1','P',.03,.16,2*HZ-.5,M.trim,X1+.01,HT-.32,0,'Dải ngang mặt trước');
+ B(g,'1-1','P',.12,.14,2*HZ,M.wall,X1-.06,-.03,0,'Dầm dưới khung cổng');
+ // khung đệm kín quanh ống A
+ {const w=T.A.w+.16,h=T.A.h+.12,y=T.A.y-.06,t=.1;
+  B(g,'1-1','P',.06,t,w,M.blue,X1-.14,y+h,0,'Khung đệm kín quanh ống A');B(g,'1-1','P',.06,t,w,M.blue,X1-.14,y,0,'Khung đệm kín quanh ống A');
+  for(const s of[-1,1])B(g,'1-1','P',.06,h,t,M.blue,X1-.14,y+h/2,s*w/2,'Khung đệm kín quanh ống A')}
+ B(g,'1-1','P',DP+.3,.1,2*HZ+.1,M.blue,X0+DP/2-.1,-.05,0,'Dầm sàn khung cổng');
+ // mái: đĩa tròn + phần chữ nhật kéo dài trùm khung cổng
+ C(g,'1-1','R',RR+.08,.55,M.roof,0,HT-.07,0,'y','Mái rotunda',48);
+ C(g,'1-1','R',RR+.1,.06,M.trim,0,HT-.33,0,'y','Viền mái rotunda',48);
+ B(g,'1-1','R',DP+.75,.42,2*HZ+.12,M.roof,X0+DP/2-.32,HT,0,'Mái phần khung cổng');
+ B(g,'1-1','R',DP+.85,.04,2*HZ+.3,M.wall,X0+DP/2-.32,HT+.25,0,'Tấm phủ mái (hắt nước)');
+ for(const s of[-1,1])B(g,'1-1','R',.08,.06,.25,M.yellow,X0+.3,HT+.31,s*.6,'Móc cẩu');}
+ B(g,'1-1','30',1.0,.08,1.0,M.wall,.6,3.25,0,'ROOF ACCESS COVER');
+ B(g,'1-1','33',.4,.06,.4,M.steel,-.4,3.24,0,'COVER');
  B(g,'1-1','19',.5,.12,.25,M.steel,RR*.9-.2,2.45,0,'CEILING SUPPORT');
  C(g,'1-1','18',.06,.08,M.dark,RR*.9-.2,2.35,0,'z','CAM FOLLOWER, KRT40');
  B(g,'1-1','21',.25,.18,.25,M.dark,RR*.9-.3,.12,-1.1,'ADJUST ROLLER ASS\'Y');
@@ -274,43 +313,43 @@ C(root,'1-1','40',.8,.28,M.steel,0,H0-.42,0,'y','BEARING (ổ quay)',32);
 
 // ---------- 2. TUNNEL ----------
 function tunnel(key,i,name){const d=T[key],g=new THREE.Group();pitch.add(g);const f='2-1-2';
- B(g,f,i,L,.14,d.w,M.floor,L/2,d.y-.07,0,name+' – sàn');
- B(g,f,i,L,.12,d.w+.06,M.roof,L/2,d.y+d.h+.06,0,name+' – mái');
- for(const s of[-1,1])B(g,f,i,L,d.h,.06,M.wall,L/2,d.y+d.h/2,s*d.w/2,name+' – vách');
- for(const s of[-1,1])for(const yy of[d.y+.05,d.y+d.h-.05]){const t=B(g,f,i,L,.1,.06,M.trim,L/2,yy,s*(d.w/2+.08),name+' – thép góc viền');}
- for(let x=.3;x<L;x+=.6){const r=new THREE.Mesh(unitBox,M.rib);r.scale.set(.06,.05,d.w);r.position.set(x,d.y+d.h+.14,0);r.userData.of=f;g.add(r)}
- for(let x=.2;x<L;x+=.32)for(const s of[-1,1]){const r=new THREE.Mesh(unitBox,x%1.28<.32?M.rib:M.rib2);r.scale.set(.05,d.h-.15,.04);r.position.set(x,d.y+d.h/2,s*(d.w/2+.05));r.userData.of=f;g.add(r)}
- for(const x of[.06,L-.06]){B(g,f,i,.12,.14,d.w+.2,M.steel,x,d.y+d.h+.05,0,name+' – khung đầu');B(g,f,i,.12,.14,d.w+.2,M.steel,x,d.y-.08,0,name+' – khung đầu')}
+ B(g,f,i,d.L,.14,d.w,M.floor,d.L/2,d.y-.07,0,name+' – sàn');
+ B(g,f,i,d.L,.12,d.w+.06,M.roof,d.L/2,d.y+d.h+.06,0,name+' – mái');
+ for(const s of[-1,1])B(g,f,i,d.L,d.h,.06,M.wall,d.L/2,d.y+d.h/2,s*d.w/2,name+' – vách');
+ for(const s of[-1,1])for(const yy of[d.y+.05,d.y+d.h-.05]){const t=B(g,f,i,d.L,.1,.06,M.trim,d.L/2,yy,s*(d.w/2+.08),name+' – thép góc viền');}
+ for(let x=.3;x<d.L;x+=.6){const r=new THREE.Mesh(unitBox,M.rib);r.scale.set(.06,.05,d.w);r.position.set(x,d.y+d.h+.14,0);r.userData.of=f;g.add(r)}
+ for(let x=.2;x<d.L;x+=.32)for(const s of[-1,1]){const r=new THREE.Mesh(unitBox,x%1.28<.32?M.rib:M.rib2);r.scale.set(.05,d.h-.15,.04);r.position.set(x,d.y+d.h/2,s*(d.w/2+.05));r.userData.of=f;g.add(r)}
+ for(const x of[.06,d.L-.06]){B(g,f,i,.12,.14,d.w+.2,M.steel,x,d.y+d.h+.05,0,name+' – khung đầu');B(g,f,i,.12,.14,d.w+.2,M.steel,x,d.y-.08,0,name+' – khung đầu')}
  // khung đáy sàn (dầm dọc, dầm ngang, giằng chéo)
  {const dp=key==='C'?.2:.05,yb=d.y-.14-dp/2,hw=d.w/2-.08,mk=(m,sx,sy,sz,x,y,z)=>{const r=new THREE.Mesh(unitBox,m);r.scale.set(sx,sy,sz);r.position.set(x,y,z);r.userData.of=f;g.add(r);return r};
-  for(const z of[-hw,-hw/2,hw/2,hw])mk(Math.abs(z)>hw*.9?M.trim:M.dark,L,dp,.1,L/2,yb,z);
-  for(let x=.5;x<L;x+=1.15)mk(M.steel,.08,dp*.9,2*hw,x,yb,0);
-  for(let x=.5,k=0;x+1.15<L;x+=1.15,k++)if(k%2===0)for(const[z0,z1]of[[-hw,hw],[hw,-hw]]){const r=new THREE.Mesh(unitBox,M.blue);r.userData.of=f;g.add(r);setBar(r,V(x,yb-dp*.2,z0),V(x+1.15,yb-dp*.2,z1),Math.min(.06,dp*.6))}}
- for(let x=2;x<L;x+=3.5)C(g,LIGHT,'3',.1,.03,M.white,x,d.y+d.h-.02,0,'y','DOWN LIGHT (TUNNEL A,B,C)');
+  for(const z of[-hw,-hw/2,hw/2,hw])mk(Math.abs(z)>hw*.9?M.trim:M.dark,d.L,dp,.1,d.L/2,yb,z);
+  for(let x=.5;x<d.L;x+=1.15)mk(M.steel,.08,dp*.9,2*hw,x,yb,0);
+  for(let x=.5,k=0;x+1.15<d.L;x+=1.15,k++)if(k%2===0)for(const[z0,z1]of[[-hw,hw],[hw,-hw]]){const r=new THREE.Mesh(unitBox,M.blue);r.userData.of=f;g.add(r);setBar(r,V(x,yb-dp*.2,z0),V(x+1.15,yb-dp*.2,z1),Math.min(.06,dp*.6))}}
+ for(let x=2;x<d.L;x+=3.5)C(g,LIGHT,'3',.1,.03,M.white,x,d.y+d.h-.02,0,'y','DOWN LIGHT (TUNNEL A,B,C)');
  return g}
 const tA=tunnel('A','39','TUNNEL A ASS\'Y'),tB=tunnel('B','40','TUNNEL B ASS\'Y'),tC=tunnel('C','41','TUNNEL C ASS\'Y');
 // đầu loe C phía cabin
-ring(tC,'2-1-2','42',T.C.w+.12,T.C.h,T.C.y,L+.15,.35,M.wall,'TUNNEL B2 & C2 ASS\'Y (khung đầu nối cabin)');
-B(tC,'2-1-2','42',.36,.12,T.C.w,M.floor,L+.16,T.C.y-.06,0,'TUNNEL B2 & C2 ASS\'Y – sàn nối');
+ring(tC,'2-1-2','42',T.C.w+.12,T.C.h,T.C.y,LC+.15,.35,M.wall,'TUNNEL B2 & C2 ASS\'Y (khung đầu nối cabin)');
+B(tC,'2-1-2','42',.36,.12,T.C.w,M.floor,LC+.16,T.C.y-.06,0,'TUNNEL B2 & C2 ASS\'Y – sàn nối');
 // lan can an toàn trên mái C (hai bên + hai đầu)
 {const y0=T.C.y+T.C.h+.12,zw=T.C.w/2-.05,f='2-1-2';
- for(const z of[-zw,zw]){for(let x=.3;x<L;x+=1.15)B(tC,f,'43',.05,1.05,.05,M.rail,x,y0+.52,z,'SAFETY FENCE');
-  B(tC,f,'43',L-.4,.05,.05,M.rail,L/2,y0+1.05,z,'SAFETY FENCE');B(tC,f,'43',L-.4,.05,.05,M.rail,L/2,y0+.55,z,'SAFETY FENCE');B(tC,f,'43',L-.4,.12,.03,M.yellow,L/2,y0+.06,z,'SAFETY FENCE – tấm chắn chân')}
- for(const x of[.3,L-.3]){B(tC,f,'43',.05,.05,2*zw,M.rail,x,y0+1.05,0,'SAFETY FENCE');B(tC,f,'43',.05,.05,2*zw,M.rail,x,y0+.55,0,'SAFETY FENCE')}}
+ for(const z of[-zw,zw]){for(let x=.3;x<LC;x+=1.15)B(tC,f,'43',.05,1.05,.05,M.rail,x,y0+.52,z,'SAFETY FENCE');
+  B(tC,f,'43',LC-.4,.05,.05,M.rail,LC/2,y0+1.05,z,'SAFETY FENCE');B(tC,f,'43',LC-.4,.05,.05,M.rail,LC/2,y0+.55,z,'SAFETY FENCE');B(tC,f,'43',LC-.4,.12,.03,M.yellow,LC/2,y0+.06,z,'SAFETY FENCE – tấm chắn chân')}
+ for(const x of[.3,LC-.3]){B(tC,f,'43',.05,.05,2*zw,M.rail,x,y0+1.05,0,'SAFETY FENCE');B(tC,f,'43',.05,.05,2*zw,M.rail,x,y0+.55,0,'SAFETY FENCE')}}
 // ổ đỡ tại rotunda
 C(tA,'2-1-2','3',.32,.18,M.dark,.25,-.3,0,'y','BEARING #29412');
 C(tA,'2-1-2','1',.12,.14,M.dark,.25,T.A.h+.2,0,'y','BEARING UCF207');
 // con lăn
 function rollers(g,x,yb,yt,w,i,name){for(const s of[-1,1]){C(g,'2-1-2',i,.08,.12,M.dark,x,yb,s*(w/2-.2),'z',name);C(g,'2-1-2',i,.08,.12,M.dark,x,yt,s*(w/2-.2),'z',name);C(g,'2-1-2','27',.05,.1,M.tire,x+.25,yb,s*(w/2-.05),'y','STUD ROLLER')}}
-rollers(tA,L-.35,T.A.y-.2,T.A.y+T.A.h+.15,T.A.w,'7','ROLLER UNIT ASS\'Y (A)');
+rollers(tA,LA-.35,T.A.y-.2,T.A.y+T.A.h+.15,T.A.w,'7','ROLLER UNIT ASS\'Y (A)');
 rollers(tB,.35,T.B.y+.02,T.B.y+T.B.h-.03,T.B.w,'4','ROLLER UNIT ASS\'Y (BR)');
-rollers(tB,L-.35,T.B.y-.2,T.B.y+T.B.h+.15,T.B.w,'8','ROLLER UNIT ASS\'Y (B)');
+rollers(tB,LB-.35,T.B.y-.2,T.B.y+T.B.h+.15,T.B.w,'8','ROLLER UNIT ASS\'Y (B)');
 rollers(tC,.35,T.C.y+.02,T.C.y+T.C.h-.03,T.C.w,'5','ROLLER UNIT ASS\'Y (CR)');
 for(const s of[-1,1]){C(tB,'2-1-2','28',.07,.08,M.dark,1.2,T.B.y+.4,s*(T.B.w/2-.1),'z','CAMFOLLOWER');C(tC,'2-1-2','28',.07,.08,M.dark,1.2,T.C.y+.4,s*(T.C.w/2-.1),'z','CAMFOLLOWER')}
 // dốc sàn
-{const r=B(tA,'2-1-2','29',.7,.04,T.A.w-.2,M.steel,L+.3,T.A.y-.12,0,'FLOOR RAMP ASS\'Y (A-B)');r.rotation.z=-.2;
- const r2=B(tB,'2-1-2','30',.7,.04,T.B.w-.2,M.steel,L+.3,T.B.y-.12,0,'FLOOR RAMP ASS\'Y (B-C)');r2.rotation.z=-.2;
- C(tA,'2-1-2','31',.04,T.A.w-.3,M.dark,L-.02,T.A.y-.02,0,'z','HINGE');C(tB,'2-1-2','32',.04,T.B.w-.3,M.dark,L-.02,T.B.y-.02,0,'z','HINGE')}
+{const r=B(tA,'2-1-2','29',.7,.04,T.A.w-.2,M.steel,LA+.3,T.A.y-.12,0,'FLOOR RAMP ASS\'Y (A-B)');r.rotation.z=-.2;
+ const r2=B(tB,'2-1-2','30',.7,.04,T.B.w-.2,M.steel,LB+.3,T.B.y-.12,0,'FLOOR RAMP ASS\'Y (B-C)');r2.rotation.z=-.2;
+ C(tA,'2-1-2','31',.04,T.A.w-.3,M.dark,LA-.02,T.A.y-.02,0,'z','HINGE');C(tB,'2-1-2','32',.04,T.B.w-.3,M.dark,LB-.02,T.B.y-.02,0,'z','HINGE')}
 
 // gioăng (2-2-2)
 function ring(g,f,i,w,h,y0,x,th,mat,name){B(g,f,i,th,.1,w+.12,mat,x,y0+h+.17,0,name);B(g,f,i,th,.1,w+.12,mat,x,y0-.17,0,name);for(const s of[-1,1])B(g,f,i,th,h+.4,.1,mat,x,y0+h/2,s*(w/2+.11),name)}
@@ -332,9 +371,9 @@ function tray(g,x0,x1,z,y,i){const f='2-3-2',ph=.45;
  B(g,f,'2',.25,.3,.2,M.dark,x1-.1,y+ph/2,z,'ROLLER BRACKET');C(g,f,'6',.07,.1,M.dark,x1-.1,y+ph+.05,z+.13,'z','ROLLER');
  B(g,f,'12',.12,.2,.12,M.dark,x0+.05,y+ph/2,z,'KEY PLATE')}
 // máng cáp treo dưới bụng ống
-tray(tA,.6,L-.6,.75,T.C.y-1.2,'1');
-tray(tB,.6,L-.6,-.75,T.C.y-1.2,'1');
-for(const x of[1,4,7,L-1]){B(tA,'2-3-2','11',.06,.95,.06,M.steel,x,T.A.y-.6,.75,'Thanh treo máng cáp');B(tB,'2-3-2','11',.06,.7,.06,M.steel,x,T.B.y-.5,-.75,'Thanh treo máng cáp')}
+tray(tA,.6,LA-.6,.75,T.C.y-1.2,'1');
+tray(tB,.6,LB-.6,-.75,T.C.y-1.2,'1');
+for(const x of[1,4,7,Math.min(LA,LB)-1]){B(tA,'2-3-2','11',.06,.95,.06,M.steel,x,T.A.y-.6,.75,'Thanh treo máng cáp');B(tB,'2-3-2','11',.06,.7,.06,M.steel,x,T.B.y-.5,-.75,'Thanh treo máng cáp')}
 
 // tunnel length detector (11-1)
 B(tC,'11-1','1',.4,.25,.25,M.steel,.6,T.C.y+T.C.h+.3,-T.C.w/2+.4,'BRACKET');
@@ -342,14 +381,14 @@ B(tC,'11-1','15',.18,.18,.14,M.blue,.6,T.C.y+T.C.h+.5,-T.C.w/2+.4,'LIMIT SWITCH'
 B(tC,'11-1','6',.45,.06,.3,M.wall,.6,T.C.y+T.C.h+.62,-T.C.w/2+.4,'COVER');
 B(tC,'11-1','14',.14,.12,.1,M.dark,.95,T.C.y+T.C.h+.25,-T.C.w/2+.4,'TERMINAL BLOCK');
 for(const[x,i]of[[2,'7'],[5,'8'],[8,'10'],[10.6,'9']])B(tB,'11-1',i,.16,.08,.08,M.yellow,x,T.B.y+T.B.h+.17,-T.B.w/2+.4,'STRIKER');
-B(tB,'11-1','13',.1,.06,.06,M.red,L-.6,T.B.y+T.B.h+.15,-T.B.w/2+.4,'MAGNET');
-B(tB,'11-1','12',.15,.1,.1,M.blue,L-1,T.B.y+T.B.h+.15,-T.B.w/2+.4,'2 CHANNEL SWITCH');
+B(tB,'11-1','13',.1,.06,.06,M.red,LB-.6,T.B.y+T.B.h+.15,-T.B.w/2+.4,'MAGNET');
+B(tB,'11-1','12',.15,.1,.1,M.blue,LB-1,T.B.y+T.B.h+.15,-T.B.w/2+.4,'2 CHANNEL SWITCH');
 
 // cáp cân bằng (2-4) – động
 const EQ='2-4';
 B(tA,EQ,'1',.35,.2,.4,M.steel,.6,T.A.y-.24,.6,'BRACKET');
-B(tA,EQ,'4',.3,.15,.3,M.steel,L-.5,T.A.y-.22,-.6,'BRACKET');
-for(const x of[.35,L-.35]){const s=new THREE.Group();s.position.set(x,T.B.y-.42,0);tB.add(s);
+B(tA,EQ,'4',.3,.15,.3,M.steel,LA-.5,T.A.y-.22,-.6,'BRACKET');
+for(const x of[.35,LB-.35]){const s=new THREE.Group();s.position.set(x,T.B.y-.42,0);tB.add(s);
  B(s,EQ,'15',.4,.06,1.5,M.steel,0,.1,0,'SHEAVE BRACKET');
  for(const z of[-.6,.6]){C(s,EQ,'14',.17,.06,M.dark,0,0,z,'z','SHEAVE');C(s,EQ,'18',.06,.08,M.steel,0,0,z,'z','CYLINDRICAL ROLLER BEARING')}}
 B(tC,EQ,'20',.35,.2,.4,M.steel,.7,T.C.y-.26,.6,'BRACKET');
@@ -359,7 +398,7 @@ const ropes=[0,1,2,3].map(k=>bar(pitch,EQ,k<2?'28':'29',V(0,0,0),V(1,0,0),.025,M
 
 // tủ điện điều khiển đặt bên trong ống C, đối diện cửa phục vụ (8-1) — vỏ rỗng, cánh mở được, linh kiện theo bố trí bản vẽ
 const cabDoor=new THREE.Group();let doorT=0,doorTo=0,doorRaf=0;
-{const f='8-1',g=new THREE.Group();g.position.set(L-.8,T.C.y+1.42,T.C.w/2-.3);tC.add(g);
+{const f='8-1',g=new THREE.Group();g.position.set(LC-.8,T.C.y+1.42,T.C.w/2-.3);tC.add(g);
  const W=1.1,H=2.75,D=.5,mat=(c,o)=>std(c,o);
  const Md={inv:mat(0x34383d),brk:mat(0x2b2d31),con:mat(0xdcdedf),plc:mat(0x3d5f86),term:mat(0x9fb1bd),duct:mat(0xc4c6c8),cu:mat(0xc27a3a,{metalness:.6}),plate:mat(0xe9ebe7),tr:mat(0x7d6c52),lcd:mat(0x1d3b2a,{emissive:0x0c3a20}),org:mat(0xf08a24)};
  // vỏ tủ
@@ -422,7 +461,7 @@ function toggleDoor(){doorTo=doorTo?0:1;cancelAnimationFrame(doorRaf);const t0=p
 {C(tC,LIGHT,'6',.1,.12,M.white,5.2,T.C.y-.25,1.0,'y','FLOOD LIGHT');C(tC,LIGHT,'6',.1,.12,M.white,5.2,T.C.y-.25,-1.0,'y','FLOOD LIGHT');}
 
 // cửa dịch vụ + chiếu nghỉ + thang leo mái (6-1)
-const SD=L-.85,WZ=-T.C.w/2-.06;
+const SD=LC-.85,WZ=-T.C.w/2-.06;
 {const f='6-1';
  B(tC,f,'21',.95,2.05,.05,M.steel,SD,T.C.y+1.03,WZ-.03,'SERVICE DOOR');
  B(tC,f,'21',.32,.45,.02,M.glass,SD,T.C.y+1.55,WZ-.06,'SERVICE DOOR – ô kính');
@@ -452,7 +491,7 @@ for(const z of[-.45,.45])C(stair,'6-1','5',.11,.07,M.tire,-LS+.05,-.12,z,'z','CA
 B(stair,'6-1','2',.15,.15,1.0,M.steel,-LS+.3,0,0,'SUPPORT FRAME');B(stair,'6-1','3',.15,.15,1.0,M.steel,-.2,0,0,'SUPPORT FRAME');
 
 // ---------- 3. DRIVE COLUMN ----------
-const dc=new THREE.Group();slew.add(dc);const DX=L-5.15,ZC=T.C.w/2+.5;
+const dc=new THREE.Group();slew.add(dc);const DX=LC-5.15,ZC=T.C.w/2+.5;
 const wc=new THREE.Group();dc.add(wc);
 B(wc,'3-2','1',.75,.5,1.1,M.steel,0,.62,0,'CARRIAGE FRAME');
 for(const s of[-1,1]){C(wc,'3-2','19',.42,.32,M.tire,0,.42,s*.78,'z','SOLID TIRE',32);C(wc,'3-2','10',.2,.12,M.steel,0,.42,s*.98,'z','HOUSING');C(wc,'3-2','12',.16,.03,M.steel,0,.42,s*1.06,'z','PLATE')}
@@ -601,14 +640,14 @@ const v1=new THREE.Vector3(),v2=new THREE.Vector3();
 function update(){
  const e=state.ext/100,hc=state.h/10;
  const xA=RR*.95;let xB,xC;
- if(NT===2){xB=xA;xC=xA+.3+e*(STK||L-1.45)}else{xB=xA+.3+e*(STK||L-1.45);xC=xB+1.7+e*(STK||L-2.85)}
+ if(NT===2){xB=xA;xC=xA+.3+e*(STK||LA-1.45)}else{xB=xA+.3+e*(STK||LA-1.45);xC=xB+1.7+e*(STK||LB-2.85)}
  tA.position.x=xA;tB.position.x=xB;tC.position.x=xC;tB.visible=NT===3;
- const xCab=xC+L+CF;
+ const xCab=xC+LC+CF;
  const p=Math.asin(Math.max(-.5,Math.min(.5,(hc-H0-T.C.y)/xCab)));
  pitch.rotation.z=p;slew.rotation.y=-state.sl*Math.PI/180;
  cabM.position.set(xCab,T.C.y,0);cabM.rotation.z=-p;cab.rotation.y=-state.cr*Math.PI/180;
  // ropes
- const yr=T.C.y-.62;const pts=[[V(xA+.6,yr,.6),V(xB+L-.35,yr,.6)],[V(xB+L-.35,yr,.6),V(xC+.7,yr,.6)],[V(xA+L-.5,yr,-.6),V(xB+.35,yr,-.6)],[V(xB+.35,yr,-.6),V(xC+.7,yr,-.6)]];
+ const yr=T.C.y-.62;const pts=[[V(xA+.6,yr,.6),V(xB+LB-.35,yr,.6)],[V(xB+LB-.35,yr,.6),V(xC+.7,yr,.6)],[V(xA+LA-.5,yr,-.6),V(xB+.35,yr,-.6)],[V(xB+.35,yr,-.6),V(xC+.7,yr,-.6)]];
  ropes.forEach((m,k)=>setBar(m,pts[k][0],pts[k][1],.025));
  // drive column
  const xd=xC+DX;const yTop=H0+(xd*Math.sin(p))+(T.C.y-.14)*Math.cos(p)-.02;
@@ -668,7 +707,18 @@ function navHTML(){let h='',s0=0;h+=`<button type="button" data-f="*" aria-press
 function infoHTML(){
  if(state.sel==='*'){$('info').innerHTML=`<h2>Toàn bộ cầu dẫn</h2><p class="en">Passenger boarding bridge, ${NT}-section telescoping type</p>
  <p>Chọn một Fig ở cột trái hoặc bấm vào chi tiết trên mô hình để xem riêng thành phần đó, bản vẽ gốc và danh mục linh kiện.</p>
- <p class="note">Bản vẽ trong Section 05 là hình phối cảnh tách rời, không ghi kích thước. ${RMIN?`Độ vươn lấy theo thông số cầu (${RMIN}–${RMAX} m); chiều dài ống ${L} m được suy ra từ đó nên chỉ là ước lượng${NT===2?', cầu 2 ống dùng ống A (trong) và ống C (ngoài, mang cabin)':''}. `:''}Các kích thước khác là ước lượng: ${NT===2?'ống A/C':'ống A/B/C'} dài ${L} m, rotunda Ø${RR*2} m, sàn rotunda cao ${H0} m${RMIN?'':', vươn từ tâm rotunda khoảng 20 đến 39 m'}. Khối xám nhạt (cột, hành lang nhà ga) chỉ để tham khảo.</p>
+ <table class="spec"><tr><th>Thông số kích thước</th><th>${IFC_TYPE?'Chuẩn IFC '+IFC_TYPE:'Suy từ IFC A3-431'}</th></tr>
+ ${RMIN?`<tr><td>Độ vươn (thu ngắn – vươn hết)</td><td>${fmt(RMIN)} – ${fmt(RMAX)} m</td></tr>`:''}
+ <tr><td>Số đoạn ống</td><td>${NT}${NT===2?' (A trong, C ngoài mang cabin)':' (A, B, C)'}</td></tr>
+ <tr><td>Hành trình mỗi đoạn ống</td><td>${fmt(SS)} m</td></tr>
+ <tr><td>Ống A (rộng × cao × dài)</td><td>1,75 × 2,35 × ${fmt(LA)} m</td></tr>
+ ${NT===3?`<tr><td>Ống B</td><td>2,13 × 2,65 × ${fmt(LB)} m</td></tr><tr><td>Ống C</td><td>2,52 × 2,95 × ${fmt(LC)} m</td></tr>`:`<tr><td>Ống C</td><td>2,13 × 2,65 × ${fmt(LC)} m</td></tr>`}
+ <tr><td>Đoạn chồng giữa 2 ống khi vươn hết</td><td>≈ 4,1 m</td></tr>
+ <tr><td>Rotunda</td><td>Ø ${fmt(RR*2)} m, sàn cao ≈${fmt(H0)} m (điển hình theo IFC, thực tế tùy cao độ sân đỗ từng bến)</td></tr>
+ <tr><td>Cabin rộng</td><td>3,8 m</td></tr>
+ <tr><td>Cao độ sàn cabin</td><td>1,8 – 5,5 m</td></tr>
+ <tr><td>Quay rotunda / xoay cabin</td><td>±87,5° / trái 90°, phải 30°</td></tr></table>
+ <p class="note">${IFC_TYPE?`Kích thước lấy từ file IFC (Tekla) của nhà sản xuất cho loại ${IFC_TYPE}.`:`Loại này chưa có file IFC: tiết diện ống, rotunda, cabin lấy theo A3-431; chiều dài ống suy từ độ vươn theo quy luật của A3-431 (ống B = hành trình + 4,3 m).`} Chi tiết nhỏ vẽ theo các Fig trong Section 05. Khối xám nhạt (cột, hành lang nhà ga) chỉ để tham khảo.</p>
  <p class="note">Màu cam đánh dấu chi tiết đang chọn trong bảng. Số chỉ mục màu cam trong bảng là chi tiết có trên mô hình.</p>`;return}
  const f=FIG[state.sel],rows=PARTS[f.id]||[],key=figKey(f.id),have=new Set((reg[key]||[]).map(m=>m.userData.i));
  $('info').innerHTML=`<h2>Fig. ${esc(f.id)} · ${esc(f.vi)}</h2><p class="en">${esc(f.en)} · mục ${f.s}. ${esc(SECT[f.s-1])}</p>
@@ -694,7 +744,7 @@ $('bFit').onclick=fit;
 // đi bộ xuyên ống: từ cửa máy bay qua cabin, ống C, B, A tới rotunda
 let walk=null;
 function walkPath(){const xA=tA.position.x,xB=tB.position.x,xC=tC.position.x,xCab=cabM.position.x,E=1.65;root.updateMatrixWorld(true);
- const pts=[[xCab+9,T.C.y],[xCab+3.2,T.C.y],[xCab+.6,T.C.y],[xC+L-.6,T.C.y],[xC+.4,T.C.y],...(NT===3?[[xB+.4,T.B.y]]:[]),[xA+.4,T.A.y],[-.6,0]].map(([x,y])=>pitch.localToWorld(V(x,y+E,0)));
+ const pts=[[xCab+9,T.C.y],[xCab+3.2,T.C.y],[xCab+.6,T.C.y],[xC+LC-.6,T.C.y],[xC+.4,T.C.y],...(NT===3?[[xB+.4,T.B.y]]:[]),[xA+.4,T.A.y],[-.6,0]].map(([x,y])=>pitch.localToWorld(V(x,y+E,0)));
  return new THREE.CatmullRomCurve3(pts,false,'centripetal')}
 function stopWalk(){if(walk===null)return;cancelAnimationFrame(walk);walk=null;const d=new THREE.Vector3();camera.getWorldDirection(d);
  camera.fov=38;camera.near=.1;camera.updateProjectionMatrix();controls.target.copy(camera.position).add(d.multiplyScalar(2));controls.enabled=true;controls.update();
@@ -710,6 +760,7 @@ function startWalk(){if(walk!==null){stopWalk();return}
  walk=requestAnimationFrame(step)}
 $('bWalk').onclick=startWalk;
 $('bCab').onclick=()=>{state.iso=true;$('bIso').setAttribute('aria-pressed','true');select('8-1');if(!doorTo)toggleDoor();if($('hud').classList.contains('min')===false&&$('view').clientHeight<620)$('bHud').click()};
+
 renderer.domElement.addEventListener('pointerdown',()=>{if(walk!==null)stopWalk()});
 for(const[id,k]of[['ext','ext'],['hc','h'],['sl','sl'],['cr','cr'],['ex','ex']])$(id).addEventListener('input',e=>{state[k]=+e.target.value;update();paint();snap()});
 

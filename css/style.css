@@ -278,3 +278,6 @@ html[data-mtheme=mua] .cfx i{opacity:.35}
 .cwel{width:158px;height:auto;margin:0 0 6px 10px;border-radius:16px;box-shadow:0 4px 12px rgba(11,47,92,.22);animation:cwb 3.4s ease-in-out infinite}
 @keyframes cwb{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
 @media(max-width:560px){.cwel{width:128px}}@media(prefers-reduced-motion:reduce){.cwel{animation:none}}
+#pwabtn{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 12px 9px 14px;background:#0b2f5c;color:#fff;font:600 14px inherit;font-family:inherit;box-shadow:0 6px 18px rgba(11,47,92,.35);cursor:pointer}
+#pwabtn i{font-style:normal;margin-left:6px;opacity:.75;padding:0 4px}
+@media(display-mode:standalone){#pwabtn{display:none}body{padding-top:env(safe-area-inset-top,0)}}

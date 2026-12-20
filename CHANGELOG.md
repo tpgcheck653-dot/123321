@@ -65,3 +65,9 @@
 - Ảnh Mèo chào theo dịp: đặt ảnh vào `assets/meo/<mã>.webp` (tet, nam, phunu, le304, thieunhi, mua, quockhanh, trungthu, phunuvn, nhagiao, giangsinh, kho). Thiếu ảnh thì dùng ảnh mặc định. Đã có `trungthu.webp`.
 - Ảnh Mèo theo tháng: `assets/meo/m01..m12.webp` (cắt từ bộ ảnh 12 tháng), Tết = m02, Năm mới = m01, Giáng sinh = m12, Trung thu = trungthu.webp; ảnh lắc nhẹ trong lời chào.
 - Gỡ toàn bộ lớp bảo vệ (guard.js, _headers, robots.txt, BAN_QUYEN.txt, meta noindex).
+- Ứng dụng cài được (PWA): manifest.webmanifest, sw.js (offline), js/pwa.js (nút Cài ứng dụng, hướng dẫn iPhone), icons/, _headers chỉ cho sw.js.
+- Sửa bản vẽ mặt bằng không hiện trên iPhone/Zalo: kiểm tra dữ liệu ảnh, tự tải cả gói khi Range lỗi, báo lỗi rõ khi không tải được.
+- Cập nhật mô hình PBB 3D (kích thước theo file IFC: ống A/B/C, rotunda, khung cổng, mái) và ảnh Fig mới.
+- Sơ đồ tổ chức: Phạm Văn Phúc ghi "Tạm giao quyền quản lý đội"; 4 ô đội phó để trống (điền tên trong data/orgchart.json, mảng "doipho").
+- Bản vẽ mặt bằng: hiện "Đang tải bản vẽ NN%", tự thoát khi mạng treo (15 giây với Range, 150 giây với cả gói).
+- Mèo LTIA học Báo cáo Thiết kế kỹ thuật (1404 trang): data/tdr_text.json + js/kb.js; trả lời tiếng Việt kèm số trang; thẻ tổng quan nhà ga; dịch từ khóa Việt sang Anh để tìm trong sổ tay O&M.

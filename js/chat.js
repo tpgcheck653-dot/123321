@@ -8,6 +8,7 @@ const cmp=s=>norm(s).replace(/[^a-z0-9.]/g,'').replace(/\.+$/,'');
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const vd=s=>{const p=String(s||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(s||'')};
 const MASCOT='<img src="assets/mascot.webp" alt="" draggable="false">';
+const QSUG=['Nhà ga hành khách có bao nhiêu tầng?','Thiết kế hệ thống thang máy nhà ga','Công suất nhà ga mỗi năm','Hệ thống phòng cháy chữa cháy nhà ga'];
 const SUG=['EL-12','TB 1412.1.1','BHS-PDP-01','VDGS 12','PBB 1L1','AHU-201','Stand 12','PCA 12','PCA 4300'];
 let D=null,loading=null,OMT=null,idx=[];
 
@@ -184,7 +185,7 @@ const CARD={pcag:cardPcaG,pca:cardPca,perr:cardPerr,bhs:cardBhs,el:cardEl,th:car
 let box,list,inp,open=false,busy=false;
 function msg(cls,html){const m=document.createElement('div');m.className='cm '+cls;m.innerHTML=html;list.appendChild(m);list.scrollTop=list.scrollHeight;return m}
 function chips(a,pre){return `<div class="cch">${a.map(x=>`<button type="button" class="cc" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
-const HELP='Tôi tra trong toàn bộ dữ liệu của web: BHS, thang, VDGS, PBB, PCA, HVAC và sổ tay O&M. Gõ mã thiết bị (ví dụ <b>EL-12</b>, <b>TB 1412.1.1</b>, <b>VDGS 12</b>) hoặc hỏi tự do, ví dụ "băng tải TB thay belt thế nào".';
+const HELP='Tôi tra trong toàn bộ dữ liệu của web: BHS, thang, VDGS, PBB, PCA, HVAC và sổ tay O&M và Báo cáo Thiết kế kỹ thuật dự án (1404 trang). Tôi luôn trả lời bằng tiếng Việt. Gõ mã thiết bị (ví dụ <b>EL-12</b>, <b>TB 1412.1.1</b>, <b>VDGS 12</b>) hoặc hỏi tự do, ví dụ "băng tải TB thay belt thế nào".';
 async function ask(q){
  q=q.trim();if(!q||busy)return;busy=true;
  msg('u',esc(q));const w=msg('b','<span class="cdot">Đang tra cứu…</span>');
@@ -203,9 +204,12 @@ async function ask(q){
   }else if(r.part.length){
    out='<p>Chưa thấy đúng mã này. Có phải bạn muốn hỏi:</p>'+chips(r.part.map(e=>e.k));
   }else{
-   const toks=r.t.filter(x=>x.length>=3&&!STOP.has(x));
-   const sn=toks.length?await omPass(toks,null,5):'';
-   out=sn?`<p>Không có mã thiết bị trong câu hỏi. Các đoạn sổ tay O&M liên quan nhất:</p>${sn}`:`<p>Tôi chưa tìm thấy thông tin phù hợp.</p><p class="cnote">${HELP}</p>`;
+   const toks=(window.KB?KB.tok(q,false):r.t).filter(x=>x.length>=3&&!STOP.has(x));
+   const kb=window.KB?await KB.html(q,4):'';
+   const ens=window.KB?KB.en(q):[];
+   const sn=(ens.length||toks.length)?await omPass(ens.length?ens:toks,null,4):'';
+   out=(kb||'')+(sn?`<p>${kb?'Ngoài ra, trong':'Trong'} <b>sổ tay O&M của nhà cung cấp</b> (tài liệu gốc bằng tiếng Anh) có các đoạn liên quan, tôi giữ nguyên văn để bạn đối chiếu:</p>${sn}`:'');
+   if(!out)out=`<p>Tôi chưa tìm thấy thông tin phù hợp trong tài liệu hiện có.</p><p class="cnote">${HELP}</p>`;
   }
   w.innerHTML=out;list.scrollTop=Math.max(0,w.offsetTop-10);
  }catch(e){w.innerHTML='<p>Không tải được dữ liệu, hãy kiểm tra mạng rồi thử lại.</p>'}
@@ -262,7 +266,7 @@ function build(){
  box.innerHTML=`<header><span class="cav">${MASCOT}</span><div><b>Mèo LTIA · Trợ lý</b><small>Tra thiết bị, kèm nguồn tài liệu</small></div><button type="button" id="cx" aria-label="Đóng">×</button></header><div id="clist" role="log" aria-live="polite"></div><form id="cform"><input id="cin" type="text" autocomplete="off" placeholder="Gõ mã hoặc câu hỏi, ví dụ EL-12" aria-label="Câu hỏi"><button type="submit" aria-label="Gửi">➤</button></form>`;
  document.body.appendChild(fab);document.body.appendChild(box);
  list=$('#clist');inp=$('#cin');
- msg('b',`<img class="cwel" src="assets/mascot_full.webp" alt="Mèo LTIA" draggable="false"><p>Xin chào, mình là <b>Mèo LTIA</b>, trợ lý của Cảng HKQT Long Thành.</p><p>${HELP}</p>${chips(SUG)}`);
+ msg('b',`<img class="cwel" src="assets/mascot_full.webp" alt="Mèo LTIA" draggable="false"><p>Xin chào, mình là <b>Mèo LTIA</b>, trợ lý của Cảng HKQT Long Thành.</p><p>${HELP}</p>${chips(SUG)}<p class="cnote" style="margin:8px 0 2px">Hoặc hỏi về dự án:</p>${chips(QSUG)}`);
  try{applyTheme(fab,box)}catch(e){}
  const toggle=v=>{open=v===undefined?!open:v;box.hidden=!open;fab.classList.toggle('on',open);if(open){setTimeout(()=>inp.focus(),50);const t=fab.querySelector('.ctip');if(t)t.classList.remove('show')}};
  fab.onclick=()=>toggle();$('#cx').onclick=()=>toggle(false);
