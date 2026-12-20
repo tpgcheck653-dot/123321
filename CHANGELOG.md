@@ -71,3 +71,4 @@
 - Sơ đồ tổ chức: Phạm Văn Phúc ghi "Tạm giao quyền quản lý đội"; 4 ô đội phó để trống (điền tên trong data/orgchart.json, mảng "doipho").
 - Bản vẽ mặt bằng: hiện "Đang tải bản vẽ NN%", tự thoát khi mạng treo (15 giây với Range, 150 giây với cả gói).
 - Mèo LTIA học Báo cáo Thiết kế kỹ thuật (1404 trang): data/tdr_text.json + js/kb.js; trả lời tiếng Việt kèm số trang; thẻ tổng quan nhà ga; dịch từ khóa Việt sang Anh để tìm trong sổ tay O&M.
+- Báo cáo công việc hàng ngày (Quản lý > Báo cáo công việc hàng ngày): mỗi người nhập, sao chép tin Zalo / cột ngày dán Google Sheet, tải bảng tháng CSV, gửi lên Google Sheet qua tools/google_apps_script_bao_cao.gs.
