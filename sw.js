@@ -1,5 +1,5 @@
 /* Service worker - Tra cuu thiet bi Long Thanh. Doi VER de ep cap nhat. */
-const VER='ltia-v45',CORE='core-'+VER,RUN='run-'+VER;
+const VER='ltia-v46',CORE='core-'+VER,RUN='run-'+VER;
 const SHELL=['./','index.html','css/style.css','js/app.js','js/ase.js','js/chat.js','js/kb.js','js/hvac.js','js/om.js','js/orgchart.js','js/baocao.js','js/pack.js','js/quanly.js','js/thang.js','assets/logo.jpg','assets/mascot.webp','assets/mascot_full.webp','icons/icon-192.png','manifest.webmanifest'];
 const SKIP=/\/(docs|maps|hvac)\/|\.(pdf|bin|mp4|zip|msi|exe)$/i;   /* file nặng: không lưu offline */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CORE).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
