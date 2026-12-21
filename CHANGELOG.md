@@ -1,5 +1,18 @@
 # Nhật ký thay đổi
 
+## v57 - Vị trí gắn GPU trên 32 FLB
+- Quy cách: các bãi MARS (2, 4, 5, 8, 13, 19, 24, 27, 28, 31) và FLB 15, 17 mỗi nhánh PBB gắn 1 GPU (GPU L1 trên PBB L1, GPU L2 #1 trên PBB L2); 20 bãi còn lại gắn 2 GPU trên PBB L2. Tổng 64 vị trí GPU.
+- Tình trạng từng GPU lấy theo báo cáo ASE FLB 25/11/2026.
+- Tab PBB: thêm cột "GPU gắn" và mục "GPU gắn trên cầu này" trong hộp thông tin từng cầu.
+- Tab GPU: thêm "Bản đồ GPU" (mặt bằng 32 FLB, chấm màu theo tình trạng, lọc L1 / L2 #1 / L2 #2) và trang "Vị trí gắn (32 FLB)".
+
+## v56 - GPU 3D chi tiết hơn
+- Bảng điện sau cửa và hộp điều khiển cuộn cáp dựng đúng bố cục ảnh trang 27, 29 của O&M (phủ ảnh thật, linh kiện nổi khối).
+- Thêm vít, gioăng, bản lề, khóa cam, nhãn; trống cáp có các vòng cáp và bánh răng; module PM90-4 có cánh tản nhiệt và 6 cáp đánh số; màn hình, nhãn bo mạch; góc nhìn riêng cho từng bộ phận; sửa làm mờ bộ phận không chọn.
+
+## v55 - Tab ASE "Cấp điện GPU 400 Hz" (Skywinder Power)
+- ase/gpu: mô hình 3D (vỏ, cửa điện, cầu dao, module PM90-4, bo điều khiển, trống cáp, động cơ, cáp và phích, quạt, lọc), thông số, vận hành, hồ sơ gói 5.10, lịch bảo trì, quy trình thay lọc/cáp/module/quạt, 45 mã lỗi, 13 trang hình trích từ O&M.
+
 ## v54 - Ghép cập nhật BHS (21/12/2026)
 - devices.json: 8.253 mã (thêm 3.374 mã mới), giữ nguyên tình trạng nghiệm thu `st`/`tg` của 4.879 mã cũ; mã mới đặt "Chưa cập nhật".
 - Thêm Network Device Plan (np.json + np/p11-p15.jpg), vị trí tủ điện trên bản vẽ EM (elpos.json), sơ đồ SDS (sds.json).

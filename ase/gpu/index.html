@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skywinder Power GPU 400 Hz</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9edf1,#0f151c);--pn:light-dark(#fff,#18202a);--ink:light-dark(#18222d,#e6edf3);--mu:light-dark(#5a6775,#97a4b3);--ln:light-dark(#c9d1d9,#2f3b4a);--ac:#0b6bcb}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+#top{display:flex;gap:6px;padding:8px;background:var(--pn);border-bottom:1px solid var(--ln);flex-wrap:wrap;align-items:center}
+.t{border:1px solid var(--ln);background:transparent;color:var(--ink);border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.t.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#top small{color:var(--mu);margin-left:auto}
+.pg{flex:1;min-height:0;display:none}.pg.on{display:flex}
+#p3{flex-direction:row}
+#side{width:270px;overflow:auto;background:var(--pn);border-right:1px solid var(--ln);padding:8px 0}
+#side h3{margin:10px 14px 4px;font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#side button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:8px 14px;min-height:38px;cursor:pointer}
+#side button i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.3)}
+#side button:hover{background:light-dark(#eef2f6,#202a36)}#side button.on{background:var(--ac);color:#fff}
+#mid{flex:1;position:relative;min-width:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ctl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;background:color-mix(in srgb,var(--pn) 90%,transparent);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;align-items:center}
+#ctl label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu)}
+#ctl input[type=range]{width:120px}
+#ctl button{border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+#ld{position:absolute;left:12px;top:10px;background:rgba(11,47,92,.92);color:#fff;padding:5px 12px;border-radius:999px;font-size:12px}
+#info{width:320px;overflow:auto;background:var(--pn);border-left:1px solid var(--ln);padding:14px}
+#info h2{margin:0 0 4px;font-size:17px}#info p{margin:6px 0;color:var(--mu)}
+.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--ln);cursor:zoom-in;background:#222}
+#gal{flex-direction:column;overflow:auto;padding:12px}
+#fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+#gg figure{margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:hidden;cursor:zoom-in}
+#gg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+#gg figcaption{padding:7px 9px;font-size:13px}#gg figcaption b{display:block}#gg figcaption span{color:var(--mu)}
+#doc{flex-direction:column;overflow:auto;padding:14px;gap:14px}
+#doc h2{margin:6px 0 2px;font-size:16px}#doc .src{color:var(--mu);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.cd{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}.cd b{display:block;font-size:20px;color:var(--ac)}.cd span{color:var(--mu);font-size:12.5px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow i{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;font-style:normal;font-size:13px}.flow i.k{border-color:var(--ac);font-weight:600}.flow s{text-decoration:none;color:var(--mu)}
+.tb{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:hidden;font-size:13px}.tb th,.tb td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}.tb th{background:light-dark(#0b3a6e,#12365e);color:#fff;font-weight:600}.tb td:first-child{font-weight:600;white-space:nowrap}
+.fq-D td:first-child{background:light-dark(#e3f2e3,#1c3a24)}.fq-W td:first-child{background:light-dark(#e1eefb,#1b3350)}.fq-M td:first-child{background:light-dark(#fdf3d6,#403517)}.fq-Y td:first-child{background:light-dark(#fbe3e3,#4a2020)}
+.warn{background:light-dark(#fff4d6,#3a3115);border:1px solid #e0b100;border-radius:10px;padding:10px 12px;font-size:13px}.warn.r{background:light-dark(#fde8e8,#3c1b1b);border-color:#d33}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9;touch-action:none}
+#lb.on{display:flex}#lb .im{flex:1;min-height:0;position:relative;overflow:hidden}
+#lb img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+#lb .cap{color:#fff;padding:8px 12px;font-size:13px;display:flex;gap:10px;align-items:center}
+#lb .cap button{margin-left:auto;border:1px solid #fff5;background:#0008;color:#fff;border-radius:8px;padding:6px 14px;font:inherit}
+@media(max-width:860px){#p3{flex-direction:column}#side{width:100%;max-height:120px;border-right:0;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;padding:4px}#side h3{display:none}#side button{width:auto;padding:5px 9px;min-height:32px;font-size:13px}#info{width:100%;max-height:34%;border-left:0;border-top:1px solid var(--ln)}#mid{min-height:300px}}
+#mp{flex-direction:column;overflow:auto;padding:14px;gap:10px}.mpl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.mpl u{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.mpi{min-height:44px;font-size:14px;padding:8px 12px;border:1px solid #d0d5dc;border-radius:8px;background:#fff}.mpw{overflow:auto;border:1px solid #d0d5dc;border-radius:8px;background:#fff}.mpin{position:relative;min-width:900px}.mpin img{display:block;width:100%;opacity:.5}.mpn{position:absolute;transform:translate(-50%,-50%);display:flex;gap:2px;align-items:center;padding:2px;border-radius:14px;background:#fff;border:1.5px solid #555;box-shadow:0 1px 4px #0004;cursor:pointer}.mpn.on{outline:3px solid #ff4f00;z-index:3}.mpn b{font-size:11px;padding:0 3px;color:#111}.mpn{white-space:nowrap}.mpn em{font-style:normal;font-size:10px;color:#333;margin:0 1px 0 4px}.mpn i{font-style:normal;font-size:10px;font-weight:600;color:#fff;border-radius:9px;min-width:21px;height:19px;line-height:19px;text-align:center;padding:0 4px}.gt{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;background:var(--k);color:#fff;font-size:12px;white-space:nowrap}#vt{flex-direction:column;overflow:auto;padding:14px;gap:14px}.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.cols h3{margin:4px 0;font-size:14px}ol{margin:4px 0 4px 18px;padding:0}li{margin:3px 0}#mt,#al{flex-direction:column;overflow:auto;padding:14px;gap:14px}.tb td.c{text-align:center;font-weight:700}
+</style></head><body>
+<div id="top"><button class="t on" data-p="p3">Mô hình 3D</button><button class="t" data-p="doc">Thông số và vận hành</button><button class="t" data-p="mt">Bảo trì</button><button class="t" data-p="mp">Bản đồ GPU</button><button class="t" data-p="vt">Vị trí gắn (32 FLB)</button><button class="t" data-p="al">Mã lỗi (45)</button><button class="t" data-p="gal">Hình trong tài liệu</button><small>Skywinder Power 90 kVA · GPU 400 Hz</small></div>
+<div class="pg on" id="p3">
+ <div id="side"></div>
+ <div id="mid"><canvas id="cv"></canvas><div id="ld">Đang tải mô hình 3D…</div>
+  <div id="ctl"><label>Mở tách rời <input id="ex" type="range" min="0" max="100" value="0"></label><label>Kéo cáp ra <input id="hz" type="range" min="0" max="100" value="0"></label><button id="dr">Mở/đóng cửa điện</button><button id="wl">Ẩn vỏ</button><button id="lg">Chân sàn: tắt</button><button id="rs">Đặt lại</button></div></div>
+ <div id="info"></div>
+</div>
+<div class="pg" id="doc"></div>
+<div class="pg" id="mt"></div>
+<div class="pg" id="mp"></div>
+<div class="pg" id="vt"></div>
+<div class="pg" id="al"></div>
+<div class="pg" id="gal"><div id="fl"></div><div id="gg"></div></div>
+<div id="lb"><div class="im"><img id="lbi" alt=""></div><div class="cap"><span id="lbc"></span><button id="lbx">Đóng</button></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Shape} from 'three';
+const $=s=>document.querySelector(s);
+const IMG=n=>'img/g'+n+'.webp';
+const CAP={9:'Trang 9: sơ đồ khối GPU, cầu dao đầu vào, lọc EMC, cuộn kháng và biến áp 12 xung',10:'Trang 10: module công suất PM90-4',12:'Trang 12: màn hình điều khiển người dùng',16:'Trang 16: kiểu gắn cầu dẫn (bridge mount)',17:'Trang 17: kích thước kiểu gắn cầu dẫn (mm)',18:'Trang 18: kiểu lắp sàn (floor mount) và kích thước (mm)',27:'Trang 27: bố trí linh kiện sau cửa điện (1 cầu dao, 2-3 công tắc tơ, 4 PV-PIT, 5 MCB1, 6 nguồn PSU, 7 bộ truyền thông, 8 sưởi chống ngưng tụ, 9 PV-CONTROL)',29:'Trang 29: bố trí linh kiện hộp điều khiển cuộn cáp',55:'Trang 55: thay lọc gió đầu vào',56:'Trang 56: trống cáp, thay cáp',59:'Trang 59: tháo module công suất, cáp 11-12, 21-22, 31-32',60:'Trang 60: giắc PL1, PL2 và thanh giữ module',61:'Trang 61: thay quạt'};
+const GRP=['Tổng quan','Cuộn cáp 400 Hz','Điện công suất','Điều khiển và làm mát'];
+const PARTS=[
+ {id:'frm',n:'Vỏ và khung inox',c:'#f2f4f5',g:'Tổng quan',ph:[16,17,18],d:'Vỏ thép không gỉ sơn trắng RAL 9016 / RAL 7042, cấp bảo vệ IP55, chịu nhiệt độ từ -40 đến +50 °C. Phía trên có thanh tay nâng với các lỗ bầu dục, phía dưới có rãnh cho xe nâng (càng xe nâng phải đặt rộng nhất có thể). Phần vát phía dưới ở đầu cáp có khe cho cáp 400 Hz đi ra. Kích thước kiểu gắn cầu dẫn: 1095 × 1888 × 1121 mm (rộng × dài × cao), nặng 604 kg. Kiểu lắp sàn cao 1601 mm, nặng 634 kg, kiểu rơ-moóc nặng 1101 kg.'},
+ {id:'doo',n:'Cửa điện (cửa khóa chìa)',c:'#e6e9ec',g:'Tổng quan',ph:[27,18],d:'Cửa dài phía bên có logo SAS, mở bằng chìa cấp kèm máy. Cầu dao đầu vào có khóa liên động cơ khí: khi cầu dao đang ở vị trí ON thì không mở được cửa. Trước khi mở cửa phải tắt cầu dao, cô lập nguồn ở tủ phân phối rồi chờ ít nhất 10 phút cho tụ DC xả hết.'},
+ {id:'swc',n:'Hộp điều khiển cuộn cáp',c:'#cfd5da',g:'Cuộn cáp 400 Hz',ph:[29],d:'Hộp nhô ở phía trên đầu cáp (mặt có chữ Skywinder). Bố trí dựng theo ảnh trang 29: 1 cực nối cáp, 2 PV-Split-F, 3 SW-CONTROL, 4 biến tần Toshiba, 5 điện trở, 6 nguồn PSU, 7 các MCB, 8 cầu dao đầu vào tùy chọn. Bên trong có bo SW-CONTROL (điều khiển toàn bộ cuộn cáp, không phải phần biến đổi công suất), biến tần Toshiba (VFD) điều khiển động cơ và phanh, bo PV-Split-F, nguồn 24 V, các MCB (1 cái 3 cực cho biến tần, 2 cái 2 cực cho nguồn và phanh), sưởi chống ngưng tụ, cầu dao đầu vào tùy chọn và cụm cực nối cáp L1, L2, L3, N.'},
+ {id:'drm',n:'Trống cáp (drum)',c:'#9fa8b0',g:'Cuộn cáp 400 Hz',ph:[56],d:'Trống chứa cáp 400 Hz (24 m cho 64 bộ, 28 m cho 4 bộ theo hồ sơ dự án). Thay cáp: tháo tấm hông phải để thấy trống, vào chế độ Test để tắt bảo vệ cáp, nhả cáp ra đến rãnh cuối của trống, cô lập nguồn, tháo 4 cáp lực khỏi cực và giắc tín hiệu, luồn cáp qua khe trống rồi lấy ra phía trước. Công tắc hành trình (limit switch) giới hạn hai đầu hành trình, chỉnh lại khi cần.'},
+ {id:'mtr',n:'Động cơ, hộp số, phanh',c:'#1f5fbf',g:'Cuộn cáp 400 Hz',ph:[56],d:'Động cơ 0,55 kW 400 V (NORD SK015V có phanh BRE10) màu xanh, dẫn động vành răng của trống bằng bánh xích/xích. Biến tần Toshiba cấp tần số và đảo chiều. Bảo trì 6 tháng: bôi mỡ các điểm bôi trơn, kiểm tra xích và bánh xe truyền động của cuộn cáp.'},
+ {id:'plg',n:'Cáp 400 Hz, phích cắm, tay điều khiển',c:'#f26a1b',g:'Cuộn cáp 400 Hz',ph:[17],d:'Cáp PAGE (Mỹ) loại 260 A, 6 sợi quanh 1 lõi, đường kính ngoài 1,65 in (khoảng 42 mm), bọc vỏ cam; có thể bọc thêm ống chống mài mòn màu xanh (hậu tố SG). Phích PF31/32/33/35 kiểu P3X đúc liền, đầu cắm P5010 thay được, 3 đèn LED (có đèn xanh dương báo cắm đủ). Có phiên bản nút ON/OFF và UP/DOWN. Chân Split-F cho phép phát hiện phích đã cắm vào máy bay nên không thể thu cáp khi còn cắm. Kéo cáp ra bằng nút REEL OUT/DOWN, thu về bằng REEL IN/UP trên phích hoặc màn hình.'},
+ {id:'iso',n:'Cầu dao đầu vào S1',c:'#2b2f33',g:'Điện công suất',ph:[27,9],d:'Mục 1 trong ảnh trang 27: cầu dao 3 cực có chụp bảo vệ cực và liên động cửa. ON là máy ở chế độ chờ sẵn sàng; cầu dao cũng cấp nguồn cho mạch điện tử qua MCB1. Cáp nguồn 90 °C trở lên bắt thẳng vào L1, L2, L3, dây đất vào thanh đất. Chỉ dùng lưới 3 pha hình sao có dây đất riêng; lưới tam giác nối đất một góc sẽ làm hỏng máy. Khuyến nghị cầu chì/CB 160 A (400 V) hoặc 125 A (480 V).'},
+ {id:'trf',n:'Cuộn kháng AC và biến áp 12 xung',c:'#8a5a2b',g:'Điện công suất',ph:[9],d:'Cuộn kháng AC cùng biến áp 12 xung giúp hệ số công suất trên 0,98 và dòng méo hài đầu vào dưới 5%, giảm tải cho hạ tầng điện. Biến áp nghịch lưu có điện kháng cao cùng các tụ lọc AC (340 µF mỗi pha) tạo ngõ ra 400 Hz sạch, cách ly, có nhiệt điện trở theo dõi nhiệt độ.'},
+ {id:'pm',n:'Module công suất PM90-4',c:'#6b7279',g:'Điện công suất',ph:[10,59,60],d:'Module cắm rút chứa toàn bộ phần biến đổi: 6 mô-đun diode chỉnh lưu 12 xung (giắc PL1), 4 tụ DC 10000 µF, công tắc tơ DC có mạch khởi động mềm, bo PV-POWER (nối PV-CONTROL bằng cáp dẹt 37 chân PL2) và 6 mô-đun IGBT nghịch lưu. Hỏng thì thay nguyên module trong vài phút; cần 2 người nâng, tản nhiệt có thể trên 80 °C. Mã linh kiện 2211213.'},
+ {id:'con',n:'Công tắc tơ ngõ ra',c:'#4d555c',g:'Điện công suất',ph:[27],d:'Mục 2 và 3 trong ảnh trang 27: công tắc tơ ngõ ra 1 (loại tiêu chuẩn) và ngõ ra 2 (loại UL, tùy chọn). Đóng khi bấm ON và còn tín hiệu liên động (dây F) từ máy bay; nếu trong 5 giây không có phản hồi (tương thích Boeing 787, chỉnh được) thì nhả ra và nghịch lưu tắt. Có thể thêm công tắc tơ cho ngõ 400 Hz hoặc 28 VDC thứ hai.'},
+ {id:'pcb',n:'Bo PV-CONTROL, PV-FILTER, PV-PIT',c:'#2f9e44',g:'Điều khiển và làm mát',ph:[27,12],d:'Mục 9 (PV-CONTROL) và mục 4 (PV-PIT) trong ảnh trang 27. PV-CONTROL điều khiển quạt, màn hình, giao tiếp module công suất và các I/O ngoài (công tắc DIP SW1-4 là Force Bootloader, mặc định OFF). PV-FILTER nằm phía sau, lọc nhiễu EMC cho cả ngõ vào và ra. PV-PIT là cụm đầu nối điều khiển từ xa: Start/Stop, đèn ON và Available, E/F interlock, công tắc 90%, nhiệt độ, EPO, Alarm, Ext. Enable. Ba bo PV-ID lưu số seri và cài đặt. Cổng USB để cập nhật phần mềm và ghi dữ liệu.'},
+ {id:'psu',n:'Nguồn PSU 24 V, MCB1, truyền thông',c:'#18a6c9',g:'Điều khiển và làm mát',ph:[27],d:'Mục 6 (PSU), 5 (MCB1), 7 (truyền thông) trong ảnh trang 27. Nguồn PSU chính 24 VDC cách ly cấp cho bo mạch, quạt và màn hình, được bảo vệ bởi MCB1 (phải ở ON). Ngoài ra có bộ truyền thông ngoài tùy chọn (RS-485, Modbus, Ethernet), sưởi chống ngưng tụ tùy chọn, cổng Link 4G, RS232/RS485, TCP/IP.'},
+ {id:'fan',n:'Khay quạt 2 × 24 VDC',c:'#3a3f44',g:'Điều khiển và làm mát',ph:[61],d:'Hai quạt 24 VDC trên khay tháo được. Thay quạt: tháo tấm sau, tháo bu lông khay, rút giắc, trượt khay ra. Chú ý cực dây quạt: +24 V đỏ (dây 76 quạt 1, 82 quạt 2), PWM tím (77, 78), TACHO trắng (79, 80), 0 V xanh (80, 83). Một quạt hỏng thì quạt còn lại chạy full tốc và báo Fan Warning; cả hai hỏng thì khóa nghịch lưu (Fan Fault).'},
+ {id:'flt',n:'Cửa chớp và lọc gió',c:'#e8e2c8',g:'Điều khiển và làm mát',ph:[55],d:'Gió vào qua cửa chớp (louver) và lọc ở đầu sau. Nhìn lọc từ ngoài bằng đèn pin. Thay lọc: ngắt cầu dao, mở cửa chớp bằng chìa và chống bằng thanh chống (cửa không có chốt hãm cơ khí, không làm khi thời tiết xấu), đẩy cartridge lên rồi kéo ra, thay mới và lắp ngược lại. Vệ sinh: tháo thanh giữ, hút bụi hoặc rửa nước, phải khô hẳn mới lắp.'}
+];
+const ALM=[
+['Hệ thống','1','AC-DC PSU Fault','Điện áp nguồn PSU DC chính ngoài giới hạn hoặc nguồn hỏng','Kiểm tra điện áp và đủ pha ở ngõ vào, MCB1 phải ON, kiểm tra PSU (thay nếu cần); nếu còn thì thay bo PV-CONTROL'],
+['Hệ thống','2','EPO Alarm','Nút dừng khẩn đã bấm hoặc mạch EPO bị đứt','Kiểm tra thông mạch công tắc EPO, các đường điều khiển ngoài của Output 1 và 2 phải kín, kiểm tra dây EPO tới PV-PIT; không thấy lỗi khác thì thay PV-CONTROL'],
+['Hệ thống','3','Fan Warning','Một tín hiệu tốc độ quạt (tacho) sai; máy cho quạt còn lại chạy full tốc','Giữ nút OFF đỏ để reset; nếu còn thì thay cụm quạt, vẫn còn thì thay PV-CONTROL'],
+['Hệ thống','4','Fan Fault','Cả hai quạt hỏng, khóa nghịch lưu','Giữ nút OFF đỏ để reset; thay cụm quạt, vẫn còn thì thay PV-CONTROL'],
+['Hệ thống','5','Heatsink Overtemp','Công tắc nhiệt báo tản nhiệt quá nóng','Tắt máy, chờ 10 phút, kiểm tra lọc gió bẩn hoặc tắc, vệ sinh; nếu có kèm lỗi quạt thì xử lý quạt trước'],
+['Hệ thống','6','Transformer Overtemp','Công tắc nhiệt báo biến áp quá nóng','Tắt máy, chờ 10 phút, kiểm tra lọc gió, vệ sinh; kiểm tra thêm lỗi quạt'],
+['Hệ thống','7','Neut-Earth Relay','Rơ-le điện áp trung tính/đất (tùy chọn) tác động','Kiểm tra nối trung tính và đất ngõ ra, phích và dây; đo xem có điện áp giữa đất và trung tính không; không có thì thay PV-CONTROL'],
+['Hệ thống','8','Input Earth Missing','Bo Earth Fault (tùy chọn) phát hiện mất đất ngõ vào','Kiểm tra nối đất ngõ vào và liên kết đẳng thế; KHÔNG vận hành khi đất không đảm bảo'],
+['Hệ thống','9','Output Earth Fault','Lỗi đất ngõ ra','Kiểm tra nối trung tính và đất ngõ ra, phích và dây; đo điện áp so với trung tính; không có thì thay PV-CONTROL'],
+['Nguồn cấp','10','Supply Freq Low','Tần số lưới đầu vào dưới 46 Hz','Kiểm tra nguồn cấp nằm trong dung sai (mục Thông số)'],
+['Nguồn cấp','11','Supply Freq High','Tần số lưới đầu vào trên 66 Hz','Kiểm tra nguồn cấp nằm trong dung sai'],
+['Nguồn cấp','12','Supply Undervoltage','Điện áp ngõ vào thấp hơn dung sai','Kiểm tra nguồn; kiểm tra dây từ cầu dao tới PV-FILTER và PV-CONTROL; MCB1 phải ON; còn lỗi thì thay PV-CONTROL'],
+['Nguồn cấp','13','Supply Overvoltage','Điện áp ngõ vào vượt dung sai (tài liệu gốc ghi nhầm là "thấp hơn dung sai")','Kiểm tra nguồn; kiểm tra dây từ cầu dao tới PV-FILTER và PV-CONTROL; MCB1 phải ON; còn lỗi thì thay PV-CONTROL'],
+['Nguồn cấp','14','Supply Phase Rotation','Thứ tự pha ngược chiều kim đồng hồ (chỉ bắt buộc thuận chiều với chỉnh lưu 24 xung tùy chọn)','Đổi chỗ hai pha bất kỳ để có thứ tự pha thuận chiều'],
+['Chỉnh lưu','15','Rectifier Inhibited','Chỉnh lưu bị khóa bởi: lỗi áp nguồn, mất cân bằng DC, thứ tự pha, hỏng quạt, Ext. Disable, EPO','Các lỗi trên hiện lần lượt trên màn hình; xử lý theo từng mục. Một số lỗi (như AC-DC PSU) do mất điện thoáng qua, giữ nút OFF đỏ để reset'],
+['Chỉnh lưu','16','Rectifier No DC Feedback','Không có điện áp bus DC khi cần','Kiểm tra nguồn cấp; giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Chỉnh lưu','17','Rectifier Soft Start Timeout','Công tắc tơ khởi động mềm trong module không đóng/mở như mong đợi','Giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Chỉnh lưu','18','Rectifier DC Undervoltage','Điện áp bus DC thấp','Kiểm tra nguồn cấp; giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Chỉnh lưu','19','Rectifier DC Imbalance','Bus DC trong module mất cân bằng','Giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Chỉnh lưu','20','Rectifier DC Overvoltage','Điện áp bus DC vượt mức tối đa','Giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Chỉnh lưu','21','Rectifier DC Ripple','Gợn sóng bus DC vượt mức','Giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Nghịch lưu','22','Inverter DC GPU Alarm','Dành cho phát triển sau này','Không áp dụng'],
+['Nghịch lưu','23','Inverter DC Low','Bus DC thấp hơn mức tối thiểu để chạy nghịch lưu','Thường đi kèm lỗi khác: áp nguồn, quá tải, No DC Feedback, AC-DC PSU; xử lý các mục đó'],
+['Nghịch lưu','24','Inverter DC Overvoltage','Bus DC vượt mức tối đa','Giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Nghịch lưu','25','Inverter DC Undervoltage','Bus DC thấp','Kiểm tra nguồn cấp; giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Nghịch lưu','26','Inverter Elec Overtemp','Công tắc nhiệt báo quá nhiệt khối điện tử','Tắt máy, chờ 10 phút, kiểm tra lọc gió, vệ sinh; kiểm tra lỗi quạt'],
+['Nghịch lưu','27','Inverter IGBT Fault','Giám sát phần công suất phát hiện lỗi','Thường do ngắn mạch ngoài ở cáp ngõ ra. Nếu tải ngoài không có sự cố thì thay module công suất'],
+['Nghịch lưu','28','Inverter NBPT Event','Phát hiện chuyển nguồn không ngắt (No Break Power Transfer) với máy bay','Thường không gây ngắt, dùng để theo dõi. Nếu lặp lại thì thay module công suất, sau đó thay PV-CONTROL'],
+['Nghịch lưu','29','Inverter Overload','Phát hiện quá tải','Thường do ngắn mạch ngoài ở cáp ngõ ra. Nếu không có sự cố tải thì thay module công suất'],
+['Nghịch lưu','30','Inverter Overvoltage','Module thấy điện áp ngoài thông số và tự ngắt để bảo vệ tải','Nối tải giả (load bank), đo điện áp ở mọi mức tải; lỗi thì thay module; kiểm tra tụ lọc AC ngõ ra phải 340 µF mỗi pha'],
+['Nghịch lưu','31','Inverter Undervoltage','Module thấy điện áp thấp ngoài thông số và tự ngắt','Như trên: load bank, thay module nếu lỗi, kiểm tra tụ lọc 340 µF mỗi pha'],
+['Nghịch lưu','32','Inverter PSU Fault','Mức nguồn PSU của nghịch lưu bất thường','Giữ nút OFF đỏ; còn lỗi thì thay module công suất'],
+['Nghịch lưu','33','Inverter Short Circuit','Phát hiện ngắn mạch','Thường do ngắn mạch cáp ngõ ra. Nếu tải không có sự cố thì thay module công suất'],
+['Ngõ ra 1','34','Interlock 1 Missing','Không có tín hiệu liên động từ máy bay','Cắm phích hết hành trình, máy bay phải có nguồn phụ/interlock; kiểm tra thông mạch dây E và F từ phích tới PV-PIT; có tín hiệu thì đo 28 VDC giữa trung tính ngõ ra và chân F ở PV-PIT; có 28 V mà màn hình không hiện LED interlock thì thay PV-CONTROL'],
+['Ngõ ra 1','35','Interlock 1 Lost','Mất tín hiệu liên động trong khi cấp điện','Xử lý như mục 34'],
+['Ngõ ra 1','36','Interlock 1 Overridden','Người dùng bỏ qua interlock (chỉ để bảo trì)','Tự tắt khi tắt ngõ ra. Khi bỏ qua, các chân phích có điện nếu bật nguồn, thận trọng'],
+['Ngõ ra 1','37','90% Switch 1 Lost','Mất tín hiệu công tắc 90% (tùy chọn)','Cắm phích hết hành trình; kiểm tra vi công tắc 90% trong phích; kiểm tra thông mạch đường 90% tới PV-PIT; thông mạch và có 24 VDC kín mà vẫn lỗi thì thay PV-CONTROL'],
+['Ngõ ra 1','38','Temp Switch 1 Lost','Mất tín hiệu công tắc nhiệt ngoài (tùy chọn)','Kiểm tra vi công tắc nhiệt trong phích; kiểm tra thông mạch đường Temp tới PV-PIT; còn lỗi thì thay PV-CONTROL'],
+['Ngõ ra 1','39','Neutral Voltage 1','Dây cảm biến trung tính (dây Z) vượt giới hạn cài đặt','Đo điện áp dây Z; cáp/phích có thể hỏng hoặc đứt chân trung tính, thay nếu cần; kiểm tra thông mạch dây Z; thông mạch mà không có điện áp thì thay PV-CONTROL'],
+['Ngõ ra 2','40','Interlock 2 Missing','Như mục 34 nhưng cho ngõ ra 2','Xử lý như mục 34'],
+['Ngõ ra 2','41','Interlock 2 Lost','Như mục 35 cho ngõ ra 2','Xử lý như mục 34'],
+['Ngõ ra 2','42','Interlock 2 Overridden','Như mục 36 cho ngõ ra 2','Như mục 36'],
+['Ngõ ra 2','43','90% Switch 2 Lost','Như mục 37 cho ngõ ra 2','Như mục 37'],
+['Ngõ ra 2','44','Temp Switch 2 Lost','Như mục 38 cho ngõ ra 2','Như mục 38'],
+['Ngõ ra 2','45','Neutral Voltage 2','Như mục 39 cho ngõ ra 2','Như mục 39']
+];
+const MT=[
+['Chung','Màn hình','Màn hình có dấu ✓ xanh, không có cảnh báo',1,1,1],
+['Chung','Máy','Lọc gió sạch',0,1,1],['Chung','Máy','Kiểm tra hư hỏng bên ngoài',1,1,1],['Chung','Máy','Nhãn thông tin và an toàn',0,1,1],
+['Cơ khí','Máy','Bu lông chân nền (nếu có)',0,0,1],['Cơ khí','Máy','Bánh xe và phanh (nếu có)',1,1,1],['Cơ khí','Máy','Khóa cửa tủ',0,1,1],['Cơ khí','Máy','Bản lề cửa tủ',0,1,1],['Cơ khí','Máy','Gioăng kín thời tiết của cửa và mái',0,0,1],
+['Cơ khí','Cuộn cáp','Bôi mỡ các điểm bôi trơn',0,0,1],['Cơ khí','Cuộn cáp','Kiểm tra xích và bánh xe truyền động của cuộn cáp',0,0,1],
+['Điện','Máy','Thử chức năng cầu dao đầu vào',0,0,1],['Điện','Máy','Thử chức năng nút dừng khẩn',0,0,1],['Điện','Máy','Nối đất, liên kết đẳng thế',0,0,1],['Điện','Máy','Siết chặt mọi đầu nối điện',0,0,1],['Điện','Máy','Công tắc hành trình và công tắc an toàn',0,1,1],['Điện','Máy','Hoạt động của quạt',0,0,1],
+['Điện','Cáp/Phích','Kiểm tra bằng mắt cơ bản',1,1,1],['Điện','Cáp/Phích','Đèn LED và nút ON/OFF',0,1,1],['Điện','Cáp/Phích','Thử kéo cáp ra hết và nút IN/OUT',0,0,1],['Điện','Cáp/Phích','Kiểm tra toàn diện lực cắm của các tiếp điểm',0,0,1],['Điện','Cáp/Phích','Đo điện trở cách điện giữa các chân và chân với đất',0,0,1],['Điện','Cáp/Phích','Đo thông mạch điện trở thấp',0,0,1],
+['Điện','Ngõ ra','Thử chức năng interlock',0,0,1],['Điện','Ngõ ra','Chạy tải giả 1 giờ (khuyến nghị 72 kW)',0,0,1],['Điện','Ngõ ra','Ghi nhận điện áp và tần số trong dung sai (ISO 6858:2017)',0,0,1]
+];
+const PROC={
+ up:['Kiểm tra nút dừng khẩn đã nhả và MCB1 đang ON.','Bật cầu dao chính.','Chờ 10 đến 20 giây để hệ thống khởi tạo, chưa bấm nút xanh. Đèn ✓ xanh sáng và không có cảnh báo là máy sẵn sàng.'],
+ dn:['Bấm nút OFF đỏ.','Tắt cầu dao chính.','Chờ 10 phút cho tụ DC xả hết trước khi mở cửa. Nếu tắt rồi bật lại trong vòng 2 phút có thể hiện cảnh báo giả, giữ nút OFF đỏ để xóa.'],
+ out:['Nhả cáp: giữ nút REEL OUT/DOWN trên phích hoặc màn hình. Cáp tự dừng khi ra hết.','Nếu bật Autoreel, cáp tự nhả 5 m đầu; nếu bật Plug Protection thì sau 5 m đầu chỉ nhả được bằng nút trên phích.','Cắm phích hết hành trình vào ổ máy bay, đèn Independent Interlock trên phích sáng.','Bấm OUTPUT ON trên phích hoặc màn hình: đèn 400 Hz và Interlock trên phích sáng.'],
+ off:['Bấm OUTPUT OFF trên phích hoặc màn hình, đèn 400 Hz và Interlock tắt.','Rút phích khỏi máy bay, đèn Independent Interlock tắt.','Thu cáp: giữ nút REEL IN/UP; cáp tự dừng khi vào hết. Autoreel tự thu 5 m cuối; Plug Protection chỉ cho thu bằng nút trên phích đến 5 m cuối. Khi tắt ngõ ra, màn hình tự chuyển sang trang Reel In.']
+};
+const COMM=['Kiểm tra bằng mắt hư hỏng cơ khí, đầu nối lỏng.','Với máy trên rơ-moóc: kiểm tra áp suất lốp và phanh.','Nguồn vào đấu đúng và chắc.','Cáp ngõ ra đấu đúng và chắc.','Ba vòng ferrite lắp vào cáp ngõ ra (cả 4 lõi L1, L2, L3, N đi qua cùng chiều).','Cáp interlock và điều khiển từ xa đấu đúng.','Đo thông mạch ngắn mạch giữa các pha và với đất ở cáp ngõ ra.','Đóng kín cửa rồi cấp nguồn vào.','MCB1 ở ON và nút EPO đã nhả.','Bật cầu dao đầu vào.','Chờ khởi tạo, màn hình hiện dấu ✓ xanh.','Bấm nút xanh khởi động nghịch lưu, màn hình phải hiện đúng điện áp ngõ ra.','Thử tải giả: điện áp, thứ tự pha, chức năng interlock.','Chỉnh bù sụt áp đường dây (Line Drop Compensation) bằng tải giả: khuyến nghị 115,0 VAC ở tải 72 kW.','Kiểm tra gioăng kín, nhất là bu lông mái đã tháo để lắp móc nâng.','Lắp đủ tấm che bên trong và đóng cửa.'];
+
+/* ===== Lightbox có zoom ===== */
+const L=$('#lb'),LI=$('#lbi'),LV=L.querySelector('.im');let ls=1,lx=0,ly=0,lf=1;const P=new Map();let pd=0;
+const lap=()=>{LI.style.transform='translate('+lx+'px,'+ly+'px) scale('+ls+')'};
+function lclamp(){const w=LI.naturalWidth*ls,h=LI.naturalHeight*ls,W=LV.clientWidth,H=LV.clientHeight;lx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,lx));ly=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,ly))}
+function lfit(){lf=Math.min(LV.clientWidth/LI.naturalWidth,LV.clientHeight/LI.naturalHeight);ls=lf;lclamp();lap()}
+function lz(k,cx,cy){const n=Math.min(lf*8,Math.max(lf,ls*k));lx=cx-(cx-lx)*n/ls;ly=cy-(cy-ly)*n/ls;ls=n;lclamp();lap()}
+function lb(n){L.classList.add('on');$('#lbc').textContent=CAP[n];LI.onload=lfit;LI.src=IMG(n)}
+$('#lbx').onclick=()=>L.classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')L.classList.remove('on')});
+LV.addEventListener('wheel',e=>{e.preventDefault();const r=LV.getBoundingClientRect();lz(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+LV.addEventListener('pointerdown',e=>{LV.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+LV.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){lx+=e.clientX-o[0];ly+=e.clientY-o[1];lclamp();lap()}else if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),r=LV.getBoundingClientRect();if(pd)lz(d/pd,(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top);pd=d}});
+const lup=e=>{P.delete(e.pointerId);pd=0};LV.addEventListener('pointerup',lup);LV.addEventListener('pointercancel',lup);
+
+/* ===== Tab Thông số và vận hành ===== */
+const card=(b,s)=>'<div class="cd"><b>'+b+'</b><span>'+s+'</span></div>';
+const tb=(h,rows,w)=>'<table class="tb"><tr>'+h.map((x,i)=>'<th'+(w&&w[i]?' style="width:'+w[i]+'"':'')+'>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+$('#doc').innerHTML=`<div><h2>Thông số chính</h2><div class="cards">${card('90 kVA / 90 kW','Công suất định mức ngõ ra')}${card('200/115 V · 400 Hz','3 pha 3 dây + N + E, chỉnh áp 112 đến 119,5 V (L-N)')}${card('360–480 V · 50/60 Hz','3 pha 3 dây + E, dung sai ±15%, tần số ±10%')}${card('> 95%','Hiệu suất 100% và 50% tải')}${card('THDv < 2%','Điển hình 1%, điều chỉnh tĩnh < 0,5%')}${card('PF > 0,98','Dòng méo hài đầu vào THDi < 5%, chỉnh lưu 12 xung')}${card('IP55','Nhiệt độ −40 đến +50 °C, độ cao tối đa 2000 m')}${card('< 65 dBA','Tiếng ồn ở 1 m')}${card('604 kg','Kiểu gắn cầu dẫn, 1095 × 1888 × 1121 mm')}${card('634 kg','Kiểu lắp sàn, cao 1601 mm')}${card('1101 kg','Kiểu rơ-moóc, 1554 × 3948 × 1681 mm, kéo tối đa 25 km/h')}${card('160 A','CB nguồn khuyến nghị (400 V); 125 A cho 480 V')}</div><p class="src">Nguồn: Skywinder Power O&amp;M Manual Rev A (Powervamp/SAS, TLD), mục 7.9 Technical Data.</p></div>
+<div><h2>Dòng điện đầu vào và khả năng quá tải</h2>${tb(['Hạng mục','Giá trị'],[['Dòng vào ở 100% tải','146 A (380 VAC), 116 A (480 VAC)'],['Điện áp vào thấp nhất','Xuống 315 VAC với tải 30 kVA'],['Quá tải','125% trong 10 phút · 150% trong 60 giây · 200% trong 30 giây · 300% trong 10 giây · 400% trong 1 giây (đỉnh 1100 A)'],['Tổn hao','Chờ < 80 W · không tải khoảng 2,2 kW'],['Hệ số công suất tải','0,7 trễ đến 0,95 sớm'],['Tiêu chuẩn','ISO 6858:2017, MIL-STD-704F, SAE ARP 5015, SAE AIR 5387, BS 2G 219, DFS400, EN 61558-1, EN 61000-6-2/6-4, UL 1012 (đang chờ)']],['210px',''])}</div>
+<div><h2>Hạng mục trong gói thầu LTIA 5.10 (VTG, Liên danh VIETUR)</h2>${tb(['Hạng mục','Số lượng','Model / nhà sản xuất','Ghi chú'],[['Skywinder Power 90 kVA','68 bộ','SAS (Anh)','Hệ cấp điện tàu bay'],['Cáp 400 Hz','64 bộ','PAGE (Mỹ)','24 m'],['Cáp 400 Hz','4 bộ','PAGE (Mỹ)','28 m'],['Hệ thống điều khiển và giám sát','68 bộ','PV (Anh)','Màn hình, thu thập dữ liệu, điều khiển']],['','90px','',''])}
+<p></p>${tb(['Linh kiện chính','Mã linh kiện','Hãng','Xuất xứ'],[['Module công suất','2211213','PowerVamp','Anh'],['Khung (Frame)','2211024','TLD GST','Trung Quốc'],['Màn hình HMI','1349301','PowerVamp','Anh'],['Đầu nối 400 Hz Global SMART','2212996','PAGE','Mỹ'],['Trống cáp (Drum)','2212460','TLD GST','Trung Quốc'],['Biến tần VFD','2212394','Toshiba','Nhật']])}<p class="src">Nguồn: hồ sơ đệ trình ABE-MAS-0426A (file 0426A_LTIA-5_10-PMU-43200-ABE-MAS-0426A GPU). Động cơ trống: 0,55 kW, SK015V, phanh BRE10, 400 V (bản vẽ trống 2212460).</p></div>
+<div><h2>Vận hành</h2><div class="cols"><div><h3>Khởi động (sẵn sàng)</h3>${ol(PROC.up)}</div><div><h3>Tắt máy</h3>${ol(PROC.dn)}</div><div><h3>Cấp điện cho máy bay</h3>${ol(PROC.out)}</div><div><h3>Ngắt điện và thu cáp</h3>${ol(PROC.off)}</div></div></div>
+<div><h2>Hệ thống interlock máy bay</h2><div class="flow"><i>Bấm ON</i><s>→</s><i class="k">Nghịch lưu chạy, công tắc tơ đóng</i><s>→</s><i>Chờ tín hiệu F từ máy bay (5 giây)</i><s>→</s><i class="k">Có: giữ điện</i><i>Không có: ngắt ngõ ra, báo Interlock Missing</i></div>
+<p>Nếu ngắt sau 5 giây, trước hết kiểm tra phích đã cắm hết hành trình và loại interlock (dân dụng hay quân sự) đã chọn đúng. Mặc định xuất xưởng là Civilian; kiểu Military là tùy chọn, cần thêm một PSU do nhà máy lắp. Có thể bỏ qua interlock từ menu Output Settings, Interlock Settings (chỉ chỉnh được khi SW1-1 trên PV-DISPLAY ở ON) và chỉ dành cho nhân viên điện có trình độ. Chế độ bỏ qua tự trở về ban đầu khi nhận lại được tín hiệu interlock từ máy bay, khi bấm OFF đỏ hoặc khi mất điện vào. Khi bỏ qua, các chân phích có điện nếu bật nguồn.</p></div>
+<div><h2>Chỉnh điện áp ngõ ra</h2><p><b>Line Drop Compensation</b> bù sụt áp trên cáp ngõ ra, lưu trong bộ nhớ không xóa; chỉ chỉnh khi thay cáp mới hoặc điện áp tại máy bay lệch. Bắt buộc dùng tải giả (trên 50%) và vôn kế 400 Hz đã hiệu chuẩn, không chỉnh khi đang nối máy bay: Menu, Output Settings, tìm Line Drop Comp (%) cho từng pha L1, L2, L3, chỉnh bằng núm xoay cho tới khi đúng điện áp ở tải giả, lặp lại cho từng pha. <b>Voltage Adjustment</b> chỉnh điện áp danh định (ví dụ 115,0 lên 115,5 V) cũng theo đường Menu, Output Settings. Chỉ cho nhân viên đã đào tạo; sau khi cài đặt xong phải trả SW1-1 về OFF.</p></div>
+<div><h2>Đưa vào vận hành (commissioning)</h2>${ol(COMM)}<div class="warn">Nơi dễ ngưng tụ hơi nước: máy phải luôn bật ở chế độ chờ. Nếu đã mất điện lâu, kiểm tra ẩm bên trong và để khô hẳn trước khi cấp điện. Chuyển máy từ nơi lạnh sang cần chờ ít nhất 2 giờ cho khô.</div></div>
+<div><h2>Đấu nối điều khiển từ xa (PV-PIT)</h2>${tb(['Tín hiệu','Chức năng'],[['Pit-24V / Pit-GND','Nguồn 24 VDC cho tín hiệu từ xa; jumper P19 và P18 chọn nguồn ngoài cách ly (chân 1-2) hay nguồn trong 6 W 250 mA (chân 2-3), cấu hình hai jumper giống nhau'],['Start / Stop','Bật hoặc tắt ngõ ra từ xa, cấu hình NO/NC trong menu Pit Controls'],['Output ON, 400Hz Ready','Ngõ ra báo trạng thái ngõ ra và báo sẵn sàng (không lỗi, đủ công tắc 90%, nhiệt, Ext. Enable nếu bật)'],['E, F, Neutral','Dây interlock máy bay (E, F) và trung tính'],['90% switch, Temp','Công tắc phích đã cắm 90%, công tắc nhiệt phích (tùy chọn)'],['EPO','Dừng khẩn ngoài, phải là tiếp điểm NC; nếu không dùng thì lắp jumper P20 (ngõ 1) hoặc P21 (ngõ 2)'],['Alarms','Ngõ ra báo có cảnh báo'],['Ext. Enable / Ext. En. GND','Tín hiệu cho phép từ thiết bị ngoài (đầu đọc thẻ), mất tín hiệu thì mất quyền dùng ngõ ra'],['Spare (tùy chọn)','ILOCK-LED, SW-PRES, Spare IN, Spare OUT (NO/NC). Hồ sơ dự án dùng PIT PCB 3 với tiếp điểm khô để điều khiển cáp treo ngoài (Spare OUT 1 kéo lên, Spare OUT 2 hạ xuống)']],['210px',''])}<p class="src">Cầu chì nguồn 24 VDC của PV-PIT và interlock quân sự nằm trên bo PV-CONTROL. Khuyến nghị cáp tín hiệu 12 lõi cho mỗi ngõ ra.</p></div>
+<div><h2>Cập nhật phần mềm</h2><p>Chép phiên bản mới vào USB thông thường, cắm vào cổng USB của PV-CONTROL (hoặc SW-CONTROL) rồi làm theo hướng dẫn trên màn hình. Cưỡng bức cập nhật bằng cách gạt SW1 số 4 trên PV-CONTROL sang ON rồi cấp lại nguồn; xong phải trả về OFF (mặc định) trước khi đưa vào dùng.</p></div>
+<div><h2>An toàn</h2><div class="warn r"><b>Chờ 10 phút</b> sau khi cô lập nguồn ở tủ phân phối mới mở cửa hay tháo nắp, vì trong máy vẫn có điện áp nguy hiểm ở tụ DC kể cả khi đã tắt nguồn vào.</div><p></p><div class="warn">Chỉ nhân viên điện có trình độ mới được lắp đặt, chỉnh và sửa. Không vận hành khi không có đất. Chỉ lưới sao có dây đất riêng; lưới tam giác nối đất một góc sẽ hỏng máy. Không dùng RCD dưới 50 mA vì bộ lọc EMC có dòng rò. Thay cầu chì đúng loại và định mức. Nâng bằng xe nâng: càng đặt rộng nhất, đánh giá từng lần nâng. Module công suất cần 2 người nâng và tản nhiệt có thể trên 80 °C. Rơ-moóc kéo tối đa 25 km/h. Cáp nguồn vào chịu từ 90 °C.</div></div>
+<div><h2>Tài liệu</h2>${tb(['Mục','Nội dung'],[['Tài liệu O&amp;M','Operating and Maintenance Manual Skywinder Power, Rev A (03/10/2022), mã 2213987, 66 trang'],['Hồ sơ đệ trình','LTIA-5.10-PMU-43200-ABE-MAS-0426A, 351 trang: danh mục vật tư, catalogue (Skywinder Power, cáp PAGE, bộ điều khiển, khung, màn hình, trống, VFD), báo cáo thử nghiệm Powervamp'],['Nhà thầu','Gói thầu 5.10, Liên danh VIETUR, đơn vị cung cấp VTG Equipment and Technology JSC (Hà Nội)']],['170px',''])}</div>`;
+/* ===== Bản đồ GPU ===== */
+fetch('vitri.json').then(r=>r.json()).then(V=>{
+ const GC=['#d9482b','#8e6bbf','#2f7fd0','#f08a1c','#e6c200','#2f9e5a'],byF={};V.plan.forEach(p=>(byF[p.flb]=byF[p.flb]||[]).push(p));
+ let flt='all',sel=null;
+ const num=k=>k==='GPU L2 #2'?'2':'1';
+ const FL=[['all','Tất cả'],['L1','Nhánh 1'],['L2','Nhánh 2']];
+ const grp=a=>['L1','L2'].map(b=>{const g=a.filter(p=>p.br===b);return g.length?'<em>Nhánh '+b[1]+':</em>'+g.map(p=>'<i style="background:'+GC[p.s]+'">'+num(p.k)+'</i>').join(''):''}).join('');
+ function draw(){
+  const pins=V.stands.map(s=>{const a=byF[s.st].filter(p=>flt==='all'||p.br===flt);
+   return a.length?'<div class="mpn'+(sel===s.st?' on':'')+'" data-st="'+s.st+'" style="left:'+s.x+'%;top:'+s.y+'%"><b>'+String(s.st).padStart(2,'0')+'</b>'+grp(a)+'</div>':''}).join('');
+  const cnt=V.st.map((n,i)=>{const c=V.plan.filter(p=>p.s===i&&(flt==='all'||p.br===flt)).length;return '<span><u style="background:'+GC[i]+'"></u>'+n+' ('+c+')</span>'}).join('');
+  let info='<small>Bấm một bãi trên bản đồ để xem chi tiết.</small>';
+  if(sel){const a=byF[sel],br=V.branch.includes(sel);info='<b>FLB '+sel+'</b> · '+(V.mars.includes(sel)?'MARS':'Bãi thường')+' · '+(br?'mỗi nhánh 1 GPU':'nhánh 2 gắn 2 GPU')+'<br>'+['L1','L2'].map(b=>{const g=a.filter(p=>p.br===b);return g.length?'<div><b>Nhánh '+b[1]+':</b> '+g.map(p=>'<span class="gt" style="--k:'+GC[p.s]+'">GPU '+num(p.k)+' · '+V.st[p.s]+'</span>').join(' ')+'</div>':''}).join('')}
+  $('#mp').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+FL.map(f=>'<button class="b mpf" data-f="'+f[0]+'" style="'+(flt===f[0]?'background:var(--acc,#0b66c3);color:#fff':'')+'">'+f[1]+'</button>').join('')+'</div><div class="mpl">'+cnt+'</div><div class="mpi">'+info+'</div><div class="mpl"><span>Nhánh 1 = PBB L1, Nhánh 2 = PBB L2. Số trong chấm là GPU thứ mấy trên nhánh đó, ví dụ <b>Nhánh 2: 1, 2</b> là nhánh 2 có 2 GPU.</span></div><div class="mpw"><div class="mpin"><img src="img/layout.jpg" alt="Mặt bằng 32 FLB">'+pins+'</div></div>';
+  $('#mp').querySelectorAll('.mpf').forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw()});
+  $('#mp').querySelectorAll('.mpn').forEach(b=>b.onclick=()=>{sel=+b.dataset.st;draw()})}
+ draw()}).catch(()=>{});
+/* ===== Vị trí gắn GPU theo 32 FLB ===== */
+fetch('vitri.json').then(r=>r.json()).then(V=>{
+ const GC=['#d9482b','#8e6bbf','#2f7fd0','#f08a1c','#e6c200','#2f9e5a'],byF={};V.plan.forEach(p=>(byF[p.flb]=byF[p.flb]||[]).push(p));
+ const tag=p=>'<span class="gt" style="--k:'+GC[p.s]+'">'+p.k+' · '+V.st[p.s]+'</span>';
+ const cnt=V.st.map((n,i)=>[n,V.plan.filter(p=>p.s===i).length]).filter(x=>x[1]);
+ let rows='';for(let f=1;f<=32;f++){const a=byF[f],br=V.branch.includes(f),mars=V.mars.includes(f);
+  rows+='<tr><td><b>FLB '+f+'</b></td><td>'+(mars?'MARS':'Bãi thường')+'</td><td>'+(br?'Nhánh 1: 1 GPU · Nhánh 2: 1 GPU':'Nhánh 2: 2 GPU (1, 2)')+'</td><td>'+['L1','L2'].map(b=>{const g=a.filter(p=>p.br===b);return g.length?'<div><b>Nhánh '+b[1]+':</b> '+g.map(p=>'<span class="gt" style="--k:'+GC[p.s]+'">GPU '+(p.k==='GPU L2 #2'?2:1)+' · '+V.st[p.s]+'</span>').join(' ')+'</div>':''}).join('')+'</td></tr>'}
+ $('#vt').innerHTML='<div><h2>Vị trí gắn GPU trên 32 FLB</h2><p>Quy cách gắn tùy đặc điểm từng bãi đỗ: các bãi MARS ('+V.mars.join(', ')+') cùng FLB 15 và 17 mỗi nhánh PBB gắn 1 GPU, tức GPU L1 trên PBB L1 và GPU L2 #1 trên PBB L2. 20 bãi còn lại gắn 2 GPU trên PBB L2 (GPU L2 #1 và #2). Tổng '+V.plan.length+' vị trí GPU, so với 68 bộ Skywinder trong hồ sơ gói 5.10.</p><div class="cards">'+cnt.map(c=>'<div class="cd"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>').join('')+'</div><p class="src">Tình trạng theo báo cáo ASE FLB ngày 25/11/2026 (mục Tiến độ GPU). Bấm một dòng ở tab PBB của hệ ASE để xem GPU gắn trên từng cầu.</p></div><div><table class="tb"><tr><th style="width:90px">FLB</th><th style="width:110px">Loại bãi</th><th style="width:240px">Quy cách gắn GPU</th><th>Vị trí và tình trạng</th></tr>'+rows+'</table></div>'}).catch(()=>{});
+/* ===== Bảo trì ===== */
+(()=>{const tk=v=>v?'✓':'';const rows=MT.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="c fq-D">'+tk(r[3])+'</td><td class="c fq-M">'+tk(r[4])+'</td><td class="c fq-Y">'+tk(r[5])+'</td></tr>').join('');
+$('#mt').innerHTML=`<div><h2>Lịch bảo trì khuyến nghị</h2><p class="src">Theo mục 7.1 của O&amp;M. Kiểm tra hằng ngày dành cho nhân viên điều hành/ramp, báo ngay khi có lỗi. Nên được kiểm tra bởi kỹ sư dịch vụ có trình độ để giữ bảo hành.</p><table class="tb"><tr><th>Nhóm</th><th>Đối tượng</th><th>Hạng mục</th><th>Hằng ngày</th><th>Hằng tháng</th><th>6 tháng</th></tr>${rows}</table></div>
+<div><h2>Thay lọc gió đầu vào</h2><div class="warn r">Ngắt cầu dao S1 và chờ 10 phút. Không làm khi thời tiết xấu: cửa chớp không có chốt hãm cơ khí.</div>${ol(['Ngắt cầu dao đầu vào.','Mở cửa chớp bằng chìa cấp kèm và chống bằng thanh chống.','Đẩy cartridge lên (có lò xo) rồi kéo về phía máy để vượt chốt.','Tháo hẳn cartridge.','Lắp cartridge mới, làm ngược lại các bước trên.','Vệ sinh lọc cũ: ấn thanh giữ vào lớp lọc (chốt đinh) rồi trượt chéo để tháo; hút bụi hoặc rửa nước, để khô hẳn mới lắp.'])}</div>
+<div><h2>Thay cáp 400 Hz</h2><div class="warn r">Cô lập nguồn khi làm việc trong trống cáp.</div>${ol(['Tháo tấm hông phải để thấy trống cáp.','Vào chế độ Test để tắt bảo vệ cáp.','Nhả cáp ra đến rãnh cuối của trống.','Cô lập máy khỏi nguồn.','Tháo 4 cáp lực khỏi cực.','Rút giắc cáp tín hiệu.','Luồn đầu cáp qua khe của trống rồi kéo cáp ra phía trước máy.','Luồn đầu cáp mới từ phía trước vào khe trống.','Bắt 4 cọc cáp vào cực và cắm giắc tín hiệu.','Bật nguồn trở lại.','Thu cáp vào hết.','Chỉnh công tắc hành trình nếu cần. Sau khi thay cáp nên chỉnh lại Line Drop Compensation bằng tải giả.'])}</div>
+<div><h2>Thay module công suất PM90-4</h2><div class="warn r">Chờ 10 phút cho tụ xả. Cần 2 người nâng, tản nhiệt có thể trên 80 °C, để nguội nếu cần.</div>${ol(['Cô lập GPU khỏi nguồn vào.','Chờ 10 phút.','Mở cửa trước (cửa dài có màn hình).','Tháo tấm che an toàn.','Đo giữa các cáp 11, 12, 21, 22, 31, 32 với đất để chắc chắn không còn điện áp trên tụ DC, rồi tháo 6 cáp này (có màu và nhãn để lắp lại đúng thứ tự).','Tháo giắc PL1 (kéo cần gạt) và PL2 (nới hai vít hai bên).','Tháo hai thanh giữ module ở góc trên và dưới.','Thay module, bắt chặt lại thanh giữ.','Nối lại cáp 11, 12, 21, 22, 31, 32 đúng thứ tự và siết chặt.','Cắm và cố định PL1, PL2.','Lắp tấm che an toàn.','Đóng khóa mọi cửa rồi cấp điện lại.'])}</div>
+<div><h2>Thay quạt</h2>${ol(['Cô lập nguồn.','Tháo tấm sau để thấy khay quạt.','Tháo bu lông giữ khay.','Rút giắc nối cụm quạt.','Trượt cụm quạt ra.','Thay cả cụm hoặc từng quạt, chú ý cực dây tín hiệu: +24 V đỏ (dây 76 quạt 1, 82 quạt 2), PWM tím (77, 78), TACHO trắng (79, 80), 0 V xanh (80, 83).','Nối lại giắc, lắp ngược các bước, đóng khóa cửa, cấp điện lại.'])}</div>
+<div><h2>Bảo hành và hỗ trợ</h2><p>Bảo hành tiêu chuẩn 24 tháng kể từ ngày mua; có thể kéo dài nếu máy được bảo dưỡng hằng năm bởi Powervamp hoặc nhân sự được hãng đào tạo. Phụ tùng được đảm bảo tối thiểu 10 năm. Khi hết bảo hành nên ký hợp đồng bảo trì chính thức. Thải bỏ theo quy định WEEE và luật môi trường của từng nước; chỉ người có trình độ tháo dỡ, ngắt hết nguồn trước.</p></div>`})();
+/* ===== Mã lỗi ===== */
+(()=>{const gs=[...new Set(ALM.map(a=>a[0]))];
+$('#al').innerHTML=`<div><div class="warn">Nguyên tắc chung: bấm giữ nút OFF đỏ, xem máy có tự hồi phục không. Các bước bên dưới giả định kỹ sư đã tắt hẳn máy, cô lập nguồn và chờ 10 phút trước khi kiểm tra linh kiện bên trong.</div><p></p><div id="afl" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="aq" placeholder="Tìm lỗi (ví dụ: fan, interlock, 27)" style="flex:1;min-width:200px;border:1px solid var(--ln);border-radius:8px;padding:7px 10px;background:var(--pn);color:var(--ink);font:inherit">${['Tất cả'].concat(gs).map((g,i)=>'<button class="t'+(i?'':' on')+'" data-g="'+(i?g:'')+'">'+g+'</button>').join('')}</div><table class="tb" id="atb"><tr><th style="width:44px">STT</th><th style="width:130px">Nhóm</th><th style="width:190px">Cảnh báo</th><th>Nguyên nhân</th><th>Xử lý</th></tr>${ALM.map(a=>'<tr data-g="'+a[0]+'"><td>'+a[1]+'</td><td>'+a[0]+'</td><td><b>'+a[2]+'</b></td><td>'+a[3]+'</td><td>'+a[4]+'</td></tr>').join('')}</table></div>`;
+let gf='';const f=()=>{const q=$('#aq').value.trim().toLowerCase();document.querySelectorAll('#atb tr[data-g]').forEach(r=>{r.style.display=(!gf||r.dataset.g===gf)&&(!q||r.textContent.toLowerCase().includes(q))?'':'none'})};
+$('#aq').oninput=f;document.querySelectorAll('#afl button').forEach(b=>b.onclick=()=>{gf=b.dataset.g;document.querySelectorAll('#afl button').forEach(x=>x.classList.toggle('on',x===b));f()})})();
+
+/* ===== Danh sách bên trái, thông tin, thư viện ảnh ===== */
+const side=$('#side');let sel='';
+GRP.forEach(g=>{const h=document.createElement('h3');h.textContent=g;side.appendChild(h);PARTS.filter(p=>p.g===g).forEach(p=>{const b=document.createElement('button');b.dataset.id=p.id;b.innerHTML='<i style="background:'+p.c+'"></i>'+p.n;b.onclick=()=>pick(sel===p.id?'':p.id);side.appendChild(b)})});
+function info(id){const el=$('#info');const p=PARTS.find(x=>x.id===id);
+ if(!p){el.innerHTML='<h2>Skywinder Power 90 kVA</h2><p>Bộ cấp điện mặt đất 400 Hz (GPU) cho tàu bay: đầu vào 3 pha 360 đến 480 VAC 50/60 Hz, đầu ra 200/115 VAC 400 Hz công suất 90 kVA, hiệu suất đến 95%. Gồm hai phần: GPU (chỉnh lưu 12 xung, module công suất PM90-4, biến áp, lọc) và cuộn cáp tự động (Skywinder Cable Coil). Hạng mục 68 bộ của gói thầu 5.10 LTIA.</p><p>Bấm vào bộ phận trên mô hình hoặc trong danh sách để xem chi tiết. Kéo để xoay, cuộn chuột hoặc kẹp hai ngón để thu phóng. Mô hình vẽ theo bản vẽ và ảnh trong tài liệu, bảng điện sau cửa và hộp điều khiển cuộn cáp dựng theo đúng ảnh bố trí trang 27 và 29 (có phủ ảnh thật), các linh kiện còn lại là minh họa.</p><p>Gợi ý: bấm Mở/đóng cửa điện hoặc Ẩn vỏ để thấy bên trong, kéo thanh Kéo cáp ra để xem phích cắm hạ xuống.</p>';return}
+ el.innerHTML='<h2>'+p.n+'</h2><p>'+p.d+'</p>'+(p.ph.length?'<div class="ph">'+p.ph.map(n=>'<img data-n="'+n+'" src="'+IMG(n)+'" alt="'+CAP[n]+'" loading="lazy">').join('')+'</div>':'')}
+const fl=$('#fl'),gg=$('#gg');
+const ALLIMG=Object.keys(CAP).map(Number);
+gg.innerHTML=ALLIMG.map(n=>'<figure><img data-n="'+n+'" src="'+IMG(n)+'" loading="lazy" alt=""><figcaption><b>Trang '+n+'</b><span>'+CAP[n].replace(/^Trang \d+: /,'')+'</span></figcaption></figure>').join('');
+fl.innerHTML='<span class="src">Các trang trích từ Skywinder Power Operating and Maintenance Manual Rev A, bấm để phóng to.</span>';
+document.addEventListener('click',e=>{const i=e.target.closest('img[data-n]');if(i)lb(i.dataset.n)});
+document.querySelectorAll('#top .t').forEach(b=>b.onclick=()=>{document.querySelectorAll('#top .t').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='p3')resize()});
+
+/* ===== Cảnh 3D ===== */
+const cv=$('#cv');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const S=new THREE.Scene();S.background=new THREE.Color(0xdfe5ea);S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new THREE.PerspectiveCamera(40,1,.05,60);const CAM0=[2.9,1.5,3.5],TG0=[0,.5,.1];cam.position.set(...CAM0);
+const OC=new OrbitControls(cam,cv);OC.target.set(...TG0);OC.enableDamping=true;OC.maxPolarAngle=Math.PI*.55;OC.minDistance=.4;OC.maxDistance=12;
+S.add(new THREE.HemisphereLight(0xffffff,0x778899,.85));
+const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(3,4,3);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.5,far:14});dl.shadow.bias=-.0004;S.add(dl);
+const fill=new THREE.DirectionalLight(0xbfd4ff,.5);fill.position.set(-3,2,-1);S.add(fill);
+const GY=-.5;const gnd=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xcfd6dc,roughness:.95}));gnd.rotation.x=-Math.PI/2;gnd.position.y=GY;gnd.receiveShadow=true;S.add(gnd);
+function ctex(w,h,fn,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+const M=(c,r=.45,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const white=()=>M(0xf3f5f6,.42,.12),steel=()=>M(0xaab2b9,.4,.8),dark=()=>M(0x1d1f21,.65,.15);
+const groups={};const parts=new THREE.Group();S.add(parts);
+function grp(id,ex){const g=new THREE.Group();g.userData={id,ex:new THREE.Vector3(...ex)};groups[id]=g;parts.add(g);return g}
+function sh(m){m.castShadow=m.receiveShadow=true;return m}
+function box(g,w,h,d,x,y,z,mat){const m=sh(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat));m.position.set(x,y,z);g.add(m);return m}
+function cyl(g,rt,rb,h,x,y,z,mat,ax='y',seg=36){const m=sh(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat));m.position.set(x,y,z);if(ax==='x')m.rotation.z=Math.PI/2;if(ax==='z')m.rotation.x=Math.PI/2;g.add(m);return m}
+function lab(g,w,h,x,y,z,draw,ry=0){const t=ctex(512,Math.round(512*h/w),draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.5}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m}
+/* kích thước thật (m): rộng X 1.095, cao Y 1.121 (thân 1.0), dài Z 1.888; đầu cáp ở +Z; cửa điện ở +X; trống cáp ở -X */
+const W=1.095,BX=W/2,ZF=.944,ZB=-.944,Y0=.1,YT=1.0;
+const covers=[];
+/* ===== Vỏ và khung ===== */
+const frm=grp('frm',[0,0,0]);
+{const mw=white();
+ /* cạnh bên: biên dạng (z,y) có phần vát phía đầu cáp */
+ const prof=new THREE.Shape();prof.moveTo(ZB,Y0);prof.lineTo(ZF-.22,Y0);prof.lineTo(ZF,.52);prof.lineTo(ZF,YT);prof.lineTo(ZB,YT);prof.lineTo(ZB,Y0);
+ const side2=(x,t)=>{const m=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(prof,{depth:t,bevelEnabled:false}),mw));m.rotation.y=-Math.PI/2;m.position.set(x+t,0,0);frm.add(m);return m};
+ covers.push(side2(-BX,.02));/* hông trái: tấm che trống, không có cửa */
+ box(frm,.02,YT-Y0-.02,.02,BX-.01,(YT+Y0)/2,ZB+.01,mw);/* mép hông phải (khung cửa) */
+ /* khung hông phải: các thanh đứng/ngang bao quanh cửa */
+ for(const [z0,z1] of [[ZB,-.56],[.68,ZF-.0]]){const w=z1-z0;box(frm,.02,YT-Y0,w,BX-.01,(YT+Y0)/2,(z0+z1)/2,mw)}
+ box(frm,.02,.16,1.24,BX-.01,Y0+.08,.06,mw);box(frm,.02,.07,1.24,BX-.01,YT-.035,.06,mw);
+ covers.push(frm.children[frm.children.length-1]);
+ /* mái */
+ const roof=box(frm,W,.02,ZF-ZB,0,YT-.01,0,mw);covers.push(roof);
+ /* tấm sau */
+ covers.push(box(frm,W,YT-Y0,.02,0,(YT+Y0)/2,ZB+.01,mw));
+ /* đầu cáp: hộp nhô phía trên + tấm vát phía dưới */
+ const fro=box(frm,W,.46,.2,0,.77,ZF-.1,mw);covers.push(fro);
+ const sl=sh(new THREE.Mesh(new THREE.PlaneGeometry(W,Math.hypot(.22,.42)),new THREE.MeshStandardMaterial({color:0x3a312c,roughness:.7,side:THREE.DoubleSide})));sl.rotation.x=Math.atan2(.22,.42);sl.position.set(0,(Y0+.52)/2,ZF-.11);frm.add(sl);covers.push(sl);
+ /* khe cáp */
+ box(frm,.5,.012,.06,-.15,.31,ZF-.07,dark());
+ /* logo và chữ */
+ covers.push(lab(frm,.62,.2,0,.78,ZF+.0015,(x,w,h)=>{x.fillStyle='#f3f5f6';x.fillRect(0,0,w,h);x.fillStyle='#444';x.font='italic 600 '+h*.52+'px Segoe UI,Arial';x.fillText('Skywinder',w*.06,h*.7)}));
+ /* chân đế / rãnh nâng và thanh tay nâng */
+ for(const x of[-.34,.34])box(frm,.26,Y0,1.7,x,Y0/2,0,M(0x8a9298,.5,.6));
+ box(frm,W-.1,.02,1.6,0,Y0+.01,0,M(0x6e767c,.6,.5));
+ for(const x of[-BX+.04,BX-.04]){const s=new THREE.Shape();s.moveTo(-.8,0);s.lineTo(.8,0);s.lineTo(.8,.1);s.lineTo(-.8,.1);s.lineTo(-.8,0);
+  for(const c of[-.45,0,.45]){const h=new THREE.Path();h.absellipse(c,.055,.11,.028,0,Math.PI*2,false);s.holes.push(h)}
+  const m=sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false}),mw));m.rotation.y=Math.PI/2;m.position.set(x-.006,YT,0);frm.add(m);covers.push(m)}
+ /* lỗ nâng dưới đế */
+ for(const z of[-.5,.4])box(frm,W-.3,.04,.06,0,Y0-.04,z,M(0x4b5258,.5,.6));
+ /* lam gió ở hai hông đầu sau */
+ const lv=M(0x23272b,.6,.5);
+ for(const x of[-BX-.004,BX+.004])for(let i=0;i<9;i++)box(frm,.012,.012,.38,x,.2+i*.032,-.74,lv);
+ /* đèn báo nhỏ màu đỏ trên mép cửa */
+ covers.push(cyl(frm,.012,.012,.01,BX+.012,.55,.78,M(0xd22,.4),'x',16));
+ covers.push(lab(frm,.40,.30,-BX-.0015,.7,.0,(x,w,h)=>{x.fillStyle='#f3f5f6';x.fillRect(0,0,w,h);x.fillStyle='#3a3a3a';x.font='900 '+h*.5+'px Arial';x.fillText('SAS',w*.1,h*.5);x.font='700 '+h*.16+'px Arial';x.fillText('ZERO',w*.1,h*.8)},-Math.PI/2));
+}
+/* chân sàn (kiểu lắp sàn) */
+const legs=new THREE.Group();frm.add(legs);for(const x of[-.4,.4])for(const z of[-.62,.62])box(legs,.1,.5,.1,x,-.15,z,M(0x8a9298,.5,.6)),box(legs,.2,.012,.2,x,-.4,z,M(0x8a9298,.5,.6));legs.visible=false;
+/* ===== Cửa điện (bản lề phía +Z) ===== */
+const doo=grp('doo',[.35,0,0]);const doorPivot=new THREE.Group();doorPivot.position.set(BX,0,.68);doo.add(doorPivot);
+{const mw=white();const dp=box(doorPivot,.025,.78,1.24,.0,.545,-.62,mw);
+ lab(doorPivot,.62,.45,.0135,.5,-.62,(x,w,h)=>{x.fillStyle='#f3f5f6';x.fillRect(0,0,w,h);x.fillStyle='#444';x.font='900 '+h*.5+'px Arial';x.fillText('SAS',w*.08,h*.5);x.font='700 '+h*.2+'px Arial';x.fillText('ZERO',w*.08,h*.82);x.fillStyle='#777';x.font=h*.07+'px Arial';x.fillText('GROUND EMISSIONS',w*.4,h*.92)},Math.PI/2);
+ for(const y of[.3,.8])box(doorPivot,.03,.05,.04,.0,y,0,steel());
+ box(doorPivot,.04,.05,.03,.02,.55,-1.2,M(0x222,.5,.6));}
+let dOpen=0;function setDoor(o){doorPivot.rotation.y=-o*1.8}
+/* ===== Linh kiện sau cửa (tấm lắp x=.40) ===== */
+const PX=.4;const green=M(0x1f9d46,.5,.1),pcbd=M(0x167a35,.5,.1);
+const iso=grp('iso',[.5,0,0]);box(iso,.07,.07*3,.20,PX,.0+.4,.18,M(0x181a1c,.5,.2));
+{box(iso,.06,.16,.07,PX+.02,.6,-.2,M(0x1a1c1e,.5,.3));box(iso,.06,.16,.07,PX+.02,.6,-.28,M(0x1a1c1e,.5,.3));box(iso,.06,.16,.07,PX+.02,.6,-.36,M(0x1a1c1e,.5,.3));box(iso,.07,.07,.06,PX+.05,.52,-.28,M(0xd7a900,.4,.2));
+ for(const z of[-.2,-.28,-.36])cyl(iso,.012,.012,.02,PX+.06,.66,z,steel(),'x',10);}
+iso.children[0].visible=false;
+const pm=grp('pm',[.7,0,0]);box(pm,.30,.26,.52,PX-.12,.42,-.18,M(0x707880,.45,.5));
+{box(pm,.02,.1,.2,PX+.04,.44,-.18,M(0x23272b,.5,.3));cyl(pm,.012,.012,.06,PX+.06,.5,-.18,M(0xd22,.5),'x',10);
+ for(let i=0;i<4;i++)cyl(pm,.035,.035,.16,PX-.14,.62,-.37+i*.12,M(0x1b2a5a,.4,.6),'y',16);
+ box(pm,.06,.04,.5,PX-.12,.55,-.18,M(0xb87333,.3,.9));}
+const pcb=grp('pcb',[.6,0,0]);box(pcb,.012,.56,.34,PX,.7,.38,green);box(pcb,.008,.4,.2,PX-.02,.7,.38,pcbd);
+{for(let i=0;i<14;i++)box(pcb,.014,.02+Math.random()*.03,.02+Math.random()*.04,PX+.012,.5+Math.random()*.4,.28+Math.random()*.2,M([0xdddd33,0x222222,0xe8a317,0x2a62d6][i%4],.5));
+ box(pcb,.04,.07,.16,PX+.02,.86,.05,M(0x2c3034,.5,.2));box(pcb,.05,.1,.16,PX+.025,.76,.05,M(0x5b636b,.4,.3));box(pcb,.04,.1,.12,PX+.02,.56,.05,M(0x6a7279,.5,.2));
+ box(pcb,.014,.14,.12,PX+.01,.64,.05,green)}
+const con=grp('con',[.45,0,0]);box(con,.07,.09,.1,PX+.04,.9,-.12,M(0x2b2f33,.5,.2));box(con,.06,.09,.1,PX+.04,.9,0,M(0x2b2f33,.5,.2));box(con,.012,.025,.3,PX+.01,.96,-.1,M(0xb87333,.3,.9));
+const psu=grp('psu',[.45,0,0]);box(psu,.06,.07,.1,PX+.03,.34,.42,M(0x14b3d6,.4,.2));box(psu,.05,.1,.04,PX+.03,.34,.52,M(0x2a63c2,.4,.2));box(psu,.04,.06,.1,PX+.03,.34,.30,M(0xdddddd,.5));
+box(psu,.012,.03,.46,PX,.27,.42,M(0x888d92,.4,.7));
+const trf=grp('trf',[0,-.15,.0]);
+{const core=M(0x5d646a,.5,.6),cu=M(0xb5651d,.35,.85);box(trf,.22,.28,.3,.08,.38,.2,core);cyl(trf,.1,.1,.3,.08,.38,.2,cu,'y',20);box(trf,.22,.22,.34,.08,.38,-.35,core);for(const z of[-.45,-.25])cyl(trf,.065,.065,.2,.08,.38,z,cu,'y',16)}
+/* ===== Trống cáp, động cơ, hộp điều khiển cuộn cáp ===== */
+const DX=-.22,DY=.6,DZ=.05,DR=.38;
+const drm=grp('drm',[-.5,0,0]);const drumRot=new THREE.Group();drumRot.position.set(DX,DY,DZ);drm.add(drumRot);
+const coil=ctex(256,64,(x,w,h)=>{for(let i=0;i<w;i++){const v=Math.sin(i/w*Math.PI*2*10)*.5+.5;x.fillStyle='rgb('+(210+v*30|0)+','+(80+v*30|0)+','+(20+v*10|0)+')';x.fillRect(i,0,1,h)}},1,1);
+{const m=cyl(drumRot,DR-.05,DR-.05,.17,0,0,0,new THREE.MeshStandardMaterial({map:coil,roughness:.55}),'x',48);drumRot.userData.coil=m;
+ for(const x of[-.1,.1])cyl(drumRot,DR,DR,.014,x,0,0,steel(),'x',64);
+ cyl(drumRot,.14,.14,.2,0,0,0,M(0x8d949a,.5,.7),'x',32);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(drumRot,.012,.05,.012,-.108,Math.cos(a)*.26,Math.sin(a)*.26,steel())}
+ const ring=sh(new THREE.Mesh(new THREE.TorusGeometry(DR-.02,.014,8,64),M(0x676f76,.4,.8)));ring.rotation.y=Math.PI/2;ring.position.x=-.12;drumRot.add(ring);
+ /* chấu quay giúp thấy chuyển động */
+ box(drumRot,.01,.05,.05,-.108,DR-.04,0,M(0xffd800,.4))}
+{/* khung đỡ và công tắc hành trình */
+ box(drm,.02,.8,.02,DX-.12,DY,DZ-.45,steel());box(drm,.02,.8,.02,DX+.12,DY,DZ-.45,steel());
+ for(const z of[.38,-.1])box(drm,.05,.04,.05,DX-.14,.24,z,M(0xf0c000,.4));}
+const mtr=grp('mtr',[-.5,-.1,.2]);box(mtr,.14,.14,.2,DX-.05,.22,.62,M(0x1f5fbf,.45,.3));cyl(mtr,.065,.065,.1,DX-.19,.22,.62,M(0x14449a,.45,.3),'x',24);cyl(mtr,.05,.05,.14,DX+.1,.22,.62,M(0x2a2e32,.5,.4),'x',20);cyl(mtr,.04,.04,.03,DX-.01,.22,.62,steel(),'x',16);
+const swc=grp('swc',[0,.35,.2]);
+{box(swc,.9,.38,.16,0,.77,ZF-.12,M(0xcfd5da,.5,.3));covers.length&&0;
+ box(swc,.3,.28,.012,-.2,.77,ZF-.19,green);box(swc,.12,.16,.06,.12,.82,ZF-.19,M(0x2c3034,.5,.2));box(swc,.1,.2,.05,.28,.77,ZF-.19,M(0x14b3d6,.4,.2));box(swc,.16,.08,.05,.18,.7,ZF-.19,M(0xdddddd,.5));
+ for(let i=0;i<4;i++)box(swc,.03,.04,.03,-.02+i*.045,.94,ZF-.19,M(0xe8c500,.4,.4))}
+/* ===== Cáp 400 Hz, phích và tay điều khiển ===== */
+const plg=grp('plg',[0,0,.3]);const CX=-.15;
+const cabM=M(0xf26a1b,.5,.1);let cabMesh=null;
+const plugG=new THREE.Group();plg.add(plugG);
+{const body=M(0x41464c,.55,.3);box(plugG,.11,.2,.11,0,.04,0,body);box(plugG,.1,.14,.04,0,.06,.07,M(0x2a2e32,.5,.3));
+ box(plugG,.012,.014,.012,-.03,.1,.093,M(0x1ec742,.4));box(plugG,.012,.014,.012,-.0,.1,.093,M(0xe02020,.4));box(plugG,.012,.014,.012,.03,.1,.093,M(0xe8e8e8,.4));box(plugG,.02,.02,.012,-.02,.03,.093,M(0x2a7ae0,.4));box(plugG,.02,.02,.012,.02,.03,.093,M(0x2a7ae0,.4));
+ cyl(plugG,.04,.045,.16,0,-.14,0,M(0x2a2e32,.5,.3),'y',20);cyl(plugG,.036,.036,.012,0,-.226,0,M(0x2a6fe0,.35),'y',20);cyl(plugG,.045,.045,.014,0,-.19,0,M(0x8d949a,.4,.7),'y',20)}
+const PT=ctex(8,8,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h)});
+function plugPos(o){return new THREE.Vector3(CX,-.28+.0*o,ZF+.0+0.9*o+.02)}
+function cableUpdate(o){const pe=plugPos(o);plugG.position.copy(pe).add(new THREE.Vector3(0,.22,0));
+ const sag=Math.max(0,.18*(1-o))+.05;
+ const pts=[[DX+.0,DY-DR+.02,DZ+.05],[CX,.2,.55],[CX,.16,.80],[CX,.14,ZF-.05],[CX,.1,ZF+.03],[CX,Math.max(GY+.2,pe.y+.45-.15*o),ZF+.12+.5*o],[pe.x,pe.y+.34,pe.z]].map(p=>new THREE.Vector3(...p));
+ if(cabMesh){plg.remove(cabMesh);cabMesh.geometry.dispose()}
+ const cu=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.35);cabMesh=sh(new THREE.Mesh(new THREE.TubeGeometry(cu,80,.021,10),cabM));plg.add(cabMesh);
+ drumRot.rotation.x=-o*Math.PI*8}
+/* ===== Quạt và lọc ===== */
+const fan=grp('fan',[0,.35,-.35]);for(const x of[-.2,.2]){cyl(fan,.14,.14,.05,x,.75,-.8,M(0x30353a,.5,.4),'y',32);for(let i=0;i<7;i++){const b=box(fan,.1,.01,.035,x+Math.cos(i/7*Math.PI*2)*.07,.78,-.8+Math.sin(i/7*Math.PI*2)*.07,M(0x1a1c1e,.5));b.rotation.y=-i/7*Math.PI*2}}
+box(fan,.6,.03,.4,0,.7,-.8,M(0x464c52,.5,.5));
+const flt=grp('flt',[0,-.1,-.5]);box(flt,.72,.26,.28,0,.34,-.72,M(0xe6dfc4,.9));for(let i=0;i<18;i++)box(flt,.012,.24,.26,-.34+i*.04,.34,-.72,M(0xcfc7a8,.95));box(flt,.72,.02,.3,0,.46,-.72,steel());box(flt,.72,.02,.3,0,.21,-.72,steel());
+/* ===== Chi tiết bổ sung ===== */
+const txt=(w,h,bg,fn)=>ctex(w,h,(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);fn(x,W,H)});
+const plane=(g,w,h,x,y,z,tex,ry=0,mat)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat||new THREE.MeshStandardMaterial({map:tex,roughness:.5}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m};
+const screwM=M(0x9aa2a8,.35,.9);
+function screws(g,pts,ax,r=.0055){const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(r,r,.006,10),screwM,pts.length);const d=new THREE.Object3D();pts.forEach((p,i)=>{d.position.set(...p);d.rotation.set(0,0,0);if(ax==='x')d.rotation.z=Math.PI/2;if(ax==='z')d.rotation.x=Math.PI/2;d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=true;g.add(im);if(g===frm)covers.push(im);return im}
+/* vít trên hông cửa, hông trái, mặt trước, mặt sau */
+{const p=[];for(let z=-.88;z<=.9;z+=.2){p.push([BX+.011,.15,z],[BX+.011,.97,z])}screws(frm,p,'x');
+ const q=[];for(let z=-.88;z<=.9;z+=.2){q.push([-BX-.011,.14,z],[-BX-.011,.98,z])}for(let y=.2;y<=.9;y+=.17)q.push([-BX-.011,y,-.92],[-BX-.011,y,.9]);screws(frm,q,'x');
+ const f=[];for(let x=-.5;x<=.5;x+=.1)f.push([x,.99,ZF+.004],[x,.57,ZF+.004]);screws(swc,f.map(a=>[a[0],a[1]-.0,a[2]]),'z');
+ const bk=[];for(let x=-.5;x<=.5;x+=.125)for(const y of[.16,.5,.9])bk.push([x,y,ZB-.002]);screws(frm,bk,'z')}
+/* gioăng khung cửa và bản lề */
+{const gk=M(0x222426,.8);for(const [y,h] of [[.16,.012],[.94,.012]])covers.push(box(frm,.01,h,1.26,BX+.004,y,.06,gk));for(const z of[-.58,.68])covers.push(box(frm,.01,.78,.012,BX+.004,.55,z,gk));
+ for(const y of[.28,.55,.82])cyl(doorPivot,.014,.014,.1,.015,y,0,steel(),'y',14);}
+/* khóa cam và tay nắm */
+{const lk=(y)=>{cyl(doorPivot,.026,.026,.016,.02,y,-1.18,M(0x2a2e32,.4,.8),'x',20);box(doorPivot,.012,.008,.03,.03,y,-1.18,steel())};lk(.3);lk(.8);
+ box(doorPivot,.025,.09,.025,.026,.55,-1.2,M(0x30353a,.5,.6))}
+/* biển nhãn, nhãn cảnh báo trên cửa */
+plane(doorPivot,.2,.12,.0135,.28,-.2,txt(256,154,'#f5f5f5',(x,W,H)=>{x.fillStyle='#111';x.font='bold '+H*.13+'px Arial';x.fillText('Skywinder Power',W*.06,H*.22);x.font=H*.1+'px Arial';['90 kVA · 400 Hz','IN 360-480 VAC 3PH 50/60Hz','OUT 200/115 VAC 400Hz','IP55 · -40 to +50 C','Powervamp / TLD SAS'].forEach((t,i)=>x.fillText(t,W*.06,H*.4+i*H*.14))}),Math.PI/2);
+plane(doorPivot,.09,.08,.0135,.45,-.95,txt(128,112,'#f4d400',(x,W,H)=>{x.fillStyle='#111';x.beginPath();x.moveTo(W/2,H*.06);x.lineTo(W*.94,H*.92);x.lineTo(W*.06,H*.92);x.closePath();x.stroke();x.lineWidth=5;x.stroke();x.fillStyle='#111';x.beginPath();x.moveTo(W*.56,H*.22);x.lineTo(W*.36,H*.58);x.lineTo(W*.5,H*.58);x.lineTo(W*.42,H*.84);x.lineTo(W*.68,H*.46);x.lineTo(W*.54,H*.46);x.fill()}),Math.PI/2);
+/* lam gió có khung và khóa trên cửa chớp */
+for(const x of[-BX,BX]){box(frm,.016,.42,.014,x+(x>0?.008:-.008),.35,-.93,steel());box(frm,.016,.42,.014,x+(x>0?.008:-.008),.35,-.55,steel());box(frm,.016,.012,.4,x+(x>0?.008:-.008),.56,-.74,steel());box(frm,.016,.012,.4,x+(x>0?.008:-.008),.14,-.74,steel());cyl(frm,.012,.012,.012,x+(x>0?.014:-.014),.35,-.57,M(0x2a2e32,.4,.8),'x',14)}
+/* ===== Trống cáp: các vòng cáp thật, bánh răng, cực nối ===== */
+{drumRot.userData.coil.visible=false;const cm=M(0xf26a1b,.5,.1);let n=0;
+ for(const r of[.2,.243,.285,.328]){for(let i=0;i<4;i++){const t=sh(new THREE.Mesh(new THREE.TorusGeometry(r,.0215,10,72),cm));t.rotation.y=Math.PI/2;t.position.x=-.063+i*.042;drumRot.add(t);n++}}
+ const teeth=new THREE.InstancedMesh(new THREE.BoxGeometry(.016,.022,.014),M(0x5b636a,.4,.9),56);const d=new THREE.Object3D();for(let i=0;i<56;i++){const a=i/56*Math.PI*2;d.position.set(-.13,Math.cos(a)*(DR+.004),Math.sin(a)*(DR+.004));d.rotation.set(a,0,0);d.updateMatrix();teeth.setMatrixAt(i,d.matrix)}drumRot.add(teeth);
+ for(let i=0;i<4;i++)box(drumRot,.03,.02,.04,.09,.12+i*.0,-.06+i*.035,M(0xe8c500,.35,.5)).position.set(.09,.0,-.055+i*.037+0);
+ for(const sgn of[-1,1])box(drumRot,.012,.34,.012,sgn*.095,.0,0,steel());
+ /* thanh C-rail đỡ và bánh dẫn */
+ box(drm,.26,.02,.02,DX,.2,DZ-.1,steel());for(const x of[DX-.12,DX+.12])cyl(drm,.02,.02,.02,x,.19,DZ+.28,M(0x2a2e32,.5,.5),'x',16)}
+/* con lăn dẫn hướng cáp ở khe thoát, vòng ferrit */
+{for(const x of[CX-.045,CX+.045])cyl(plg,.012,.012,.1,x,.2,ZF-.05,M(0x2a2e32,.5,.5),'y',14);box(plg,.16,.01,.02,CX,.255,ZF-.05,steel());
+ const fe=M(0x1c1d1f,.8);for(let i=0;i<3;i++)cyl(plg,.034,.034,.034,CX+.0,.19,.50-i*.0+0,fe,'z',20).position.set(CX,.205-i*.0,.5+i*.05)}
+/* ===== Linh kiện chi tiết ===== */
+{/* bo PV-CONTROL: nhãn, đầu nối */
+ plane(pcb,.3,.1,PX+.0075,.9,.38,txt(300,100,'#167a35',(x,W,H)=>{x.fillStyle='#fff';x.font='bold '+H*.34+'px Arial';x.fillText('PV-CONTROL',W*.05,H*.5);x.font=H*.2+'px Arial';x.fillText('Powervamp  ·  REV',W*.05,H*.82)}),Math.PI/2);
+ for(let i=0;i<6;i++)box(pcb,.02,.014,.05,PX+.014,.52+i*.05,.5,M(0x1a1a1a,.6));for(let i=0;i<5;i++)box(pcb,.024,.024,.03,PX+.014,.55+i*.07,.28,M(0x2a62d6,.5));
+ for(let i=0;i<8;i++)box(pcb,.02,.016,.014,PX+.014,.5+i*.052,.24,M(0xcfd3d6,.4,.7));
+ cyl(pcb,.02,.02,.02,PX+.015,.96,.52,M(0xd7a900,.4),'x',16);
+ /* màn hình người dùng */
+ const dsp=box(pcb,.03,.16,.24,PX+.025,.82,-.62,M(0x23272b,.5,.3));
+ plane(pcb,.2,.11,PX+.0405,.84,-.62,txt(256,140,'#0b1a12',(x,W,H)=>{x.fillStyle='#34d058';x.font='bold '+H*.6+'px Arial';x.fillText('\u2713',W*.04,H*.7);x.fillStyle='#d9f2e0';x.font='bold '+H*.22+'px Arial';x.fillText('115.0 V',W*.42,H*.35);x.fillText('400.0 Hz',W*.42,H*.62);x.font=H*.14+'px Arial';x.fillStyle='#8fb59a';x.fillText('Output ready',W*.42,H*.85)}),Math.PI/2);
+ for(let i=0;i<4;i++)box(pcb,.012,.02,.04,PX+.042,.76,-.7+i*.055,M([0x1ec742,0xe02020,0x888,0x3a7ae0][i],.5));}
+{/* cầu dao: tay gạt */
+ cyl(iso,.03,.03,.02,PX+.07,.6,-.28,M(0xe03c2b,.4),'x',20);box(iso,.02,.02,.08,PX+.085,.6,-.28,M(0x111,.5));
+ plane(iso,.12,.05,PX+.0405,.76,-.28,txt(256,100,'#f4d400',(x,W,H)=>{x.fillStyle='#111';x.font='bold '+H*.42+'px Arial';x.fillText('S1  ISOLATOR',W*.06,H*.62)}),Math.PI/2)}
+{/* module công suất: cánh tản nhiệt, PL1, PL2, 6 cáp */
+ for(let i=0;i<10;i++)box(pm,.01,.2,.5,PX-.255-i*.015+.12,.42,-.18,M(0x9aa3ab,.35,.8));
+ plane(pm,.2,.06,PX+.0305,.5,-.18,txt(256,76,'#222',(x,W,H)=>{x.fillStyle='#fff';x.font='bold '+H*.55+'px Arial';x.fillText('PM90-4',W*.1,H*.7)}),Math.PI/2);
+ box(pm,.02,.12,.04,PX+.04,.46,-.37,M(0xd22,.5));box(pm,.02,.02,.09,PX+.04,.38,-.0,M(0xbbb,.5));
+ const cols=[0x222222,0x222222,0xb22,0xb22,0x2a62d6,0x2a62d6];[11,12,21,22,31,32].forEach((n,i)=>{const z=-.38+i*.05;const t=sh(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(PX+.02,.3,z),new THREE.Vector3(PX+.08,.28,z),new THREE.Vector3(PX+.1,.2,z+.03)]),12,.009,8),M(cols[i],.6)));pm.add(t);
+  plane(pm,.025,.016,PX+.1,.22,z+.03,txt(32,20,'#fff',(x,W,H)=>{x.fillStyle='#000';x.font='bold 14px Arial';x.fillText(String(n),2,16)}),Math.PI/2)})}
+/* hộp điều khiển cuộn cáp: nhãn, đầu nối 23 chân */
+{plane(swc,.3,.08,-.2,.93,ZF-.188,txt(300,80,'#1f9d46',(x,W,H)=>{x.fillStyle='#fff';x.font='bold '+H*.4+'px Arial';x.fillText('SW-CONTROL',W*.05,H*.6)}));
+ cyl(swc,.025,.025,.03,.4,.62,ZF-.19,M(0x2a2e32,.5,.6),'z',20);for(let i=0;i<6;i++)box(swc,.01,.02,.014,.12+i*.03,.6,ZF-.19,M(0x1a1a1a,.6));box(swc,.08,.04,.05,.38,.88,ZF-.19,M(0x1a1c1e,.6,.3))}
+/* quạt: lưới bảo vệ */
+for(const x of[-.2,.2]){const g=new THREE.Group();for(const r of[.04,.08,.12]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.0025,6,36),steel());t.rotation.x=Math.PI/2;t.position.set(x,.8,-.8);fan.add(t)}cyl(fan,.018,.018,.03,x,.78,-.8,M(0x1a1c1e,.5),'y',14)}
+/* hộp thanh cái và tụ lọc AC trong biến áp */
+{for(let i=0;i<3;i++)cyl(trf,.04,.04,.14,.0+i*.0,.3,-.55+0,M(0x1b2a5a,.4,.6),'y',16).position.set(.2,.4,-.5+i*.09)}
+
+/* ===== Bảng điện dựng theo ảnh trang 27 (sau cửa) và trang 29 (hộp cuộn cáp) ===== */
+{const keep=c=>Math.abs(c.position.z+.62)<.03&&c.position.y>.7&&c.position.x>.4;
+ for(const g of[iso,pcb,con,psu])g.children.slice().forEach(c=>{if(!keep(c))c.visible=false});
+ swc.children.slice().forEach(c=>c.visible=false);
+ const TL=new THREE.TextureLoader();const tx=u=>{const t=TL.load(u);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ /* --- bảng sau cửa --- */
+ const bp=grp('bp',[.4,0,0]);const PW=.52,PH=.8,zc=.05,yc=.57,sx=PW/1010,sy=PH/1570;
+ const Z=px=>zc+PW/2-px*sx,Y=py=>yc+PH/2-py*sy;
+ const bpl=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:tx('img/b27.webp'),roughness:.7}));bpl.rotation.y=Math.PI/2;bpl.position.set(PX+.001,yc,zc);bpl.receiveShadow=true;bp.add(bpl);
+ const cb=(g,x0,y0,x1,y1,d,mat,off=0)=>box(g,d,(y1-y0)*sy,(x1-x0)*sx,PX+.002+off+d/2,Y((y0+y1)/2),Z((x0+x1)/2),mat);
+ const blk=M(0x24272a,.5,.3),gry=M(0x6a7279,.5,.3),wht=M(0xdfe2e4,.5,.1),cu=M(0xc4742e,.3,.9);
+ /* PV-CONTROL */cb(pcb,100,115,410,810,.008,M(0x23c24a,.5,.1));cb(pcb,263,115,315,185,.02,M(0xf2d21b,.5));cb(pcb,270,190,338,240,.02,M(0xf2d21b,.5));
+ for(const [a,b,c,d] of[[108,170,128,300],[108,235,128,300],[108,610,128,720],[135,610,157,720],[140,740,190,752],[140,765,190,777],[255,785,305,800],[320,785,360,800],[310,570,365,582],[310,675,365,687]])cb(pcb,a,b,c,d,.02,blk,.006);
+ for(const [a,b,c,d] of[[170,495,180,515],[350,510,395,530],[345,540,360,560],[385,495,400,515]])cb(pcb,a,b,c,d,.014,M(0xf2d21b,.5),.006);
+ /* mục 2: công tắc tơ ngõ ra 1 (hộp đen) */cb(con,578,85,762,265,.06,M(0x3c4043,.5,.3));cb(con,600,105,740,245,.012,M(0x2f3235,.5,.3),.06);
+ /* mục 3: công tắc tơ ngõ ra 2 (UL) */cb(con,520,392,820,555,.05,gry);cb(con,580,410,760,540,.085,M(0x4c545b,.5,.3));for(const x of[520,790])for(let i=0;i<4;i++)cb(con,x,402+i*38,x+30,428+i*38,.07,M(0xe9ebec,.4,.4));
+ /* thanh đồng */cb(con,470,305,845,345,.008,cu);for(const x of[550,580,750,785,825])cyl(con,.011,.011,.012,PX+.014,Y(325),Z(x),M(0xd9dadb,.3,.9),'x',12);
+ /* mục 4: PV-PIT */cb(pcb,440,572,585,830,.03,M(0x8d949b,.5,.4));cb(pcb,448,580,578,625,.044,M(0x23c24a,.5,.1));for(const y of[690,780])cb(pcb,470,y,548,y+36,.036,M(0x555c62,.5,.3));
+ /* mục 1: cầu dao đầu vào */for(let i=0;i<3;i++)cb(iso,625+i*65,820,690+i*65,990,.085,M(0xe2e5e7,.4,.2));cb(iso,545,835,625,985,.075,M(0xd2d6d9,.4,.2));cb(iso,545,820,815,835,.092,M(0x2b2f33,.5,.3));
+ cyl(iso,.014,.014,.025,PX+.1,Y(905),Z(585),M(0xd22,.4),'x',18);for(let i=0;i<3;i++){cb(iso,630+i*68,790,680+i*68,830,.03,blk);cb(iso,630+i*68,995,680+i*68,1030,.03,blk)}
+ /* mục 6, 7, 5: PSU, bộ truyền thông, MCB1 trên thanh DIN */cb(psu,55,970,500,1010,.008,M(0xaeb4b9,.4,.8));cb(psu,205,855,335,1045,.065,M(0x16c6e6,.4,.2));cb(psu,113,905,205,1090,.05,M(0x1f5fd0,.4,.2));cb(psu,150,905,205,1090,.056,wht);cb(psu,350,935,435,1070,.045,wht);for(let i=0;i<3;i++)cb(psu,358+i*26,985,375+i*26,1020,.06,blk);
+ cb(psu,55,1140,890,1360,.006,M(0x9aa1a6,.6,.5)); /* tấm che an toàn */
+ /* --- hộp điều khiển cuộn cáp (trang 29) --- */
+ const QW=.86,QH=QW*600/1410,qx=QW/1410,qy=QH/600,zq=ZF-.195,yq=.77;
+ const bq=new THREE.Mesh(new THREE.PlaneGeometry(QW,QH),new THREE.MeshStandardMaterial({map:tx('img/b29.webp'),roughness:.7}));bq.position.set(0,yq,zq);swc.add(bq);
+ const X=px=>-QW/2+px*qx,Yq=py=>yq+QH/2-py*qy,cq=(x0,y0,x1,y1,d,mat)=>box(swc,(x1-x0)*qx,(y1-y0)*qy,d,X((x0+x1)/2),Yq((y0+y1)/2),zq+.001+d/2,mat);
+ cq(195,190,425,370,.04,M(0xe3d7a8,.5,.1));for(let i=0;i<4;i++){cq(207+i*58,225,245+i*58,262,.058,M(0xc9ced2,.3,.9));cq(207+i*58,300,245+i*58,338,.058,M(0xc9ced2,.3,.9))}
+ cq(453,207,550,345,.008,M(0x23c24a,.5,.1));cq(480,265,510,315,.02,blk);
+ cq(600,70,810,485,.008,M(0x23c24a,.5,.1));for(const [a,b,c,d] of[[610,100,635,330],[612,345,640,470],[795,230,812,400],[795,340,812,470]])cq(a,b,c,d,.02,blk);for(const [a,b,c,d] of[[705,95,725,120],[735,95,755,120],[765,95,785,120]])cq(a,b,c,d,.02,M(0xd22,.5));
+ cq(858,180,1000,370,.09,M(0x34383c,.5,.3));cq(910,185,980,230,.094,M(0xd8dde0,.4));cq(945,195,962,212,.096,M(0xf2d21b,.5));cq(965,195,980,212,.096,M(0xd22,.5));
+ cq(1030,180,1082,355,.06,M(0x16c6e6,.4,.2));cq(1090,200,1190,325,.055,M(0xe3e6e8,.4,.1));cq(1190,200,1265,325,.055,M(0xd8dbdd,.4,.1));for(let i=0;i<5;i++)cq(1098+i*30,225,1120+i*30,250,.062,blk);
+ cq(1265,215,1315,300,.05,M(0xe3e6e8,.4,.1));cq(985,425,1055,445,.03,M(0xc89b3c,.4,.6));
+ for(const y of[75,495])cq(175,y,520,y+32,.012,M(0xb9bfc4,.4,.8)),cq(885,y,1230,y+32,.012,M(0xb9bfc4,.4,.8));
+ /* đăng ký lại mesh cho nhóm mới */
+ window.__bay=[bp,swc]}
+
+/* ===== đăng ký mesh ===== */
+const meshes=[];parts.traverse(o=>{if(o.isMesh){let g=o.parent;while(g&&!g.userData.id)g=g.parent;if(g){o.userData.gid=g.userData.id;meshes.push(o)}}});
+/* vỏ: các tấm che là một phần của 'frm' nhưng cho phép ẩn */
+let tgt=null;function focus(id){if(!id){tgt={t:new THREE.Vector3(...TG0),p:new THREE.Vector3(...CAM0)};return}const bb=new THREE.Box3().setFromObject(groups[id]);const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).length();const FD={drm:[-1,.35,.6],mtr:[-1,.2,.8],plg:[-.6,.1,1],swc:[0,.4,1],fan:[1,.5,-.8],flt:[1,.4,-.9],iso:[1,.2,.3],pm:[1,.3,.2],pcb:[1,.25,.1],con:[1,.3,.2],psu:[1,.2,.3],trf:[1,.5,0]};const dir=FD[id]?new THREE.Vector3(...FD[id]).normalize():cam.position.clone().sub(OC.target).normalize();tgt={t:c,p:c.clone().add(dir.multiplyScalar(Math.max(.9,sz*1.5)))}}
+function pick(id){sel=id;focus(id);document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));info(id);
+ meshes.forEach(m=>{const on=!id||m.userData.gid===id;const mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(mt=>{mt.transparent=!on;mt.needsUpdate=true;mt.opacity=on?1:.1;mt.depthWrite=on;if(mt.emissive)mt.emissive.setHex(on&&id?0x113355:0)})});
+ if(id&&['iso','pm','pcb','con','psu','trf','swc','drm','mtr','fan','flt'].includes(id)){if(id!=='doo'&&!shellHidden)hideShell(true)}}
+let shellHidden=false;function hideShell(h){shellHidden=h;covers.forEach(c=>c.visible=!h);doorPivot.visible=!h;$('#wl').textContent=h?'Hiện vỏ':'Ẩn vỏ'}
+$('#wl').onclick=()=>hideShell(!shellHidden);
+$('#dr').onclick=()=>{dOpen=dOpen?0:1;setDoor(dOpen)};
+$('#lg').onclick=()=>{legs.visible=!legs.visible;$('#lg').textContent='Chân sàn: '+(legs.visible?'bật':'tắt')};
+let ex=0;function apply(){parts.children.forEach(g=>g.position.copy(g.userData.ex).multiplyScalar(ex))}
+$('#ex').oninput=e=>{ex=e.target.value/100;apply()};
+$('#hz').oninput=e=>cableUpdate(e.target.value/100);
+$('#rs').onclick=()=>{$('#ex').value=0;$('#hz').value=0;ex=0;apply();cableUpdate(0);setDoor(0);dOpen=0;hideShell(false);pick('');cam.position.set(...CAM0);OC.target.set(...TG0)};
+const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(meshes.filter(m=>m.visible&&m.material.opacity>.5),false)[0];if(h&&h.object.userData.gid)pick(h.object.userData.gid===sel?'':h.object.userData.gid)});
+function resize(){const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);new ResizeObserver(resize).observe(cv.parentElement);
+cableUpdate(0);setDoor(0);info('');resize();$('#ld').hidden=true;
+window.__gpu={meshes,pick,cam,S,R,OC,hideShell,setDoor,cableUpdate};
+R.setAnimationLoop(()=>{if(tgt){OC.target.lerp(tgt.t,.12);cam.position.lerp(tgt.p,.12);if(OC.target.distanceTo(tgt.t)<.002)tgt=null}OC.update();R.render(S,cam)});
+
+</script></body></html>

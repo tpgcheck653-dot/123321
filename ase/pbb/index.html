@@ -103,7 +103,7 @@ iframe{border:0;width:100%;height:100%;display:block}
 <button type="button" data-f="MARS" aria-pressed="false">MARS</button>
 <div id="hint" aria-live="polite"></div>
 </div>
-<div class="list"><table id="tbl"><thead><tr><th>Cầu</th><th>Vị trí</th><th>Loại</th><th>Mã hiệu</th><th class="hide-s">Thu ngắn – kéo dài (m)</th></tr></thead><tbody></tbody></table></div>
+<div class="list"><table id="tbl"><thead><tr><th>Cầu</th><th>Vị trí</th><th>Loại</th><th>Mã hiệu</th><th class="hide-s">Thu ngắn – kéo dài (m)</th><th>GPU gắn</th></tr></thead><tbody></tbody></table></div>
 </div>
 </div>
 <dialog id="dlg" aria-labelledby="dT"><div class="dg">
@@ -121,7 +121,7 @@ function kpi(){const P=D.pbb,two=P.filter(p=>p.n===2).length;
  $('kpi').innerHTML=[[P.length,'cầu dẫn'],[D.stands.length,'vị trí đỗ'],[two,'cầu 2 ống'],[P.length-two,'cầu 3 ống'],[Math.max(...P.map(p=>p.max)).toFixed(1)+' m','vươn xa nhất']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
 function pins(){const by=id=>D.pbb.find(p=>p.id===id);
  $('map').insertAdjacentHTML('beforeend',D.stands.map(s=>{const a=D.pbb.filter(p=>p.st===s.st);
-  return `<div class="pin" data-st="${s.st}" style="left:${s.x}%;top:${s.y}%;--c:${ring(s.code)}" title="Vị trí ${s.st} · ${esc(s.code)}"><b>${String(s.st).padStart(2,'0')}</b>${a.map(p=>`<button type="button" data-id="${esc(p.id)}" style="--k:${col(p)}" aria-label="${esc(p.id)}">${esc(p.leg)}</button>`).join('')}</div>`}).join(''))}
+  return `<div class="pin" data-st="${s.st}" style="left:${s.x}%;top:${s.y}%;--c:${ring(s.code)}" title="Vị trí ${s.st} · ${esc(s.code)} · ${s.gpu==='nhanh'?'GPU: 1 mỗi nhánh':'GPU: 2 trên L2'}"><b>${String(s.st).padStart(2,'0')}</b>${a.map(p=>`<button type="button" data-id="${esc(p.id)}" style="--k:${col(p)}" aria-label="${esc(p.id)}">${esc(p.leg)}</button>`).join('')}</div>`}).join(''))}
 const key=id=>id.toLowerCase().replace(/^pbb/,'').replace(/[^a-z0-9]/g,'');
 function nq(){return $('q').value.trim().toLowerCase().replace(/(\d+)\s*[-_]\s*([12])\b/,'$1l$2').replace(/[\s\-_.]/g,'').replace(/^pbb/,'')}
 // mã cầu gõ vào (1L1, PBB 1L1, 1-1, 1L) hoặc số vị trí (13) -> danh sách cầu khớp chính xác để nhấp nháy
@@ -132,12 +132,14 @@ function match(p){const h=hits();if(h.length)return h.includes(p);const q=$('q')
  if(filt==='2'&&p.n!==2||filt==='3'&&p.n!==3||filt==='MARS'&&p.code!=='MARS')return false;
  return !q||[p.id,p.stand,p.code,p.model,'vị trí '+p.st].join(' ').toLowerCase().includes(q)}
 function list(){shown=D.pbb.filter(match);const mx=Math.max(...D.pbb.map(p=>p.max));
- $('tbl').tBodies[0].innerHTML=shown.map(p=>`<tr data-id="${esc(p.id)}" class="${p.id===cur?'on':''}"><td>${esc(p.id)}</td><td>${p.st}<br><small>${esc(p.code)}</small></td><td><span class="tag" style="--k:${col(p)}">${p.n} ống</span></td><td>${esc(p.model)}${chk(p)?`<br><small class="warn">${chk(p)}</small>`:''}</td><td class="hide-s">${p.min.toFixed(1)} – ${p.max.toFixed(1)}<div class="bar"><span style="left:${p.min/mx*100}%;right:${100-p.max/mx*100}%"></span></div></td></tr>`).join('')||'<tr><td colspan="5"><small>Không có cầu nào khớp.</small></td></tr>';
+ $('tbl').tBodies[0].innerHTML=shown.map(p=>`<tr data-id="${esc(p.id)}" class="${p.id===cur?'on':''}"><td>${esc(p.id)}</td><td>${p.st}<br><small>${esc(p.code)}</small></td><td><span class="tag" style="--k:${col(p)}">${p.n} ống</span></td><td>${esc(p.model)}${chk(p)?`<br><small class="warn">${chk(p)}</small>`:''}</td><td class="hide-s">${p.min.toFixed(1)} – ${p.max.toFixed(1)}<div class="bar"><span style="left:${p.min/mx*100}%;right:${100-p.max/mx*100}%"></span></div></td><td>${gp(p)}</td></tr>`).join('')||'<tr><td colspan="6"><small>Không có cầu nào khớp.</small></td></tr>';
  const ids=new Set(shown.map(p=>p.id));document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('dim',![...e.querySelectorAll('button')].some(b=>ids.has(b.dataset.id))))}
+const GS=['Chưa lắp đặt','Đã lắp cơ khí','Đã kéo điện','Hoàn tất chưa T&C','Đang T&C','Đã T&C'],GC=['#d9482b','#8e6bbf','#2f7fd0','#f08a1c','#e6c200','#2f9e5a'];
+const gp=p=>(p.gpu||[]).map(g=>`<span class="tag" style="--k:${GC[g.s]}" title="${GS[g.s]}">${esc(g.k)}</span>`).join(' ')||'<small>Không có</small>';
 function chk(p){const m=p.model.match(/^A(\d)/);return m&&+m[1]!==p.n?`Mã hiệu A${m[1]} nhưng ghi ${p.n} đoạn`:''}
 function open(id,push=true){const p=D.pbb.find(x=>x.id===id);if(!p)return;cur=id;
  $('dT').textContent=p.id;
- $('dS').innerHTML=[['Vị trí',`Stand ${p.st} · ${p.code}`],['Loại cổng',p.gate],['Loại',`${p.n} đoạn ống`],['Mã hiệu',p.model],['Kéo dài tối đa',p.max+' m'],['Thu ngắn tối đa',p.min+' m'],['Hành trình',(p.max-p.min).toFixed(1)+' m'],['Quay quanh rotunda','trái 87.5° / phải 87.5°'],['Cao độ sàn cabin','1.8 – 5.5 m'],['Xoay cabin','trái 90° / phải 30° (khoảng)'],['Động cơ',p.power],['Tiêu chuẩn',p.std],['Ống lồng',p.tube],['Nhãn hiệu',p.brand]].map(([t,d])=>`<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('');
+ $('dS').innerHTML=[['Vị trí',`Stand ${p.st} · ${p.code}`],['Loại cổng',p.gate],['Loại',`${p.n} đoạn ống`],['Mã hiệu',p.model],['Kéo dài tối đa',p.max+' m'],['Thu ngắn tối đa',p.min+' m'],['Hành trình',(p.max-p.min).toFixed(1)+' m'],['Quay quanh rotunda','trái 87.5° / phải 87.5°'],['Cao độ sàn cabin','1.8 – 5.5 m'],['Xoay cabin','trái 90° / phải 30° (khoảng)'],['Động cơ',p.power],['Tiêu chuẩn',p.std],['Ống lồng',p.tube],['GPU gắn trên cầu này',(p.gpu||[]).map(g=>g.k+' ('+GS[g.s]+')').join('; ')||'Không có'],['Quy cách GPU của vị trí',D.stands.find(x=>x.st===p.st).gpu==='nhanh'?'Mỗi nhánh cầu 1 GPU (L1 và L2)':'2 GPU gắn trên cầu L2'],['Nhãn hiệu',p.brand]].map(([t,d])=>`<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('');
  view('m');
  if(!$('dlg').open)$('dlg').showModal();
  document.querySelectorAll('.pin button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
