@@ -188,7 +188,8 @@ $('#doc').innerHTML=`<div><h2>Thông số chính</h2><div class="cards">${card('
 /* ===== Bản đồ GPU ===== */
 fetch('vitri.json').then(r=>r.json()).then(V=>{
  const GC=['#d9482b','#8e6bbf','#2f7fd0','#f08a1c','#e6c200','#2f9e5a'],byF={};V.plan.forEach(p=>(byF[p.flb]=byF[p.flb]||[]).push(p));
- let flt='all',sel=null;
+ let flt='all',sel=+new URLSearchParams(location.search).get('flb')||null;
+ if(sel)setTimeout(()=>{const t=document.querySelector('[data-p=mp]');t&&t.click()},50);
  const num=k=>k==='GPU L2 #2'?'2':'1';
  const FL=[['all','Tất cả'],['L1','Nhánh 1'],['L2','Nhánh 2']];
  const grp=a=>['L1','L2'].map(b=>{const g=a.filter(p=>p.br===b);return g.length?'<em>Nhánh '+b[1]+':</em>'+g.map(p=>'<i style="background:'+GC[p.s]+'">'+num(p.k)+'</i>').join(''):''}).join('');

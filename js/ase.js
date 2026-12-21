@@ -1,7 +1,8 @@
 (function(){
-/* Hệ ASE gồm các thẻ PBB, PCA, VDGS (GPU, PWS sắp có); hệ HVAC là trang riêng. Mỗi trang nhúng bằng iframe, nạp khi mở lần đầu. */
+/* Hệ ASE gồm các thẻ PBB, PCA, VDGS, gate, PWS, GPU; hệ HVAC là trang riêng. Mỗi trang nhúng bằng iframe, nạp khi mở lần đầu. */
 const TABS={
  pws:{src:'ase/pws/index.html',title:'Hệ thống cấp nước sạch PWS',hint:'Tab Mô hình 3D: bấm vào bộ phận để xem mô tả và ảnh thật. Tab Ảnh thực tế: bấm ảnh để phóng to.'},
+ gpu:{src:'ase/gpu/index.html',title:'Cấp điện tàu bay GPU 400 Hz (Skywinder Power)',hint:'Tab Mô hình 3D: bấm bộ phận để xem mô tả, mở cửa, ẩn vỏ, kéo cáp ra. Tab Mã lỗi: tra cứu 45 cảnh báo và cách xử lý.'},
  gate:{src:'ase/gate/index.html',title:'Vị trí cửa gate nhà ga',hint:'Chọn tầng, dùng hai ngón hoặc cuộn chuột để phóng to, kéo để di chuyển. Bản vẽ gốc: LTIA-PTB-1-SI (bản vẽ đồ họa và bảng hiệu).'},
  vdgs:{src:'ase/vdgs.html',title:'Bản đồ VDGS và mô hình 3D',hint:'Cần kết nối mạng để tải thư viện 3D. Gõ vị trí như VDGS 12, 2-2 hoặc một đoạn số S/N vào ô tìm kiếm.'},
  pbb:{src:'ase/pbb/index.html',title:'Cầu dẫn hành khách PBB',hint:'Cần kết nối mạng để tải thư viện 3D và phông chữ. Gõ mã như PBB 1L1 vào ô tra cứu, hoặc bấm vào vị trí trên bản vẽ.'},

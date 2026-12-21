@@ -135,7 +135,7 @@ function list(){shown=D.pbb.filter(match);const mx=Math.max(...D.pbb.map(p=>p.ma
  $('tbl').tBodies[0].innerHTML=shown.map(p=>`<tr data-id="${esc(p.id)}" class="${p.id===cur?'on':''}"><td>${esc(p.id)}</td><td>${p.st}<br><small>${esc(p.code)}</small></td><td><span class="tag" style="--k:${col(p)}">${p.n} ống</span></td><td>${esc(p.model)}${chk(p)?`<br><small class="warn">${chk(p)}</small>`:''}</td><td class="hide-s">${p.min.toFixed(1)} – ${p.max.toFixed(1)}<div class="bar"><span style="left:${p.min/mx*100}%;right:${100-p.max/mx*100}%"></span></div></td><td>${gp(p)}</td></tr>`).join('')||'<tr><td colspan="6"><small>Không có cầu nào khớp.</small></td></tr>';
  const ids=new Set(shown.map(p=>p.id));document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('dim',![...e.querySelectorAll('button')].some(b=>ids.has(b.dataset.id))))}
 const GS=['Chưa lắp đặt','Đã lắp cơ khí','Đã kéo điện','Hoàn tất chưa T&C','Đang T&C','Đã T&C'],GC=['#d9482b','#8e6bbf','#2f7fd0','#f08a1c','#e6c200','#2f9e5a'];
-const gp=p=>(p.gpu||[]).map(g=>`<span class="tag" style="--k:${GC[g.s]}" title="${GS[g.s]}">${esc(g.k)}</span>`).join(' ')||'<small>Không có</small>';
+const gp=p=>(p.gpu||[]).map(g=>`<a class="tag" href="../gpu/index.html?flb=${p.st}" onclick="event.stopPropagation()" style="--k:${GC[g.s]};text-decoration:none" title="${GS[g.s]} · bấm để xem bản đồ GPU">${esc(g.k.replace('GPU L2 #','GPU ').replace('GPU L1','GPU 1'))}</a>`).join(' ')||'<small>Không có</small>';
 function chk(p){const m=p.model.match(/^A(\d)/);return m&&+m[1]!==p.n?`Mã hiệu A${m[1]} nhưng ghi ${p.n} đoạn`:''}
 function open(id,push=true){const p=D.pbb.find(x=>x.id===id);if(!p)return;cur=id;
  $('dT').textContent=p.id;
