@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## v47
+- HVAC: thêm tab **Cầu dẫn FLB** (`js/flb.js`, `data/flb.json`, `hvac/flb/`): mặt bằng 32 cầu, 101 bản vẽ thi công ACMV (hồ sơ LTIA-5.10-PMU-80000-ABE-SDS-0227E), danh sách AHU, FCU, EAF, miệng gió, ống gió, hộp gió, ống nước, van của từng cầu.
+- Bấm thiết bị trong danh sách thì bản vẽ mở đúng tờ, phóng tới và khoanh vị trí; bấm điểm trên bản vẽ thì mở thông tin thiết bị.
+- Ghi kết quả kiểm tra (Đạt / Cần xử lý, ghi chú), lưu trên trình duyệt của máy đang dùng. Xuất hồ sơ từng cầu kèm bản vẽ (in hoặc lưu PDF), tải bảng CSV.
+- Trang chi tiết HVAC: mã AHU/FCU/EAF thuộc cầu dẫn có nút mở bản vẽ FLB.
+- Sửa lỗi: bấm bất kỳ đâu trong một hệ thống làm trang nhảy về đầu (`js/app.js`).
+
 ## v36
 - PCA: bo cau, GPU, PWS khoi mo hinh; dung ben trong tu dien theo IPL (mo cua duoc); cuon Air Coil lam lai theo anh thuc te.
 - PCA: bam thiet bi hien thong so, anh thuc te tu tai lieu va so do di day (ase/pca/img).

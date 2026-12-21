@@ -34,9 +34,12 @@ function detail(i){
  h+=`<dl class="tdl">${kv([['Mã thiết bị',r.k],['Loại',r.t+(r.ty?' · '+r.ty:'')],['Tầng',FLN[r.fl]||r.fl],['Khu vực',r.kv],['Model theo BOQ',r.boq],['Model đệ trình được duyệt',r.mo],['Số lượng',r.q],['Hồ sơ phê duyệt',r.hs],['Ghi chú',r.gc]])}</dl>`;
  h+='<h3>Vị trí trên bản vẽ</h3>';
  if(pg.length){h+=`<div class="chips" id="hpg">${pg.map((x,j)=>`<button type="button" class="chip${j?'':' on'}" data-j="${j}">${esc(x.t.no)}<small>${esc(x.t.vn)}${x.pts.length>1?' · '+x.pts.length+' vị trí':''}</small></button>`).join('')}</div><div id="hvw"></div><p class="hint">Vị trí thiết bị được khoanh và nhấp nháy. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to. Mặt bằng xếp trước, sơ đồ nguyên lý xếp sau.</p>`}
- else h+='<p class="hint">Chưa tìm thấy mã này trên bản vẽ cơ khí (MVAC Volume 01, 02). Mã trên bản vẽ có thể được ghi khác hoặc tách dòng.</p>';
+ const fz=(r.k.match(/^(AHU|EAF|FCU)-FLB-([A-G]\d\d)-\d\d/)||[]),fn=(r.k.match(/^FCU-GF-FDR-Z\d-FLB(\d\d)$/)||[])[1];
+ if(fz[2]||fn)h+=`<button class="btn go" type="button" id="hflb" style="padding:12px 20px;margin:0 0 8px">Xem trên bản vẽ cầu dẫn FLB</button>`;
+ else if(!pg.length)h+='<p class="hint">Chưa tìm thấy mã này trên bản vẽ cơ khí (MVAC Volume 01, 02). Mã trên bản vẽ có thể được ghi khác hoặc tách dòng.</p>';
  h+='</div>';$('#hres').innerHTML=h;$('#hcnt').textContent='';
  $('#hback').onclick=list;
+ if($('#hflb'))$('#hflb').onclick=()=>fetch('data/flb.json').then(x=>x.json()).then(d=>{const f=d.flb.find(x=>fn?x.n===+fn:x.z===fz[2]);if(f)window.flbOpen(f.n,r.k.split('~')[0])});
  if(pg.length){openVw(pg,0);$('#hpg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#hpg .chip').forEach(c=>c.classList.toggle('on',c===b));openVw(pg,+b.dataset.j)}}
  try{$('#sys-hvac').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
 }
