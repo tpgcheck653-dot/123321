@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hệ thống cấp nước sạch PWS</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9edf1,#0f151c);--pn:light-dark(#fff,#18202a);--ink:light-dark(#18222d,#e6edf3);--mu:light-dark(#5a6775,#97a4b3);--ln:light-dark(#c9d1d9,#2f3b4a);--ac:#0b6bcb}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+#top{display:flex;gap:6px;padding:8px;background:var(--pn);border-bottom:1px solid var(--ln);flex-wrap:wrap;align-items:center}
+.t{border:1px solid var(--ln);background:transparent;color:var(--ink);border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.t.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#top small{color:var(--mu);margin-left:auto}
+.pg{flex:1;min-height:0;display:none}.pg.on{display:flex}
+#p3{flex-direction:row}
+#side{width:270px;overflow:auto;background:var(--pn);border-right:1px solid var(--ln);padding:8px 0}
+#side h3{margin:10px 14px 4px;font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#side button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:8px 14px;min-height:38px;cursor:pointer}
+#side button i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.3)}
+#side button:hover{background:light-dark(#eef2f6,#202a36)}#side button.on{background:var(--ac);color:#fff}
+#mid{flex:1;position:relative;min-width:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ctl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;background:color-mix(in srgb,var(--pn) 90%,transparent);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;align-items:center}
+#ctl label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu)}
+#ctl input[type=range]{width:120px}
+#ctl button{border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+#ld{position:absolute;left:12px;top:10px;background:rgba(11,47,92,.92);color:#fff;padding:5px 12px;border-radius:999px;font-size:12px}
+#info{width:320px;overflow:auto;background:var(--pn);border-left:1px solid var(--ln);padding:14px}
+#info h2{margin:0 0 4px;font-size:17px}#info p{margin:6px 0;color:var(--mu)}
+.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--ln);cursor:zoom-in;background:#222}
+#gal{flex-direction:column;overflow:auto;padding:12px}
+#fl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+#gg figure{margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:hidden;cursor:zoom-in}
+#gg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+#gg figcaption{padding:7px 9px;font-size:13px}#gg figcaption b{display:block}#gg figcaption span{color:var(--mu)}
+#doc{flex-direction:column;overflow:auto;padding:14px;gap:14px}
+#doc h2{margin:6px 0 2px;font-size:16px}#doc .src{color:var(--mu);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.cd{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}.cd b{display:block;font-size:20px;color:var(--ac)}.cd span{color:var(--mu);font-size:12.5px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow i{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;font-style:normal;font-size:13px}.flow i.k{border-color:var(--ac);font-weight:600}.flow s{text-decoration:none;color:var(--mu)}
+.tb{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:hidden;font-size:13px}.tb th,.tb td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}.tb th{background:light-dark(#0b3a6e,#12365e);color:#fff;font-weight:600}.tb td:first-child{font-weight:600;white-space:nowrap}
+.fq-D td:first-child{background:light-dark(#e3f2e3,#1c3a24)}.fq-W td:first-child{background:light-dark(#e1eefb,#1b3350)}.fq-M td:first-child{background:light-dark(#fdf3d6,#403517)}.fq-Y td:first-child{background:light-dark(#fbe3e3,#4a2020)}
+.warn{background:light-dark(#fff4d6,#3a3115);border:1px solid #e0b100;border-radius:10px;padding:10px 12px;font-size:13px}.warn.r{background:light-dark(#fde8e8,#3c1b1b);border-color:#d33}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9;touch-action:none}
+#lb.on{display:flex}#lb .im{flex:1;min-height:0;position:relative;overflow:hidden}
+#lb img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+#lb .cap{color:#fff;padding:8px 12px;font-size:13px;display:flex;gap:10px;align-items:center}
+#lb .cap button{margin-left:auto;border:1px solid #fff5;background:#0008;color:#fff;border-radius:8px;padding:6px 14px;font:inherit}
+@media(max-width:860px){#p3{flex-direction:column}#side{width:100%;max-height:120px;border-right:0;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;padding:4px}#side h3{display:none}#side button{width:auto;padding:5px 9px;min-height:32px;font-size:13px}#info{width:100%;max-height:34%;border-left:0;border-top:1px solid var(--ln)}#mid{min-height:300px}}
+</style></head><body>
+<div id="top"><button class="t on" data-p="p3">Mô hình 3D</button><button class="t" data-p="doc">Thông số và vận hành</button><button class="t" data-p="gal">Ảnh thực tế (21)</button><small>Airport Equipment · Potable Water System</small></div>
+<div class="pg on" id="p3">
+ <div id="side"></div>
+ <div id="mid"><canvas id="cv"></canvas><div id="ld">Đang tải mô hình 3D…</div>
+  <div id="ctl"><label>Mở tách rời <input id="ex" type="range" min="0" max="100" value="0"></label><label>Kéo ống ra <input id="hz" type="range" min="0" max="100" value="0"></label><label>Xoay cuộn <input id="rl" type="range" min="0" max="100" value="0"></label><button id="dr">Đóng/mở cửa</button><button id="wl">Ẩn vách phải và nắp</button><button id="rs">Đặt lại</button></div></div>
+ <div id="info"></div>
+</div>
+<div class="pg" id="doc"><div><h2>Thông số chính</h2><div class="cards"><div class="cd"><b>30 m</b><span>Chiều dài ống, ID 25 mm, OD 33 mm</span></div><div class="cd"><b>100 L/min</b><span>Lưu lượng tối đa (đo SGS 51 đến 58 L/min ở 75 PSI)</span></div><div class="cd"><b>500 kPa</b><span>Áp làm việc tối đa (5 bar / 72 PSI)</span></div><div class="cd"><b>80 PSI</b><span>Cài đặt PRV (5,5 bar), dải 1 đến 6 bar</span></div><div class="cd"><b>400VAC 3P</b><span>Nguồn vào 50Hz, động cơ 24VDC</span></div><div class="cd"><b>1030×905×980</b><span>Tủ rộng × sâu × cao (mm)</span></div><div class="cd"><b>Ø578 / Ø271 / 394</b><span>Trống cuộn: ngoài / trong / sâu (mm)</span></div><div class="cd"><b>1 inch BSP</b><span>Cửa nước vào (ren ngoài), ống DN25 inox 316L</span></div></div><div class="src">Nguồn: hồ sơ O&amp;M PWS, RFA 0806 (nhà thầu VIETUR), bản vẽ 4062028 và 4068209.</div></div><div><h2>Bản vẽ trong hồ sơ (bấm để phóng to)</h2><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"><div class="cd" style="padding:6px"><img data-n="dw1" src="img/dw1.webp" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff"><span>4072201 tờ 1: hình khối, các bộ phận</span></div><div class="cd" style="padding:6px"><img data-n="dw2" src="img/dw2.webp" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff"><span>4072201 tờ 2: mặt bằng, mặt trước, mặt bên, chi tiết cuộn</span></div><div class="cd" style="padding:6px"><img data-n="dw3" src="img/dw3.webp" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff"><span>4073496: cụm đường ống và thứ tự van</span></div><div class="cd" style="padding:6px"><img data-n="dw4" src="img/dw4.webp" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff"><span>4072755: đầu nối máy bay</span></div><div class="cd" style="padding:6px"><img data-n="dw5" src="img/dw5.webp" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff"><span>4072200: sơ đồ điện</span></div></div></div>
+<div><h2>Sơ đồ điện (tóm tắt)</h2><table class="tb"><tr><th style="width:170px">Khối</th><th>Chức năng</th></tr><tr><td>Nguồn vào</td><td>400VAC 3 pha do bên khác cấp, qua cầu chì vào bộ đổi nguồn xuống 24VDC.</td></tr><tr><td>Bộ điều khiển động cơ</td><td>Mạch 24VDC 70A điều khiển động cơ thu ống; chạy khi giữ nút RETRACT.</td></tr><tr><td>Nút dừng khẩn</td><td>Ngắt mạch điều khiển, phải nhả tay thì mới thu ống được.</td></tr><tr><td>Cảm biến lưu lượng</td><td>Hai chế độ đấu: IO-Link hoặc đầu ra analog, đấu về hệ thống giám sát do bên khác lắp. Dây: nâu L+, trắng OUT2, đen OUT1, xanh L-.</td></tr></table><div class="src">Theo sơ đồ điện 4072200 trong hồ sơ.</div></div>
+<div><h2>Hồ sơ pháp lý</h2><table class="tb"><tr><th style="width:170px">Mục</th><th>Nội dung</th></tr><tr><td>RFA</td><td>LTIA-5.10-VIETUR-43230-RFA-OTH-0806, đề nghị phê duyệt quy trình vận hành và bảo trì hệ thống cấp nước sạch tàu bay PWS.</td></tr><tr><td>Vật liệu đã duyệt</td><td>LTIA-5.10-PMU-43230-ABE-MAS-0402C, ngày 08/07/2026, phê duyệt loại A (ghi dấu 06/07/2026).</td></tr><tr><td>Bản vẽ cầu liên quan</td><td>SDS-0113C (điện cầu ống lồng, 25/08/2026) và SDS-0120B (cơ khí cầu ống lồng, 21/08/2026), đều loại A.</td></tr><tr><td>Nhà cung cấp</td><td>Airport Equipment (J&amp;D McLennan): +64 4 566 3574 (NZ), info@airport-equipment.com. Mã thông số 20337, bảo hành 2 năm phụ tùng.</td></tr></table></div><div><h2>Chuỗi dòng nước</h2><div class="flow"><i>Cửa vào 1 inch BSP</i><s>→</s><i>Van bi cách ly</i><s>→</s><i>Lọc rác (strainer)</i><s>→</s><i class="k">Van RPZ chống chảy ngược</i><s>→</s><i>Van bi cách ly</i><s>→</s><i class="k">Van giảm áp PRV 80 PSI</i><s>→</s><i class="k">Lọc 50 micron</i><s>→</s><i>Đồng hồ lưu lượng (IO-Link)</i><s>→</s><i>Ống mềm inox</i><s>→</s><i>Khớp xoay trục cuộn</i><s>→</s><i>Ống 30 m</i><s>→</s><i>Đầu nối máy bay</i></div></div><div><h2>Vận hành</h2><table class="tb"><tr><th style="width:150px">Bước</th><th>Nội dung</th></tr><tr><td>1. Chuẩn bị</td><td>Cầu PBB ở vị trí đỗ an toàn. Mở cửa tủ, kiểm tra đồng hồ áp khoảng 80 PSI, ống không hư, nắp chụp bụi còn nguyên.</td></tr><tr><td>2. Kéo ống</td><td>Lấy đầu nối ra, tháo nắp chụp bụi, kéo về phía máy bay (trống quay tự do), tránh kéo lê trên cầu hoặc thân máy bay.</td></tr><tr><td>3. Cấp nước</td><td>Nối vào cổng nước máy bay, mở van bi đầu nối (tay gạt song song). Theo dõi rò rỉ, không rời vị trí khi đang cấp.</td></tr><tr><td>4. Kết thúc</td><td>Đóng van bi (tay gạt vuông góc), tháo đầu nối, đậy nắp chụp bụi ngay, bảo đảm không ai nằm trong vùng quét của ống.</td></tr><tr><td>5. Thu ống</td><td>Giữ nút RETRACT, tay dẫn ống đều lên trống; thả nút là dừng. Khi thu hết, cất đầu nối vào tủ và đóng cửa.</td></tr><tr><td>Khẩn cấp</td><td>Nhấn nút dừng khẩn đỏ, đóng van cách ly trong tủ, cắt nguồn 400VAC; không nhả khi chưa tìm ra nguyên nhân, ghi vào sổ thiết bị.</td></tr></table></div><div><h2>Lịch bảo trì</h2><table class="tb"><tr><th style="width:120px">Chu kỳ</th><th>Công việc</th></tr><tr class="fq-D"><td>Hằng ngày</td><td>• Kiểm tra bằng mắt ống, đầu nối, nắp chụp bụi, chốt cửa tủ<br>• Đồng hồ áp đọc khoảng 80 PSI, không thấy rò rỉ trong tủ</td></tr><tr class="fq-W"><td>Hằng tuần</td><td>• Kéo ống hết 30 m, kiểm tra vết cắt, nứt, phồng, gập<br>• Vệ sinh đầu nối và nắp chụp bụi bằng chất sát khuẩn an toàn thực phẩm<br>• Thử thu ống (RETRACT) và thử nút dừng khẩn khi đang thu<br>• Kiểm tra rò rỉ ở RPZ, PRV, bầu lọc; kiểm tra cáp IO-Link; kiểm tra nước vào tủ</td></tr><tr class="fq-M"><td>Hàng tháng</td><td>• Kiểm tra nắp RPZ, cổng đồng hồ áp 1/4 inch, mối nối bát lọc<br>• Kiểm tra 4 bulông M10x35L, siết lại 45 Nm nếu lỏng</td></tr><tr class="fq-M"><td>3 tháng</td><td>• Thay ruột lọc SS316 50 micron<br>• Thử chức năng van RPZ (hai van một chiều và van xả)<br>• Ghi lưu lượng khi cấp nước và so với mốc 51 đến 58 L/min ở 75 PSI</td></tr><tr class="fq-Y"><td>6 tháng</td><td>• Tháo ống khỏi trống kiểm tra toàn bộ; thay nếu có hư hại hoặc dùng quá 3 năm<br>• Thay bộ phớt van bi PTFE 1 inch của đầu nối<br>• Kiểm tra các van cách ly đóng mở trơn tru</td></tr><tr class="fq-Y"><td>Hằng năm</td><td>• Bảo dưỡng PRV: thay cartridge và lưới, kiểm tra 80 PSI<br>• Bảo dưỡng RPZ: thay phớt và lò xo<br>• Kiểm tra điện bởi thợ điện có giấy phép: cách điện tối thiểu 1 MΩ tại 500VDC, đo thông đất<br>• Cập nhật sổ theo dõi thiết bị</td></tr></table></div><div><h2>Xử lý sự cố</h2><table class="tb"><tr><th>Hiện tượng</th><th>Nguyên nhân có thể</th><th>Xử lý</th></tr><tr><td>Không có nước ở đầu nối</td><td>Van cách ly đóng, van bi đầu nối đóng, hoặc nguồn nhà ga mất (đồng hồ áp bằng 0)</td><td>Mở van (tay gạt song song thân ống); nếu áp bằng 0 báo bộ phận cơ sở hạ tầng</td></tr><tr><td>Lưu lượng hoặc áp thấp</td><td>Ruột lọc 50 micron tắc; PRV trôi dưới 80 PSI; lưới strainer tắc</td><td>Thay ruột lọc; chỉnh PRV về 80 PSI nếu dưới 70 PSI; tháo và làm sạch lưới strainer</td></tr><tr><td>Áp trên 90 PSI</td><td>PRV chỉnh quá cao hoặc hỏng</td><td>Cô lập nguồn, chỉnh lại 80 PSI; nếu PRV không điều áp thì đóng van cấp và thay</td></tr><tr><td>Đồng hồ áp bằng 0</td><td>Cổng 1/4 inch bị tắc hoặc đồng hồ hỏng</td><td>Kiểm tra cổng nối, thay đồng hồ nếu hỏng</td></tr><tr><td>Rò ở bát lọc</td><td>Bát lỏng hoặc O-ring hỏng</td><td>Cô lập, xả áp, siết bát hoặc thay O-ring EPDM/NBR đạt chuẩn thực phẩm</td></tr><tr><td>Rò ở RPZ</td><td>Phớt van một chiều mòn; van xả rỉ liên tục (van một chiều phía trước hỏng)</td><td>Cô lập hai phía, bảo dưỡng ruột RPZ; xử lý ngay nếu van xả rỉ liên tục</td></tr><tr><td>Rò ở ống</td><td>Thủng, mài mòn hoặc nứt EPDM</td><td>Đóng hai van cách ly, ngừng dùng và thay ống mới, không vá</td></tr><tr><td>Rò ở đầu nối máy bay</td><td>Phớt van bi mòn hoặc đầu ống nối lỏng</td><td>Thay bộ phớt; nếu đầu nối lỏng thì thay cả cụm</td></tr><tr><td>Không thu được ống, động cơ không chạy</td><td>Nút dừng khẩn đang khóa; mất 400VAC hoặc tự ngắt áp-tô-mát; hỏng bộ đổi 24VDC hoặc động cơ</td><td>Nhả nút dừng khẩn; kiểm tra áp-tô-mát (nếu nhảy lại thì không đóng lại mà gọi thợ điện); liên hệ nhà cung cấp</td></tr><tr><td>Động cơ chạy nhưng ống không thu</td><td>Khớp nối truyền động hỏng</td><td>Cô lập ngay, không cưỡng ép, liên hệ nhà cung cấp</td></tr><tr><td>Ống thu lệch hoặc dồn một chỗ</td><td>Không dẫn ống đều tay</td><td>Dùng tay dẫn ống đều lên trống khi giữ nút RETRACT</td></tr><tr><td>Tiếng ồn bất thường</td><td>Mòn bạc đạn hoặc hỏng động cơ</td><td>Cô lập, không vận hành, liên hệ nhà cung cấp</td></tr><tr><td>Nước đổi màu hoặc có mùi</td><td>Chưa xả sau bảo dưỡng, hoặc ống EPDM xuống cấp</td><td>Xả tối thiểu 5 phút; nếu do ống thì ngừng dùng và thay ống, xả hệ thống; chưa cấp cho máy bay khi nước chưa trong</td></tr><tr><td>Đồng hồ lưu lượng bằng 0 hoặc lỗi</td><td>Cáp IO-Link lỏng hoặc hỏng</td><td>Kiểm tra cáp ở hộp nối, cắm lại; vẫn lỗi thì liên hệ nhà cung cấp</td></tr></table></div><div class="warn r"><b>An toàn:</b> PWS chạy đồng thời áp lực nước đến 500 kPa và điện 400VAC 3 pha. Trước mọi bảo trì phải cô lập cả hai nguồn, khóa LOTO và đo kiểm bằng đồng hồ đã hiệu chuẩn. Chỉ thợ điện có giấy phép làm việc với hộp nối và nguồn vào.</div><div class="warn"><b>Nước uống:</b> sau mọi can thiệp vào mạch nước phải xả hệ thống rồi mới đưa vào sử dụng; chỉ dùng vật tư đạt chuẩn nước uống, không dùng dung môi hoặc mỡ gốc dầu mỏ; ghi sổ thiết bị đầy đủ. Bảo hành 2 năm phụ tùng.</div></div><div class="pg" id="gal"><div id="fl"></div><div id="gg"></div></div>
+<div id="lb"><div class="im"><img id="lbi" alt=""></div><div class="cap"><span id="lbc"></span><button id="lbx">Đóng</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=s=>document.querySelector(s);
+/* ===== Dữ liệu bộ phận ===== */
+const IMG=n=>'img/'+(n.startsWith('dw')?n:'p'+n)+'.webp';
+const PARTS=[
+ {id:'cab',n:'Tủ inox (enclosure)',c:'#b9c0c7',d:'Tủ thép không gỉ gắn bên hông cầu dẫn PBB, cửa có khóa và chốt. Kích thước gần đúng theo tài liệu: rộng 1030, sâu 905, cao 980 mm; bắt vào giá PBB bằng 4 bulông M10x35L (siết khoảng 45 Nm). Bản vẽ 4062028.',g:'Tổng quan',ph:['0390','0397']},
+ {id:'inl',n:'Đầu nối máy bay (cất trong tủ)',c:'#9aa3ab',d:'Đầu nối nhanh thân nhôm cất đứng ở bên trái tủ: phần ren nhám, tấm chắn nylon (scuff guard) màu đen, van bi PTFE 1 inch bằng inox 316 tay gạt xanh, rồi đầu ống ép (swaged hosetail) nối với ống 25 mm. Bản vẽ 4072755. Khi không dùng phải đậy nắp chụp bụi (hose plug).',g:'Cuộn ống',ph:['0405','0397']},
+ {id:'bfp',n:'Van chống chảy ngược, đồng hồ áp',c:'#8f979f',d:'Van RPZ chống chảy ngược DN25 bằng inox (áp tối đa 16 bar, có xả an toàn bên trong, nắp vào từ phía trên). Cụm này nằm dọc vách phải, sát đầu trục cuộn: ống inox ép (press-fit) đi từ trên xuống, cút xuống sàn, kẹp tri-clamp, van bi tay gạt xanh, rồi thân đúc RPZ/PRV có các cổng thử, nhãn FLUSH, thẻ kiểm tra backflow của South Auckland Plumbing và đồng hồ áp (psi, kg/cm², đến 140). Đọc khoảng 80 PSI là bình thường.',g:'Cấp nước và lọc',ph:['0407','0401','0406']},
+ {id:'flo',n:'Cảm biến lưu lượng',c:'#ff7a00',d:'Đồng hồ lưu lượng có màn hình LED đỏ (trong ảnh đang hiện 00 vì không có nước chạy), mũi tên chỉ chiều dòng, giắc cắm cam góc vuông, truyền dữ liệu qua IO-Link tới hộp nối để đưa về BMS/SCADA. Tài liệu ghi dải đo 0,2 đến 100 L/min; thử nghiệm SGS ở 75 PSI cho 51,06 L/min (máy 01) và 57,55 L/min (máy 02).',g:'Cấp nước và lọc',ph:['0394']},
+ {id:'fil',n:'Bầu lọc inox và ruột lọc',c:'#c8ced4',d:'Bầu lọc vỏ inox 304, đầu đúc inox, cổng 1 inch, ruột lọc SS316 50 micron (nằm trong vỏ); thay mỗi 3 tháng hoặc ngay khi lưu lượng giảm rõ. Đầu bầu lọc có bốn bu lông giữ nắp và tem số 20.',g:'Cấp nước và lọc',ph:['0394','0400']},
+ {id:'est',n:'Hộp nút nhấn và dừng khẩn',c:'#ffd800',d:'Hộp điều khiển polycarbonate treo dưới bầu lọc, nửa sau đen, có ốc luồn cáp ở đỉnh, 2 nút: nút dừng khẩn nấm đỏ (giữ, phải xoay hoặc kéo để nhả) và nút RETRACT không giữ (kiểu deadman, nhả tay là động cơ dừng ngay).',g:'Điện và an toàn',ph:['0390','0400']},
+ {id:'ebx',n:'Hộp điện DANGER',c:'#aab2ba',d:'Hộp nối (junction box) có nhãn "DANGER High Voltages Present": đầu vào 400VAC 3 pha 50Hz có đánh số, bộ đổi nguồn ra 24VDC cho động cơ và cổng IO-Link cho đồng hồ lưu lượng. Chỉ thợ điện có giấy phép được thao tác; phải khóa LOTO và đo kiểm trước khi chạm vào.',g:'Điện và an toàn',ph:['0404','0403']},
+ {id:'mot',n:'Động cơ 24VDC và khớp nước',c:'#6c747c',g:'Cuộn ống',d:'Động cơ 24VDC (cấp từ nguồn 400VAC qua bộ đổi nguồn trong hộp nối) gắn ở một đầu trục, chỉ dùng để thu ống khi giữ nút RETRACT. Bên cạnh là khớp nước (rotary union) nhận ống mềm inox bện từ đường nước. Theo bản vẽ 4072201.',ph:['0402']},
+ {id:'ree',n:'Cuộn ống (reel)',c:'#1565d8',d:'Trống inox đường kính ngoài 578 mm, đường kính trong 271 mm, sâu 394 mm, chứa 30 m ống 25 mm. Kéo ống ra bằng tay thì trống quay tự do; thu về bằng động cơ 24VDC. Nước vào trống qua khớp xoay ở đầu trục.',g:'Cuộn ống',ph:['0402','0401','0399','0398']},
+ {id:'gui',n:'Autowinder: khung dẫn hướng 4 con lăn',c:'#c3c9cf',d:'Bộ dẫn ống tự động (autowinder) trượt dọc thân hộp: tấm inox có ô cửa vuông, bốn con lăn đen bao quanh ô (hai đứng, hai ngang), ống đi xuyên qua giữa bốn con lăn và được dẫn đều lên trống, tránh quấn chồng. Kéo thanh Xoay cuộn để thấy bộ này chạy qua lại. Nhãn CAUTION: Rotating Machinery, giữ tay xa khi quay. Khi thu ống nên dùng tay dẫn ống đều lên trống.',g:'Cuộn ống',ph:['0414','0407','0406']},
+ {id:'bru',n:'Dải chổi và xích cáp',c:'#202225',d:'Hai dải chổi đen chạy dọc hộp đỡ, làm sạch ống khi cuộn. Giữa hai dải có xích cáp nhựa đen. Trong ảnh thấy một số sợi chổi xòe ra gần khung dẫn hướng.',g:'Cuộn ống',ph:['0413','0412','0411','0410','0409','0408']},
+ {id:'bal',n:'Quả cầu cam chặn ống',c:'#ff6a1a',d:'Quả chặn ống bằng cao su đường kính 5 inch (khoảng 127 mm), gắn trên ống để giới hạn hành trình thu về, không cho đầu ống tuột vào khung dẫn hướng.',g:'Cuộn ống',ph:['0396','0414']},
+ {id:'hos',n:'Ống xanh cấp nước sạch',c:'#1a6fe0',d:'Ống cấp nước 30 m, đường kính trong 25 mm, ngoài 33 mm, áp làm việc tối đa 200 PSI (13,8 bar). Tài liệu ghi EPDM trắng đạt chuẩn thực phẩm AS 2070-1999 và FDA 21 CFR 170-199; ống trong ảnh có màu xanh. Đầu ống có đầu nối nhôm, van bi 1 inch và nắp chụp bụi. Nhãn trên tủ: chạy nước 15 giây trước khi nối vào máy bay.',g:'Cuộn ống',ph:['0396','0390']},
+ {id:'rai',n:'Ray trượt sàn tủ',c:'#6b747c',d:'Hai máng ray inox chạy dọc sàn tủ, khối cuộn ống đặt trên đó. Sàn tủ có lưới thoát nước.',g:'Tổng quan',ph:['0399','0398']}
+];
+const CAP={'dw1':'Bản vẽ 4072201 tờ 1: hình khối và các bộ phận','dw2':'Bản vẽ 4072201 tờ 2: mặt bằng, mặt trước, mặt bên, chi tiết cuộn','dw3':'Bản vẽ 4073496: cụm đường ống (plate assembly)','dw4':'Bản vẽ 4072755: đầu nối máy bay 25 mm','dw5':'Sơ đồ điện 4072200 (as-built)','0414':'Khung dẫn hướng và quả cầu cam nhìn từ trên','0413':'Sợi chổi xòe ra gần khung dẫn hướng','0412':'Xích cáp giữa hai dải chổi','0411':'Xích cáp và dải chổi, ảnh nghiêng','0410':'Nhãn CAUTION, dải chổi và xích cáp','0409':'Sợi chổi nhìn gần','0408':'Cửa sổ che chổi và cáp tín hiệu','0407':'Khung dẫn hướng, đồng hồ áp và thẻ kiểm tra','0406':'Toàn cảnh khối cuộn ống nhìn từ trên','0405':'Van bi 316 và khớp nối nhanh','0404':'Hộp điện DANGER và cáp','0403':'Đường cáp tín hiệu vào hộp điện','0402':'Trục cuộn, ống bện và đồng hồ áp','0401':'Khớp xoay, van, đồng hồ áp, thẻ kiểm tra','0400':'Gầm tủ, bầu lọc và nhãn CAUTION','0399':'Cuộn ống nhìn từ phía trước, ray sàn','0398':'Dải chổi và má cuộn ống','0397':'Van cấp nước vào và khối PWS','0396':'Ống, quả cầu cam và khung dẫn hướng','0394':'Cảm biến lưu lượng và bầu lọc','0390':'Toàn cảnh bên trong tủ PWS'};
+const GRP=['Tổng quan','Cấp nước và lọc','Cuộn ống','Điện và an toàn'];
+/* ===== Danh sách bên trái ===== */
+const side=$('#side');let sel='';
+GRP.forEach(g=>{const h=document.createElement('h3');h.textContent=g;side.appendChild(h);PARTS.filter(p=>p.g===g).forEach(p=>{const b=document.createElement('button');b.dataset.id=p.id;b.innerHTML='<i style="background:'+p.c+'"></i>'+p.n;b.onclick=()=>pick(p.id===sel?'':p.id);side.appendChild(b)})});
+function info(id){const el=$('#info');const p=PARTS.find(x=>x.id===id);
+ if(!p){el.innerHTML='<h2>Tủ cấp nước sạch PWS</h2><p>Cuộn cấp nước uống cho máy bay (Potable Water Reel) của Airport Equipment, gắn bên hông cầu PBB: kéo ống bằng tay, thu ống bằng động cơ 24VDC. Mô hình dựng theo ảnh thật và kích thước trong tài liệu O&amp;M; vị trí các chi tiết nhỏ chỉ gần đúng.</p><p>Chọn một bộ phận trong danh sách hoặc bấm vào mô hình để xem mô tả và ảnh thật. Kéo để xoay, hai ngón hoặc cuộn chuột để phóng to.</p><div class="ph">'+['0390','0394','0406','0396'].map(n=>'<img data-n="'+n+'" src="'+IMG(n)+'" alt="'+CAP[n]+'" loading="lazy">').join('')+'</div>';return}
+ el.innerHTML='<h2>'+p.n+'</h2><p>'+p.d+'</p><div class="ph">'+p.ph.map(n=>'<img data-n="'+n+'" src="'+IMG(n)+'" alt="'+CAP[n]+'" loading="lazy">').join('')+'</div>'}
+/* ===== Ảnh thực tế ===== */
+const fl=$('#fl'),gg=$('#gg');let gf='';
+function gal(){fl.innerHTML='';['Tất cả'].concat(GRP).forEach(g=>{const b=document.createElement('button');b.className='t'+((g==='Tất cả'?'':g)===gf?' on':'');b.textContent=g;b.onclick=()=>{gf=g==='Tất cả'?'':g;gal()};fl.appendChild(b)});
+ const seen=new Set();gg.innerHTML='';PARTS.filter(p=>!gf||p.g===gf).forEach(p=>p.ph.forEach(n=>{if(seen.has(n))return;seen.add(n);const f=document.createElement('figure');f.innerHTML='<img data-n="'+n+'" src="'+IMG(n)+'" alt="'+CAP[n]+'" loading="lazy"><figcaption><b>'+CAP[n]+'</b><span>'+p.n+'</span></figcaption>';gg.appendChild(f)}))}
+gal();
+document.addEventListener('click',e=>{const i=e.target.closest('img[data-n]');if(i)lb(i.dataset.n)});
+document.querySelectorAll('#top .t').forEach(b=>b.onclick=()=>{document.querySelectorAll('#top .t').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));if(b.dataset.p==='p3')resize()});
+/* ===== Lightbox có zoom ===== */
+const L=$('#lb'),LI=$('#lbi'),LV=L.querySelector('.im');let ls=1,lx=0,ly=0,lf=1;const P=new Map();let pd=0;
+const lap=()=>{LI.style.transform='translate('+lx+'px,'+ly+'px) scale('+ls+')'};
+function lclamp(){const w=LI.naturalWidth*ls,h=LI.naturalHeight*ls,W=LV.clientWidth,H=LV.clientHeight;lx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,lx));ly=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,ly))}
+function lfit(){lf=Math.min(LV.clientWidth/LI.naturalWidth,LV.clientHeight/LI.naturalHeight);ls=lf;lclamp();lap()}
+function lz(k,cx,cy){const n=Math.min(lf*8,Math.max(lf,ls*k));lx=cx-(cx-lx)*n/ls;ly=cy-(cy-ly)*n/ls;ls=n;lclamp();lap()}
+function lb(n){L.classList.add('on');$('#lbc').textContent=CAP[n];LI.onload=lfit;LI.src=IMG(n)}
+$('#lbx').onclick=()=>L.classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')L.classList.remove('on')});
+LV.addEventListener('wheel',e=>{e.preventDefault();const r=LV.getBoundingClientRect();lz(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+LV.addEventListener('pointerdown',e=>{LV.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+LV.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){lx+=e.clientX-o[0];ly+=e.clientY-o[1];lclamp();lap()}else if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),r=LV.getBoundingClientRect();if(pd)lz(d/pd,(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top);pd=d}});
+const lup=e=>{P.delete(e.pointerId);pd=0};LV.addEventListener('pointerup',lup);LV.addEventListener('pointercancel',lup);
+/* ===== Cảnh 3D ===== */
+const cv=$('#cv');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const S=new THREE.Scene();S.background=new THREE.Color(0xdfe5ea);S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+const cam=new THREE.PerspectiveCamera(40,1,.03,50);cam.position.set(.05,.8,2.2);
+const OC=new OrbitControls(cam,cv);OC.target.set(0,.42,.05);OC.enableDamping=true;OC.maxPolarAngle=Math.PI*.52;OC.minDistance=.25;OC.maxDistance=5;
+S.add(new THREE.HemisphereLight(0xffffff,0x778899,.8));
+const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,3,2.5);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6,near:.5,far:9});dl.shadow.bias=-.0004;S.add(dl);
+const fill=new THREE.DirectionalLight(0xbfd4ff,.5);fill.position.set(-2,1.5,1);S.add(fill);
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({color:0xcfd6dc,roughness:.95}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;S.add(gnd);
+/* --- vật liệu & texture --- */
+function ctex(w,h,fn,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+const brushedT=ctex(256,256,(x,w,h)=>{x.fillStyle='#c9cfd4';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.10)':'rgba(60,70,80,.08)';x.fillRect(Math.random()*w,Math.random()*h,20+Math.random()*120,1)}},2,2);
+const ribT=ctex(64,8,(x,w,h)=>{for(let i=0;i<w;i++){const v=Math.sin(i/w*Math.PI*2*4)*.5+.5;x.fillStyle='rgb('+(10+v*14|0)+','+(80+v*40|0)+','+(190+v*50|0)+')';x.fillRect(i,0,1,h)}},130,1);
+const M=(c,r=.45,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const steel=(c=0xffffff)=>new THREE.MeshStandardMaterial({color:c,map:brushedT,roughness:.38,metalness:.8});
+const dark=()=>M(0x1d1f21,.65,.15),blue=()=>new THREE.MeshStandardMaterial({color:0xffffff,map:ribT,roughness:.32});
+const hm=blue();
+const groups={};const parts=new THREE.Group();S.add(parts);
+function grp(id,ex){const g=new THREE.Group();g.userData={id,ex:new THREE.Vector3(...ex)};groups[id]=g;parts.add(g);return g}
+function sh(m){m.castShadow=m.receiveShadow=true;return m}
+function box(g,w,h,d,x,y,z,mat){const m=sh(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat));m.position.set(x,y,z);g.add(m);return m}
+function cyl(g,rt,rb,h,x,y,z,mat,ax='y',seg=36){const m=sh(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat));m.position.set(x,y,z);if(ax==='x')m.rotation.z=Math.PI/2;if(ax==='z')m.rotation.x=Math.PI/2;g.add(m);return m}
+function tube(g,pts,r,mat,seg=60,closed=false){const cu=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),closed,'catmullrom',.3);const m=sh(new THREE.Mesh(new THREE.TubeGeometry(cu,seg,r,10,closed),mat));g.add(m);return m}
+function tor(g,R0,r,x,y,z,mat,ax='y'){const m=sh(new THREE.Mesh(new THREE.TorusGeometry(R0,r,10,36),mat));m.position.set(x,y,z);if(ax==='y')m.rotation.x=Math.PI/2;if(ax==='x')m.rotation.y=Math.PI/2;g.add(m);return m}
+function rivets(g,pts,axis='z',r=.0045){const im=new THREE.InstancedMesh(new THREE.SphereGeometry(r,8,6),steel(),pts.length);const d=new THREE.Object3D();pts.forEach((p,i)=>{d.position.set(...p);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=true;g.add(im);return im}
+function lab(g,w,h,x,y,z,draw,ry=0,rx=0){const t=ctex(512,Math.round(512*h/w),draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.5}));m.position.set(x,y,z);m.rotation.y=ry;m.rotation.x=rx;g.add(m);return m}
+function spring(g,x,y,z,len,r,mat){class H extends THREE.Curve{getPoint(t,o=new THREE.Vector3()){const a=t*Math.PI*2*9;return o.set(Math.cos(a)*r,t*len,Math.sin(a)*r)}}const m=sh(new THREE.Mesh(new THREE.TubeGeometry(new H(),160,.0032,6),mat));m.position.set(x,y,z);g.add(m);return m}
+function cableTie(g,x,y,z){box(g,.012,.004,.006,x,y,z,M(0xdddddd,.6))}
+const cautionDraw=(x,w,h)=>{x.fillStyle='#f4d400';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='bold '+h*.2+'px sans-serif';x.fillText('CAUTION',w*.06,h*.3);x.font=h*.12+'px sans-serif';x.fillText('Rotating Machinery',w*.06,h*.5);x.fillText('Keep hands and fingers clear',w*.06,h*.68);x.fillText('Do not operate without guards',w*.06,h*.86)};
+/* kích thước: tủ rộng 1.1 (x), cao 1.0 (y), sâu 0.8 (z); mặt trước là +z */
+const W=1.03,H=.98,D=.905,CZ=.0675;
+/* ===== Tủ ===== */
+const cab=grp('cab',[0,0,0]);
+box(cab,W,.03,D,0,.015,CZ,steel(0xdfe4e8));
+box(cab,.02,H,D,-W/2,H/2,CZ,steel(0xe4e8ec));const wallR=box(cab,.02,H,D,W/2,H/2,CZ,steel(0xe4e8ec));const wallT=box(cab,W,.02,D,0,H,CZ,steel(0xe4e8ec));box(cab,W,H,.015,0,H/2,CZ-D/2,steel(0xe9edf0));
+box(cab,W-.04,.05,.02,0,H-.03,CZ+D/2-.01,steel());/* gờ trên miệng tủ */
+{const g=new THREE.Group();const rv=[];for(let y=.1;y<H;y+=.15)rv.push([-W/2+.012,y,CZ+D/2-.03]);rivets(cab,rv.map(p=>[p[0]+.02,p[1],p[2]]))}
+const door=new THREE.Group();door.position.set(-W/2,0,CZ+D/2);cab.add(door);const dm=box(door,.5,H,.02,.25,H/2,0,steel(0xe4e8ec));
+for(const y of[.2,.5,.8])cyl(door,.012,.012,.08,-.005,y,0,steel(),'y',14);
+box(door,.04,.14,.03,.46,.5,.025,dark());cyl(door,.012,.012,.05,.46,.5,.045,steel(),'z',14);
+/* lưới thoát nước sàn */
+const grate=ctex(256,256,(x,w,h)=>{x.fillStyle='#8e969d';x.fillRect(0,0,w,h);x.fillStyle='#4b5157';for(let i=0;i<8;i++)for(let j=0;j<16;j++)x.fillRect(i*32+4,j*16+3,24,10)},3,3);
+{const m=box(cab,.44,.004,.5,.34,.034,.14,new THREE.MeshStandardMaterial({map:grate,metalness:.6,roughness:.5}));m.castShadow=false}
+/* ===== Ray sàn (máng chữ U) ===== */
+const rai=grp('rai',[0,-.08,0]);
+for(const x of[-.15,.15]){box(rai,.06,.008,.82-.12,x,.037,0,steel());box(rai,.008,.03,.7,x-.026,.05,0,steel());box(rai,.008,.03,.7,x+.026,.05,0,steel())}
+/* ===== Khối cuộn ống ===== */
+const ree=grp('ree',[0,.2,-.05]);
+box(ree,.64,.14,.44,0,.14,0,steel());/* hộp đáy */
+box(ree,.58,.02,.44,0,.063,0,steel(0xaab2b9));
+const plate=lab(ree,.58,.11,0,.15,.221,(x,w,h)=>{x.fillStyle='#0c0d0e';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold '+h*.22+'px sans-serif';x.fillText('POTABLE WATER SYSTEM',w*.12,h*.62);x.font=h*.12+'px sans-serif';x.fillStyle='#bbb';x.fillText('Airport Equipment',w*.12,h*.3);x.fillStyle='#fff';x.fillRect(w*.04,h*.36,w*.045,h*.3)});
+lab(ree,.1,.06,.23,.1,.2215,(x,w,h)=>cautionDraw(x,w,h));
+lab(ree,.1,.05,-.24,.1,.2215,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#1a3ea0';x.fillRect(0,0,w*.16,h);x.fillStyle='#111';x.font=h*.17+'px sans-serif';x.fillText('Run for 15 seconds',w*.2,h*.4);x.fillText('before connecting',w*.2,h*.75)});
+{const pts=[];for(const x of[-.29,.29])for(const y of[.1,.18])pts.push([x,y,.222]);rivets(ree,pts)}
+for(const s of[-1,1]){box(ree,.012,.36,.34,s*.285,.3,-.04,steel());/* má đỡ */box(ree,.012,.05,.12,s*.285,.23,.18,steel())}
+box(ree,.58,.012,.34,0,.215,-.04,steel(0xaab2b9));
+const drum=new THREE.Group();drum.position.set(0,.35,-.06);ree.add(drum);
+/* cuộn ống: các vòng xếp 2 lớp */
+for(let i=-5;i<=5;i++)tor(drum,.165,.0165,i*.033,0,0,hm,'x');
+for(let i=-5;i<=5;i++)tor(drum,.198,.0165,i*.033,0,0,hm,'x');
+for(let i=-4;i<=4;i+=2)tor(drum,.231,.0165,i*.033,0,0,hm,'x');
+const cyl2=cyl(drum,.1355,.1355,.394,0,0,0,M(0x222629,.6,.3),'x',32);
+for(const s of[-1,1]){const f=cyl(drum,.289,.289,.012,s*.203,0,0,steel(),'x',64);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;cyl(drum,.006,.006,.016,s*.21,Math.cos(a)*.24,Math.sin(a)*.24,steel(),'x',10);const h=sh(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.014,20),M(0x1c1d1f,.9)));h.rotation.z=Math.PI/2;h.position.set(s*.21,Math.cos(a+.5)*.13,Math.sin(a+.5)*.13);drum.add(h)}}
+const capT=ctex(128,128,(x,w,h)=>{x.fillStyle='#16171a';x.fillRect(0,0,w,h);for(let i=0;i<1400;i++){x.fillStyle=Math.random()<.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.3)';x.fillRect(Math.random()*w,Math.random()*h,2,2)}},2,2);const cap=sh(new THREE.Mesh(new THREE.CylinderGeometry(.255,.26,.06,64),new THREE.MeshStandardMaterial({map:capT,roughness:.8,metalness:.1})));cap.rotation.z=Math.PI/2;cap.position.x=.245;drum.add(cap);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;box(drum,.012,.03,.012,.292,Math.cos(a)*.12,Math.sin(a)*.12,steel())}
+cyl(drum,.04,.04,.05,.3,0,0,steel(),'x',20);
+cyl(drum,.035,.035,.1,-.27,0,0,steel(),'x',20);tor(drum,.04,.007,-.31,0,0,steel(),'x');
+/* ===== Khung dẫn hướng: tấm inox có ô cửa vuông, 4 con lăn đen quanh ô, ống đi xuyên qua ===== */
+const gui=grp('gui',[0,.2,.12]);const guiM=new THREE.Group();gui.add(guiM);let ox=0;const gx=.04,gy=.335,gz=.27;
+{const st=()=>steel(0xe8ecef);
+ box(guiM,.2,.058,.008,gx,gy+.0925,gz,st());box(guiM,.2,.058,.008,gx,gy-.0925,gz,st());
+ box(guiM,.058,.127,.008,gx-.071,gy,gz,st());box(guiM,.058,.127,.008,gx+.071,gy,gz,st());
+ box(guiM,.2,.008,.1,gx,gy-.121,gz-.05,st());/* chân bắt lên xe */
+ box(guiM,.012,.2,.1,gx-.094,gy,gz-.05,st());box(guiM,.012,.2,.1,gx+.094,gy,gz-.05,st());
+ for(const dx of[-.08,.08])for(const dy of[-.09,.09]){cyl(guiM,.007,.007,.008,gx+dx,gy+dy,gz+.006,steel(),'z',6);}
+ cyl(guiM,.017,.017,.09,gx-.052,gy,gz+.026,dark(),'y',24);cyl(guiM,.017,.017,.09,gx+.052,gy,gz+.026,dark(),'y',24);
+ cyl(guiM,.017,.017,.1,gx,gy+.052,gz+.026,dark(),'x',24);cyl(guiM,.017,.017,.1,gx,gy-.052,gz+.026,dark(),'x',24);
+ for(const [dx,dy,r] of[[-.052,.047,'y'],[.052,.047,'y']])cyl(guiM,.006,.006,.012,gx+dx,gy+dy+.0,gz+.026,steel(),'y',8);
+ box(guiM,.2,.008,.12,gx,gy+.12,gz-.06,st());/* tấm che phía trên */}
+/* ===== Dải chổi và xích cáp ===== */
+const bru=grp('bru',[0,.1,.2]);
+box(bru,.6,.02,.17,0,.225,.32,dark());
+box(bru,.6,.045,.012,0,.24,.405,steel());box(bru,.012,.045,.17,-.3,.24,.32,steel());box(bru,.012,.045,.17,.3,.24,.32,steel());
+const NB=520,im=new THREE.InstancedMesh(new THREE.BoxGeometry(.0028,.03,.0028),M(0x0a0a0a,.95),NB);const d=new THREE.Object3D();
+for(let i=0;i<NB;i++){const strip=i%2?1:0;d.position.set(-.28+Math.random()*.56,.245,.26+strip*.12+(Math.random()-.5)*.025);d.rotation.set((Math.random()-.5)*.35,0,(Math.random()-.5)*.35);if(Math.random()<.05)d.rotation.z=(Math.random()-.5)*1.4;d.updateMatrix();im.setMatrixAt(i,d.matrix)}bru.add(im);
+for(let i=0;i<26;i++)box(bru,.02,.018,.024,-.26+i*.0208,.235,.32,M(0x2b2e32,.55,.2));/* xích cáp */
+/* ===== Ống xanh ra (đường cong theo thanh kéo) + quả cầu ===== */
+const hos=grp('hos',[0,0,.15]);const bal=grp('bal',[0,0,.2]);
+let hoseMesh=null,curve=null;const ballMesh=sh(new THREE.Mesh(new THREE.SphereGeometry(.0635,40,28),M(0xe2580a,.8)));ballMesh.scale.set(1,.86,1);bal.add(ballMesh);
+{const sm=M(0x9a3a08,.9);const sg=new THREE.Mesh(new THREE.TorusGeometry(.0636,.0028,8,48),sm);ballMesh.add(sg);
+ const pl=M(0xb9bfc5,.35,.8);const bo=sh(new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,6),pl));bo.rotation.z=Math.PI/2;bo.position.set(.0635,0,.0);ballMesh.add(bo);
+ const wa=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.002,20),pl);wa.rotation.z=Math.PI/2;wa.position.set(.0615,0,0);ballMesh.add(wa);
+ const ho=new THREE.Mesh(new THREE.CylinderGeometry(.0185,.0185,.003,20),M(0x2a2a2a,.9));ho.position.set(0,.0545,0);ballMesh.add(ho);const ho2=ho.clone();ho2.position.y=-.0545;ballMesh.add(ho2)}
+function hose(t){if(hoseMesh){hos.remove(hoseMesh);hoseMesh.geometry.dispose()}
+ const o=t*.5;
+ const X=gx+ox,pts=[[X,.43,.06],[X,.38,.16],[X,.34,.25],[X,.33,.29],[X+.03,.31,.37],[X+.1,.24,.43],[X+.2,.14,.5],[X+.24,.065,.58+o*.4],[X+.12,.045,.7+o],[X-.1,.04,.76+o],[-.3,.06,.68+o*.5],[-.38,.2,.46],[-.4,.4,.31],[-.4,.47,.28]].map(a=>new THREE.Vector3(...a));
+ curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',.45);
+ hoseMesh=sh(new THREE.Mesh(new THREE.TubeGeometry(curve,140,.0165,14,false),hm));hos.add(hoseMesh);
+ let bt=.3,bd=9;for(let k=.15;k<.5;k+=.004){const d=curve.getPointAt(k).distanceTo(new THREE.Vector3(X+.13,.2,.45));if(d<bd){bd=d;bt=k}}const p=curve.getPointAt(bt),tg=curve.getTangentAt(bt);ballMesh.position.copy(p);ballMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tg)}
+hose(0);
+/* ===== Động cơ 24VDC + khớp nước ở đầu trục ===== */
+const mot=grp('mot',[.12,0,0]);
+cyl(mot,.075,.075,.13,.37,.5,-.06,M(0x6c747c,.45,.6),'x',40);cyl(mot,.085,.085,.012,.302,.5,-.06,steel(),'x',40);cyl(mot,.06,.06,.03,.44,.5,-.06,M(0x4a5056,.5,.5),'x',32);
+for(let k=0;k<8;k++){const a=k/8*Math.PI*2;box(mot,.1,.008,.01,.37,.5+Math.cos(a)*.078,-.06+Math.sin(a)*.078,M(0x5a626a,.5,.6)).rotation.x=-a}
+box(mot,.06,.05,.06,.37,.585,-.06,M(0x23272b,.6,.3));
+cyl(mot,.012,.012,.07,.33,.545,-.12,steel(),'y',12);box(mot,.035,.035,.035,.33,.5,-.145,steel());cyl(mot,.016,.016,.05,.33,.53,-.145,steel(),'y',12);
+mot.children.forEach(c=>c.position.y-=.15);
+/* ===== Cấp nước vào: ống đứng, van, khớp ===== */
+const inl=grp('inl',[-.18,.1,0]);const ix=-.4,iz=.28;
+box(inl,.12,.012,.12,ix,.99,iz,steel());/* giá treo trên */
+cyl(inl,.028,.028,.3,ix,.84,iz,steel(0xd9dee2));
+{const kn=ctex(64,64,(x,w,h)=>{x.fillStyle='#b8bec4';x.fillRect(0,0,w,h);x.strokeStyle='#6f757b';x.lineWidth=1.2;for(let i=0;i<w;i+=4){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}},12,1);const k=sh(new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.1,40),new THREE.MeshStandardMaterial({map:kn,metalness:.7,roughness:.45})));k.position.set(ix,.9,iz);inl.add(k)}
+/* tấm chắn nylon (nylon scuff guard) */
+cyl(inl,.075,.075,.012,ix,.74,iz,M(0x16181a,.7,.1),'y',48);cyl(inl,.032,.032,.014,ix,.74,iz,steel(),'y',20);
+/* van bi 316 + tay gạt */
+cyl(inl,.034,.034,.1,ix,.65,iz,steel(0xd9dee2),'y',28);box(inl,.06,.05,.05,ix,.6,iz,steel());cyl(inl,.01,.01,.1,ix+.05,.6,iz,steel(),'x',10);box(inl,.012,.02,.13,ix+.11,.6,iz-.04,M(0x1d4fd8,.5));
+lab(inl,.03,.012,ix-.036,.65,iz+.012,(x,w,h)=>{x.fillStyle='#c9cfd4';x.fillRect(0,0,w,h);x.fillStyle='#222';x.font='bold '+h*.8+'px sans-serif';x.fillText('316',w*.3,h*.85)},-Math.PI/2);
+/* đầu ống ép (swaged hosetail) */
+cyl(inl,.026,.026,.1,ix,.53,iz,steel(0xe0e4e8),'y',28);tor(inl,.028,.004,ix,.58,iz,steel());tor(inl,.028,.004,ix,.48,iz,steel());
+/* ===== Cụm van bi, RPZ/PRV, đồng hồ áp, thẻ kiểm tra (dọc vách phải) ===== */
+const bfp=grp('bfp',[.12,.06,.1]);const px=.465;
+const dial=ctex(128,128,(x,w,h)=>{x.fillStyle='#fafafa';x.fillRect(0,0,w,h);x.strokeStyle='#222';x.lineWidth=3;for(let i=0;i<=14;i++){const a=Math.PI*.8+i/14*Math.PI*1.4;x.beginPath();x.moveTo(64+Math.cos(a)*44,64+Math.sin(a)*44);x.lineTo(64+Math.cos(a)*56,64+Math.sin(a)*56);x.stroke()}x.strokeStyle='#111';x.lineWidth=4;x.beginPath();x.moveTo(64,64);x.lineTo(64+Math.cos(2.9)*42,64+Math.sin(2.9)*42);x.stroke();x.fillStyle='#222';x.font='bold 14px sans-serif';x.fillText('psi',52,98);x.font='10px sans-serif';x.fillText('kg/cm2',46,112)});
+/* ống đứng dọc vách phải + cút + ống ngang xuống sàn */
+tube(bfp,[[px,.9,-.34],[px,.5,-.34],[px,.18,-.34]],.02,steel(),30);tube(bfp,[[px,.18,-.34],[px,.12,-.3],[px,.115,-.22],[px,.115,.0]],.02,steel(),30);
+for(const y of[.62,.3])tor(bfp,.026,.006,px,y,-.34,steel(),'y');tor(bfp,.026,.006,px,.115,-.12,steel(),'z');
+/* van bi tay gạt xanh */
+cyl(bfp,.027,.027,.1,px,.115,.05,steel(0xe0e4e8),'z',24);cyl(bfp,.011,.011,.06,px,.175,.05,steel(),'y',10);box(bfp,.12,.014,.016,px-.04,.205,.05,M(0x1d8fe0,.55)).rotation.y=-.1;
+cyl(bfp,.03,.03,.03,px,.115,.115,steel(),'z',6);/* khớp ren */
+/* thân RPZ/PRV (đúc) */
+box(bfp,.1,.085,.11,px,.16,.19,steel(0xb8bec4));cyl(bfp,.04,.04,.05,px,.23,.19,steel(0xb8bec4),'y',28);cyl(bfp,.016,.016,.04,px-.06,.16,.15,steel(),'x',10);cyl(bfp,.016,.016,.04,px-.06,.16,.23,steel(),'x',10);
+cyl(bfp,.014,.014,.05,px,.25,.15,steel(),'y',10);cyl(bfp,.012,.012,.045,px,.25,.23,steel(),'y',10);
+{const gg=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.026,36),[steel(),new THREE.MeshStandardMaterial({map:dial,roughness:.3}),steel()]);gg.rotation.x=Math.PI/2;gg.position.set(px-.02,.31,.205);bfp.add(sh(gg));cyl(bfp,.008,.008,.06,px-.02,.27,.19,steel(),'y',10);cyl(bfp,.02,.02,.03,px-.02,.28,.19,steel(),'y',14)}
+lab(bfp,.045,.02,px+.052,.17,.17,(x,w,h)=>{x.fillStyle='#e8e000';x.fillRect(0,0,w,h);x.fillStyle='#222';x.font='bold '+h*.5+'px sans-serif';x.fillText('FLUSH',w*.1,h*.7)},Math.PI/2);
+lab(bfp,.06,.085,px-.09,.2,.2,(x,w,h)=>{x.fillStyle='#1c3da8';x.fillRect(0,0,w,h);x.fillStyle='#ffd800';x.fillRect(0,0,w,h*.28);x.fillStyle='#fff';x.fillRect(w*.08,h*.35,w*.84,h*.6);x.fillStyle='#222';x.font='bold '+h*.1+'px sans-serif';x.fillText('SOUTH AUCKLAND',w*.1,h*.2);x.fillText('BACKFLOW TEST TAG',w*.12,h*.9)},-Math.PI/2);
+/* ống ra từ RPZ về phía trục cuộn */
+cyl(bfp,.02,.02,.1,px,.16,.285,steel(),'z',16);tor(bfp,.026,.006,px,.16,.255,steel(),'z');
+/* ===== Cảm biến lưu lượng + ống bện ===== */
+const flo=grp('flo',[0,.14,.08]);const fy=.78;
+{const br=ctex(64,64,(x,w,h)=>{x.fillStyle='#aab1b8';x.fillRect(0,0,w,h);x.strokeStyle='#5f666d';x.lineWidth=1.4;for(let i=-h;i<w+h;i+=5){x.beginPath();x.moveTo(i,0);x.lineTo(i+h,h);x.stroke();x.beginPath();x.moveTo(i+h,0);x.lineTo(i,h);x.stroke()}},30,1);
+ tube(flo,[[.33,.41,-.145],[.3,.55,-.2],[.2,.66,-.27],[.12,.72,-.32],[.06,.76,-.34],[0,fy,-.34]],.018,new THREE.MeshStandardMaterial({map:br,metalness:.7,roughness:.4}),40);}
+cyl(flo,.02,.02,.1,.07,fy,-.34,steel(),'x');box(flo,.075,.05,.05,.15,fy,-.34,M(0x2a2d31,.4,.3));
+box(flo,.04,.02,.004,.15,fy+.005,-.314,M(0x110000,.3));lab(flo,.034,.014,.15,fy+.005,-.3115,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#ff2a2a';x.font='bold '+h*.8+'px monospace';x.fillText('30',w*.3,h*.85)});
+cyl(flo,.012,.012,.03,.15,fy+.04,-.34,M(0xff7a00,.45,.2));box(flo,.03,.03,.012,.175,fy+.065,-.34,M(0xff7a00,.45,.2));
+cyl(flo,.02,.02,.08,.23,fy,-.34,steel(),'x');tor(flo,.022,.006,.19,fy,-.34,steel(),'x');
+/* ===== Bầu lọc + ruột lọc xếp nếp ===== */
+const fil=grp('fil',[.14,.14,0]);
+cyl(fil,.055,.055,.4,.31,.62,-.34,steel(0xeef2f5));tor(fil,.06,.007,.31,.82,-.34,steel(),'y');tor(fil,.06,.007,.31,.43,-.34,steel(),'y');
+cyl(fil,.058,.058,.025,.31,.84,-.34,steel(),'y');lab(fil,.026,.026,.31,.7,-.283,(x,w,h)=>{x.fillStyle='#2aa3df';x.beginPath();x.arc(w/2,h/2,w/2,0,7);x.fill();x.fillStyle='#fff';x.font='bold '+h*.55+'px sans-serif';x.fillText('20',w*.18,h*.7)});
+box(fil,.12,.05,.08,.31,.855,-.34,steel(0xdde2e6));for(const dx of[-.045,.045])cyl(fil,.007,.007,.04,.31+dx,.89,-.34,steel(),'y',8);
+cyl(fil,.02,.02,.04,.382,.86,-.34,steel(),'x');tube(fil,[[.38,.86,-.34],[.43,.88,-.34],[.465,.9,-.34]],.02,steel(),20);tube(fil,[[.465,.9,-.34],[.48,.93,-.34]],.001,steel(),4);tor(fil,.026,.006,.415,.875,-.34,steel(),'x');
+/* ===== Hộp nút nhấn + dừng khẩn (treo dưới bầu lọc) ===== */
+const est=grp('est',[.2,.05,.08]);const ex0=.385,ey0=.46,ez=-.345;
+box(est,.11,.115,.045,ex0,ey0,ez,M(0xffd800,.5));box(est,.11,.115,.03,ex0,ey0,ez-.035,M(0x161718,.6));
+box(est,.012,.13,.01,ex0-.05,ey0,ez-.06,steel());box(est,.05,.05,.004,ex0-.05,ey0,ez-.07,steel());
+cyl(est,.022,.022,.018,ex0,ey0+.025,ez+.03,M(0xdfe2e5,.4),'z',28);cyl(est,.026,.026,.008,ex0,ey0+.025,ez+.024,M(0x555a60,.6),'z',28);
+cyl(est,.03,.03,.01,ex0,ey0-.03,ez+.025,M(0x1fb08a,.5),'z',28);cyl(est,.028,.024,.03,ex0,ey0-.03,ez+.04,M(0xd8101a,.35),'z',28);
+cyl(est,.012,.012,.03,ex0,ey0+.073,ez,dark(),'y',14);cyl(est,.014,.014,.02,ex0,ey0+.09,ez,M(0x0f1012,.7),'y',14);
+for(const dx of[-.045,.045])for(const dy of[-.05,.05])cyl(est,.005,.005,.004,ex0+dx,ey0+dy,ez+.024,M(0xe8c800,.5),'z',8);
+/* ===== Hộp điện + ốc luồn cáp + cáp ===== */
+const ebx=grp('ebx',[-.05,.2,-.1]);box(ebx,.3,.32,.11,-.1,.8,-.33,steel(0xb4bcc3));box(ebx,.01,.2,.012,-.1,.78,-.282,M(0x777e85,.4,.8));cyl(ebx,.016,.016,.02,.0,.78,-.29,steel(),'z',14);
+lab(ebx,.24,.07,-.1,.9,-.2735,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#f2de00';x.fillRect(w*.3,0,w*.7,h);x.fillStyle='#111';x.beginPath();x.moveTo(w*.15,h*.1);x.lineTo(w*.26,h*.9);x.lineTo(w*.04,h*.9);x.fill();x.font='bold '+h*.4+'px sans-serif';x.fillText('DANGER',w*.38,h*.45);x.font=h*.2+'px sans-serif';x.fillText('High Voltages Present',w*.34,h*.8)});
+for(const x of[-.17,-.12,-.07,-.02])cyl(ebx,.01,.011,.035,x,.62,-.34,M(0x0f1012,.7),'y',12);
+tube(ebx,[[-.12,.6,-.34],[-.12,.45,-.345],[.0,.4,-.345],[.26,.4,-.345]],.004,dark(),30);tube(ebx,[[-.07,.6,-.34],[-.05,.5,-.345],[.02,.55,-.345],[.1,.62,-.34],[.28,.7,-.345]],.004,dark(),30);
+tube(ebx,[[-.17,.6,-.34],[-.3,.5,-.345],[-.34,.3,-.34],[-.3,.1,-.2],[-.2,.08,.0]],.004,dark(),40);
+for(const p of[[-.34,.3],[-.12,.45]])cableTie(ebx,p[0],p[1],-.343);
+box(ebx,.16,.24,.008,-.33,.72,-.372,M(0x9aa1a8,.4,.8));
+ebx.children.forEach(c=>c.position.x+=.1);
+/* ===== đăng ký mesh để raycast ===== */
+/* Tất cả mesh: ghi nhận nhóm để raycast */
+const meshes=[];parts.traverse(o=>{if(o.isMesh){let g=o.parent;while(g&&!g.userData.id)g=g.parent;if(g){o.userData.gid=g.userData.id;meshes.push(o)}}});
+meshes.push(ballMesh);ballMesh.userData.gid='bal';
+const label={};
+let tgt=null;function focus(id){if(!id){tgt={t:new THREE.Vector3(0,.42,.05),p:new THREE.Vector3(.05,.8,2.2)};return}const bb=new THREE.Box3().setFromObject(groups[id]);const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).length();const dir=cam.position.clone().sub(OC.target).normalize();tgt={t:c,p:c.clone().add(dir.multiplyScalar(Math.max(.55,sz*1.6)))}}
+function pick(id){sel=id;focus(id);document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));info(id);
+ meshes.forEach(m=>{const on=!id||m.userData.gid===id;const mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(mt=>{mt.transparent=!on;mt.opacity=on?1:.12;mt.depthWrite=on;if(mt.emissive)mt.emissive.setHex(on&&id?0x113355:0)})});
+ if(!id)cab_door(1)}
+function cab_door(o){door.rotation.y=-o*1.9}
+let dOpen=1;cab_door(1);dm.material.opacity=1;
+$('#wl').onclick=()=>{const h=wallR.visible;wallR.visible=!h;wallT.visible=!h;$('#wl').textContent=h?'Hiện vách phải và nắp':'Ẩn vách phải và nắp'};
+$('#dr').onclick=()=>{dOpen=dOpen?0:1;cab_door(dOpen)};
+/* điều khiển */
+let ex=0;
+function apply(){parts.children.forEach(g=>g.position.copy(g.userData.ex).multiplyScalar(ex))}
+$('#ex').oninput=e=>{ex=e.target.value/100;apply()};
+$('#hz').oninput=e=>hose(e.target.value/100);
+$('#rl').oninput=e=>{const v=e.target.value/100;drum.rotation.x=v*Math.PI*4;ox=.14*Math.sin(v*Math.PI*4);guiM.position.x=ox;hose($('#hz').value/100)};
+$('#rs').onclick=()=>{ox=0;guiM.position.x=0;$('#ex').value=0;$('#hz').value=0;$('#rl').value=0;ex=0;apply();hose(0);drum.rotation.x=0;pick('');cam.position.set(.05,.8,2.2);OC.target.set(0,.42,.05)};
+/* chọn bằng bấm */
+const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(meshes.filter(m=>m.material.opacity>.5),false)[0];if(h&&h.object.userData.gid)pick(h.object.userData.gid===sel?'':h.object.userData.gid)});
+function resize(){const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);new ResizeObserver(resize).observe(cv.parentElement);
+info('');resize();$('#ld').hidden=true;
+window.__pws={pick,cam,S,R,OC};
+R.setAnimationLoop(()=>{if(tgt){OC.target.lerp(tgt.t,.12);cam.position.lerp(tgt.p,.12);if(OC.target.distanceTo(tgt.t)<.002)tgt=null}OC.update();R.render(S,cam)});
+</script></body></html>

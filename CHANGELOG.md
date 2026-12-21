@@ -1,11 +1,26 @@
 # Nhật ký thay đổi
 
-## v47
-- HVAC: thêm tab **Cầu dẫn FLB** (`js/flb.js`, `data/flb.json`, `hvac/flb/`): mặt bằng 32 cầu, 101 bản vẽ thi công ACMV (hồ sơ LTIA-5.10-PMU-80000-ABE-SDS-0227E), danh sách AHU, FCU, EAF, miệng gió, ống gió, hộp gió, ống nước, van của từng cầu.
-- Bấm thiết bị trong danh sách thì bản vẽ mở đúng tờ, phóng tới và khoanh vị trí; bấm điểm trên bản vẽ thì mở thông tin thiết bị.
-- Ghi kết quả kiểm tra (Đạt / Cần xử lý, ghi chú), lưu trên trình duyệt của máy đang dùng. Xuất hồ sơ từng cầu kèm bản vẽ (in hoặc lưu PDF), tải bảng CSV.
-- Trang chi tiết HVAC: mã AHU/FCU/EAF thuộc cầu dẫn có nút mở bản vẽ FLB.
-- Sửa lỗi: bấm bất kỳ đâu trong một hệ thống làm trang nhảy về đầu (`js/app.js`).
+## v54 - Ghép cập nhật BHS (21/12/2026)
+- devices.json: 8.253 mã (thêm 3.374 mã mới), giữ nguyên tình trạng nghiệm thu `st`/`tg` của 4.879 mã cũ; mã mới đặt "Chưa cập nhật".
+- Thêm Network Device Plan (np.json + np/p11-p15.jpg), vị trí tủ điện trên bản vẽ EM (elpos.json), sơ đồ SDS (sds.json).
+- Giao diện: bảng thông tin Network Device Plan, danh sách tủ CCC theo khu, điểm đánh dấu trên bản vẽ Plan / SDS / EM; tìm kiếm theo ký hiệu bản vẽ (ka).
+- positions.json, electrical.json cập nhật.
+
+## v53
+- PWS: thiết bị bên hông làm lại theo ảnh (ống inox dọc vách phải, cút, tri-clamp, van bi, thân RPZ/PRV, đồng hồ áp, thẻ, đầu bầu lọc, hộp nút nhấn, nắp đen đúc ở đầu trục); thêm nút ẩn vách phải và nắp để xem; bố cục tổng thể chỉnh theo ảnh chính diện (hộp điện DANGER giữa phía trên, cuộn thấp sau autowinder, ống đi xuống rồi vòng sang trái).
+
+## v52
+- PWS: ống đi xuyên ô cửa autowinder giữa 4 con lăn; autowinder chạy qua lại khi xoay cuộn; thêm động cơ 24VDC + khớp nước + ống bện về đầu trục; đầu nối máy bay làm lại (tấm chắn nylon, van 316, đầu ép); thêm 5 bản vẽ gốc, sơ đồ điện, hồ sơ pháp lý.
+
+## v51
+- PWS: quả chặn ống cam làm lại theo ảnh thật (cầu dẹt kẹp quanh ống, có đường ghép và bu lông bên hông, màu cam đậm mờ, nằm trên ống ngay trước khung dẫn hướng).
+
+## v50
+- PWS: mô hình 3D chi tiết hơn theo kích thước trong tài liệu O&M (tủ 1030x905x980, trống 578/271/394, quả chặn 5 inch); thêm tab Thông số và vận hành (chuỗi dòng nước, lịch bảo trì, xử lý sự cố, an toàn).
+
+## v49
+- ASE: tab Cấp nước PWS: mô hình 3D tủ PWS (13 bộ phận, mở tách rời, kéo ống, xoay cuộn) + thư viện 21 ảnh thực tế (ase/pws).
+- Kèm v48: hồ sơ ACMV và cảm biến LBMS ở HVAC, Mèo tra cứu nội dung ACMV.
 
 ## v36
 - PCA: bo cau, GPU, PWS khoi mo hinh; dung ben trong tu dien theo IPL (mo cua duoc); cuon Air Coil lam lai theo anh thuc te.
@@ -79,3 +94,7 @@
 - Bản vẽ mặt bằng: hiện "Đang tải bản vẽ NN%", tự thoát khi mạng treo (15 giây với Range, 150 giây với cả gói).
 - Mèo LTIA học Báo cáo Thiết kế kỹ thuật (1404 trang): data/tdr_text.json + js/kb.js; trả lời tiếng Việt kèm số trang; thẻ tổng quan nhà ga; dịch từ khóa Việt sang Anh để tìm trong sổ tay O&M.
 - Báo cáo công việc hàng ngày (Quản lý > Báo cáo công việc hàng ngày): mỗi người nhập, sao chép tin Zalo / cột ngày dán Google Sheet, tải bảng tháng CSV, gửi lên Google Sheet qua tools/google_apps_script_bao_cao.gs.
+
+## v48
+- HVAC: thêm mục "Cảm biến LBMS" (18 hạng mục, lọc theo tên/model/hãng) và mục lục "Hướng dẫn vận hành ACMV" (theo trang PDF).
+- Mèo đọc thêm hồ sơ ACMV (RFA 0851, 190 trang) và cảm biến LBMS (RFA 0160, 335 trang): `data/acmv_text.json`; PDF gốc chưa đưa lên web (quá lớn).

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vị trí cửa gate nhà ga LTIA</title>
+<style>
+:root{--bg:#e9edf1;--fg:#18222d;--pn:#fff;--bd:#c9d1d9;--ac:#0b6bcb;--mu:#5a6775}
+@media (prefers-color-scheme:dark){:root{--bg:#0f151c;--fg:#e6edf3;--pn:#18202a;--bd:#2f3b4a;--ac:#5aa9ff;--mu:#97a4b3}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+#bar{display:flex;gap:6px;padding:8px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
+.c{border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+.c.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.z{padding:6px 10px}
+#st{font-size:12px;color:var(--mu);padding:4px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}
+#v{flex:1;min-height:0;position:relative;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+#v.g{cursor:grabbing}
+#im{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+#ld{position:absolute;left:12px;top:10px;background:rgba(11,47,92,.9);color:#fff;padding:4px 10px;border-radius:999px;font-size:12px}
+</style></head><body>
+<div id="bar"><button class="c on" data-i="0">Tầng trệt</button><button class="c" data-i="1">Tầng 1</button><button class="c" data-i="2">Tầng 2</button><button class="c" data-i="3">Tầng 3</button><span style="flex:1"></span><button class="c z" id="zi" aria-label="Phóng to">＋</button><button class="c z" id="zo" aria-label="Thu nhỏ">－</button><button class="c z" id="zr">Vừa khung</button></div>
+<div id="st"></div>
+<div id="v"><img id="im" alt="Bản vẽ vị trí cửa gate" draggable="false"><div id="ld">Đang tải bản vẽ…</div></div>
+<script>
+(function(){
+const T=[['Tầng trệt','LTIA-PTB-1-SI-GF-XX-0001 · Mặt bằng đồ họa và bảng hiệu, tầng trệt'],['Tầng 1','LTIA-PTB-1-SI-1F-XX-0001 · Mặt bằng đồ họa và bảng hiệu, loại 1 (có sơ đồ cửa C, D, E, F, G…)'],['Tầng 2','LTIA-PTB-1-SI-2F-XX-0001 · Mặt bằng đồ họa và bảng hiệu, loại 2'],['Tầng 3','LTIA-PTB-1-SI-3F-XX-0001 · Mặt bằng đồ họa và bảng hiệu, loại 3']];
+const v=document.getElementById('v'),im=document.getElementById('im'),ld=document.getElementById('ld'),st=document.getElementById('st');
+let s=1,x=0,y=0,fit=1,cur=0;const P=new Map();let pd=0,pm=null;
+function ap(){im.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'}
+function clamp(){const w=im.naturalWidth*s,h=im.naturalHeight*s,W=v.clientWidth,H=v.clientHeight;x=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,x));y=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,y))}
+function fitIt(){if(!im.naturalWidth)return;fit=Math.min(v.clientWidth/im.naturalWidth,v.clientHeight/im.naturalHeight);s=fit;clamp();ap()}
+function zoom(k,cx,cy){const n=Math.min(fit*12,Math.max(fit*.9,s*k));cx=cx==null?v.clientWidth/2:cx;cy=cy==null?v.clientHeight/2:cy;x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;clamp();ap()}
+function load(i){cur=i;ld.hidden=false;ld.textContent='Đang tải bản vẽ…';st.textContent=T[i][1];document.querySelectorAll('#bar .c[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));im.style.visibility='hidden';im.src='t'+i+'.webp'}
+im.onload=()=>{ld.hidden=true;im.style.visibility='';fitIt()};
+im.onerror=()=>{ld.hidden=false;ld.textContent='Không tải được bản vẽ, kiểm tra mạng rồi thử lại'};
+document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('.c[data-i]');if(b)load(+b.dataset.i)});
+document.getElementById('zi').onclick=()=>zoom(1.5);document.getElementById('zo').onclick=()=>zoom(1/1.5);document.getElementById('zr').onclick=fitIt;
+v.addEventListener('wheel',e=>{e.preventDefault();const r=v.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+v.addEventListener('pointerdown',e=>{v.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);v.classList.add('g');if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+v.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+ if(P.size===1){x+=e.clientX-o[0];y+=e.clientY-o[1];clamp();ap()}
+ else if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),r=v.getBoundingClientRect();if(pd)zoom(d/pd,(a[0][0]+a[1][0])/2-r.left,(a[0][1]+a[1][1])/2-r.top);pd=d}});
+const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size)v.classList.remove('g')};
+v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+v.addEventListener('dblclick',e=>{const r=v.getBoundingClientRect();zoom(2,e.clientX-r.left,e.clientY-r.top)});
+addEventListener('resize',()=>{if(s<=fit*1.001)fitIt();else{clamp();ap()}});
+load(1);
+})();
+</script></body></html>

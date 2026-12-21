@@ -2,22 +2,33 @@ window.onerror=function(m){var e=document.getElementById('cnt');if(e)e.textConte
 (async()=>{
 const ADMIN=/[?&]admin=1/.test(location.search);
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' ('+r.status+')');return r.json()});
-let DATA,EL,SETS,POS,PP={},LIB={cats:[],em:{}};window.LTIA_DATA={get DATA(){return DATA},get EL(){return EL}};
-try{[DATA,EL,SETS,POS]=await Promise.all([J('data/devices.json'),J('data/electrical.json'),J('data/maps.json'),J('data/positions.json')]);try{LIB=await J('data/library.json')}catch(_){}try{PP=await J('data/plcpos.json')}catch(_){}}catch(e){document.getElementById('cnt').textContent='Không tải được dữ liệu ('+e.message+'). Hãy mở trang qua địa chỉ web http hoặc https, không mở trực tiếp file.';return}
+let DATA,EL,SETS,POS,PP={},NPD=null,EP={},SDSI=null,LIB={cats:[],em:{}};window.LTIA_DATA={get DATA(){return DATA},get EL(){return EL}};
+try{[DATA,EL,SETS,POS]=await Promise.all([J('data/devices.json'),J('data/electrical.json'),J('data/maps.json'),J('data/positions.json')]);try{LIB=await J('data/library.json')}catch(_){}try{NPD=await J('data/np.json')}catch(_){}try{EP=await J('data/elpos.json')}catch(_){}try{PP=await J('data/plcpos.json')}catch(_){}}catch(e){document.getElementById('cnt').textContent='Không tải được dữ liệu ('+e.message+'). Hãy mở trang qua địa chỉ web http hoặc https, không mở trực tiếp file.';return}
 const MAPS={},BYID={};
 SETS.forEach((m,i)=>{BYID[m.id]=i;[].concat(m.plc).forEach(p=>{(MAPS[p]=MAPS[p]||[]).push(i)})});
+if(NPD)NPD.pages.forEach(g=>{BYID['np'+g.pg]=SETS.length;SETS.push({id:'np'+g.pg,plc:[],title:g.title,src:g.src,virt:1})});
+function sdsSet(a,title){const id='sds'+a;if(BYID[id]==null&&SDSI&&SDSI[a]){BYID[id]=SETS.length;SETS.push({id,plc:[],title,src:SDSI[a],virt:1})}return BYID[id]}
+function npx(d){if(!NPD||!d||d.t==null)return null;const o={ps:[],hits:[],idx:[],tail:[],note:''};
+ const pid=NPD.dev&&(NPD.dev[d.k]?d.k:(NPD.map&&NPD.map[d.k])),pd=pid?NPD.dev[pid]:null,npr=!pd&&d.t==='CCC'&&NPD.by[d.p];
+ const mn=/^CCC \d{4}\.00\.9\d/.test(d.k),one=!!npr&&npr.length===1;
+ if(pd){const i=BYID['np'+pd.pg];if(i!=null){o.idx.push(i);o.ps.push(['np'+pd.pg,pd.x,pd.y,0])}o.note='Vị trí đánh dấu là nhãn của thiết bị trên bản vẽ Network Device Plan. Nhãn nối bằng đường dẫn tới vòng tròn chỉ điểm đặt thật, nên hãy phóng to và theo đường dẫn từ nhãn.'
+  const sd=NPD.sds&&NPD.sds[pid];if(sd){const j=sdsSet(sd.a,sd.title);if(j!=null){o.idx.push(j);o.ps.push(['sds'+sd.a,sd.x,sd.y,0])}else o.needSds=1}}
+ else if(npr){[...new Set(npr.map(r=>r.pg))].forEach(pg=>{const g=NPD.pages[pg],i=BYID['np'+g.pg],rs=npr.filter(r=>r.pg===pg);if(i==null)return;(mn?o.idx:o.tail).push(i);if(mn&&one)o.ps.push(['np'+g.pg,rs[0].x,rs[0].y,0]);else rs.forEach(r=>o.hits.push(['np'+g.pg,r.x,r.y]))});
+  o.note=mn?(one?'Khu này có đúng 1 tủ trong Network Device Plan nên mã tủ chính này ứng với tủ được đánh dấu.':'Khu này có '+npr.length+' tủ trong Network Device Plan (các chấm nhỏ trên bản vẽ). Danh sách thiết bị điện không ghi mã nào ứng với tủ nào, nên chưa đánh dấu riêng từng mã.'):'Mã phụ này không có trong Network Device Plan nên chưa có vị trí riêng. Bản vẽ Plan chỉ cho xem các tủ chính cùng khu.'}
+ const e=d.el&&EP[d.el.n];if(e&&BYID[e[0]]!=null&&!(pd&&NPD.sds&&NPD.sds[pid])){o.idx.push(BYID[e[0]]);o.ps.push([e[0],e[1],e[2],e[3]]);o.note+=(o.note?' ':'')+(e[3]?'Vị trí tủ điện trên bản vẽ EM là ước lượng (nét đứt).':'Vòng đánh dấu ký hiệu tủ '+d.el.plc+' trên bản vẽ bố trí tủ điện (EM).')}
+ return o}
 
 
 const LB={w:'Rộng băng tải (mm)',v:'Tốc độ (m/s)',e:'Điện năng, tần số',m:'Động cơ',pw:'Công suất (kW)',b:'Phanh',l:'LMS',bl:'Dài dây đai (mm)',bw:'Rộng dây đai (mm)',bt:'Loại belt',bs:'Mã sản phẩm belt',ch:'Thay đổi so với thiết kế',u:'Đơn vị tính',boq:'BOQ',act:'Thực tế',df:'Chênh lệch',ok:'Đạt',ng:'Không đạt',nt:'Ghi chú thêm',dn:'Tên bản vẽ',dno:'Số bản vẽ / Activity number',mt:'Tên thiết bị'};
 const SC={'Đã lắp đặt (Điện + Cơ khí)':'#c6efce','Đã LĐ Điện, đã NT Cơ khí':'#a9d08e','Đang nghiệm thu CK':'#ffeb9c','Đang nghiệm thu Điện':'#ffe08a','Đang T&C':'#bdd7ee','Đang lắp đặt':'#f8cbad','Chưa cập nhật':'#d9d9d9'};
 const $=s=>document.querySelector(s),nz=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-DATA.forEach(d=>d.n=nz(d.k));
+DATA.forEach(d=>d.n=nz(d.k)+(d.ka?' '+nz(d.ka):''));if(NPD&&NPD.map)DATA.forEach(d=>{if(NPD.map[d.k])d.hid=1});
 const BYP={};DATA.forEach(d=>(BYP[d.p]=BYP[d.p]||[]).push(d));
 let sel=-1,list=[];
 function search(){const s=nz($('#q').value),sg=$('#sg');
  if(s.length<2){sg.style.display='none';list=[];return}
- const A=DATA.filter(d=>d.n.includes(s)).map(d=>({t:'tb',d,k:d.k,n:d.n}));
+ const A=DATA.filter(d=>!d.hid&&d.n.includes(s)).map(d=>({t:'tb',d,k:d.k,n:d.n}));
  const B=EL.filter(d=>d.k.includes(s)||nz(d.vn||'').includes(s)||nz(d.plc||'').includes(s)).map(d=>({t:'el',d,k:d.n,n:d.k}));
  list=A.concat(B).sort((x,y)=>(y.n.startsWith(s)-x.n.startsWith(s))||x.k.localeCompare(y.k,'en',{numeric:true})).slice(0,12);
  sel=list.length?0:-1;
@@ -46,26 +57,33 @@ function show(d){if(!d)return;$('#eres').innerHTML='';$('#sg').style.display='no
  if(d.alt){alt=`<div class="card" style="margin-top:14px"><h2>Mã này còn xuất hiện ở ${d.alt.length} nguồn khác</h2><div class="tw"><table><tr><th>File</th><th>Sheet / dòng</th><th>Khu vực</th><th>Tình trạng</th><th>Thực tế</th></tr>${d.alt.map(a=>`<tr><td>${esc(a.f)}</td><td>${esc(a.s)} / ${a.r}</td><td class="${a.kh!==d.kh?'diff':''}">${esc(a.kh)}</td><td class="${a.st!==d.st?'diff':''}">${esc(a.st)}</td><td class="${a.act!=null&&a.act!==d.act?'diff':''}">${esc(a.act??'')}</td></tr>`).join('')}</table></div><p class="hint">Màu cam là giá trị khác với nguồn đang hiển thị ở trên.</p></div>`}
  $('#res').innerHTML=`<div class="head"><span class="id">${esc(d.k)}</span><span class="badge" style="background:${SC[d.st]||'#ddd'}">${esc(d.st)}</span>${d.t==='CCC'?'':repHtml('bhs:'+d.k)}</div>${window.OM?OM.links(d.t):''}
  <div class="card map"><h2>Vị trí trên bản vẽ · PLC ${esc(d.p)} (${esc(d.kh)})</h2><div id="pic"></div><div class="mapbar" id="lgd"></div><div class="mapbox" id="mb"></div><p class="hint">Sơ đồ minh họa vẽ theo mã vùng và số thứ tự trong mã thiết bị, không phải bản vẽ mặt bằng. Bấm vào một ô để xem thiết bị đó.</p></div>
- <div class="grid">${card('Nhận diện',id)}${card('Thông số kỹ thuật',rows(d,['w','v','e','m','pw','b','l','bl','bw','bt','bs']))}${card('Số lượng và tình trạng',st)}${card('Bản vẽ',rows(d,['dn','dno']))}${card('Nguồn dữ liệu',src)}</div>${alt}`;
- {const o=$('#eres #pic');if(o)o.id='pic_old'}drawMap(d);pic(d);try{window.scrollTo({top:$('#res').offsetTop-8,behavior:'smooth'})}catch(e){}}
+ <div class="grid">${card('Nhận diện',id)}${card('Thông số kỹ thuật',rows(d,['w','v','e','m','pw','b','l','bl','bw','bt','bs']))}${card('Số lượng và tình trạng',st)}${card('Bản vẽ',rows(d,['dn','dno']))}${card('Nguồn dữ liệu',src)}</div>${npdHtml(d)}${alt}`;
+ d._x=npx(d);{const o=$('#eres #pic');if(o)o.id='pic_old'}drawMap(d);pic(d);if(d._x&&d._x.needSds)loadSds(d);try{window.scrollTo({top:$('#res').offsetTop-8,behavior:'smooth'})}catch(e){}}
 
+function npdHtml(d){let h='';if(!NPD)return h;
+ if(d.npd)h+=`<div class="card" style="margin-top:14px"><h2>Thông tin theo Network Device Plan</h2><dl>${[['Loại',d.npd.loai],['Khu PLC',d.p],['Tầng / phía',d.z],['Hạng mục',(d.vt||'').split(' · ')[1]],['Kết nối mạng',d.npd.net],['Cấp điện',d.npd.pw],['Bên cấp điện',d.npd.sup],['Bên cung cấp thiết bị (HW)',d.npd.hw],['Ghi chú',d.npd.ghi]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><p class="hint">Nguồn: ${esc(NPD.src||'')}.</p></div>`;
+ const npr=d.t==='CCC'&&NPD.by[d.p];
+ if(npr)h+=`<div class="card" style="margin-top:14px"><h2>Tủ CCC khu PLC ${esc(d.p)} theo Network Device Plan</h2><div class="tw"><table><tr><th>Mã</th><th>Vai trò</th><th>Tầng</th><th>Hạng mục</th><th>Phía</th><th>Kết nối mạng</th></tr>${npr.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.role)}</td><td>${esc(r.floor)}</td><td>${esc(r.step)}</td><td>${esc(r.side)}</td><td>${r.net} · ${esc(r.nd)}</td></tr>`).join('')}</table></div><p class="hint">Nguồn: ${esc(NPD.src)}. Danh sách này có ${npr.length} tủ cho khu PLC ${esc(d.p)}, còn danh sách thiết bị điện (PDP) liệt kê các mã CCC ${esc(d.p)}.00.99.A.. riêng, nên số lượng hai nguồn có thể không bằng nhau.</p></div>`;
+ if(d.el&&d.t!=='CCC'&&0)h+='';
+ return h}
+function loadSds(d){if(SDSI){return}J('data/sds.json').then(o=>{SDSI=o;if(eCur==null&&$('#res .head .id')&&$('#res .head .id').textContent===d.k){d._x=npx(d);const old=$('#res #pic');if(old){old.innerHTML='';pic(d)}}}).catch(()=>{})}
 const ELL={n:'Tên thiết bị',model:'Loại (model)',vn:'Tên tiếng Việt',stt:'STT',plc:'Địa chỉ PLC',fl:'Tầng',side:'Hướng',loc:'Vị trí',pw:'Nguồn điện',feed:'Nguồn cấp (feeder)',fg:'Nhóm nguồn tổng',cls:'Phân loại tủ',nodes:'Số node mạng',dwg:'Tên bản vẽ',note:'Ghi chú',cn:'Ghi chú (danh sách tủ)'};
 const FLN={GF:'GF · Ground Floor',GPF:'GPF · Ground Floor Platform','1F':'1F · 1st Floor','2F':'2F · 2nd Floor','3F':'3F · 3rd Floor'},SDN={W:'W · Tây (West)',E:'E · Đông (East)',C:'C · Giữa (Centre)'};
 EL.forEach(d=>d.k=nz(d.n));
 let eModel='',eCur=null;
 const elv=(d,k)=>k==='fl'?(FLN[d.fl]||d.fl):k==='side'?(SDN[d.side]||d.side):String(d[k]).replace(/ \| /g,'\n');
 const elrows=(d,ks)=>ks.filter(k=>d[k]!=null).map(k=>`<dt>${ELL[k]}</dt><dd>${esc(elv(d,k))}</dd>`).join('');
-const SYS={home:['Tra cứu thiết bị','Chọn hệ thống để tra cứu thiết bị, tủ điện và bản vẽ.','assets/hero.jpg','50% 35%'],bhs:['Tra cứu thiết bị BHS','Hệ thống xử lý hành lý nhà ga hành khách: băng tải ICS, tủ điện và thiết bị điện, bản vẽ mặt bằng bố trí.','assets/bhs.jpg','50% 55%'],thang:['Hệ thống thang','Tra cứu thang máy, thang cuốn và thang bộ hành: vị trí trên mặt bằng, thông số và bản vẽ.','assets/thang.jpg','50% 55%'],ase:['Hệ thống ASE','Thiết bị phục vụ tại vị trí đỗ: 64 cầu dẫn hành khách PBB, 44 bộ cấp khí lạnh PCA và bản đồ đầu dẫn đỗ VDGS (mô hình 3D, thông số, tài liệu). GPU và PWS sắp cập nhật.','assets/ase.jpg','50% 45%'],dev:['Quản lý','Hạng mục đang được phát triển.'],hvac:['Hệ thống HVAC','Điều hòa thông gió nhà ga: tra cứu quạt, FCU, AHU và thiết bị theo tầng, kèm vị trí trên bản vẽ mặt bằng.','assets/hvac.jpg','50% 50%']};
+const SYS={home:['Tra cứu thiết bị','Chọn hệ thống để tra cứu thiết bị, tủ điện và bản vẽ.','assets/hero.jpg','50% 35%'],bhs:['Tra cứu thiết bị BHS','Hệ thống xử lý hành lý nhà ga hành khách: băng tải ICS, tủ điện và thiết bị điện, bản vẽ mặt bằng bố trí.','assets/bhs.jpg','50% 55%'],thang:['Hệ thống thang','Tra cứu thang máy, thang cuốn và thang bộ hành: vị trí trên mặt bằng, thông số và bản vẽ.','assets/thang.jpg','50% 55%'],ase:['Hệ thống ASE','Thiết bị phục vụ tại vị trí đỗ và bản vẽ cửa gate: 64 cầu dẫn hành khách PBB, 44 bộ cấp khí lạnh PCA và bản đồ đầu dẫn đỗ VDGS (mô hình 3D, thông số, tài liệu). GPU và PWS sắp cập nhật.','assets/ase.jpg','50% 45%'],dev:['Quản lý','Hạng mục đang được phát triển.'],hvac:['Hệ thống HVAC','Điều hòa thông gió nhà ga: tra cứu quạt, FCU, AHU và thiết bị theo tầng, kèm vị trí trên bản vẽ mặt bằng.','assets/hvac.jpg','50% 50%']};
 function sysgo(s){s=s||'home';document.body.dataset.sys=s;['home','bhs','thang','ase','hvac','dev'].forEach(k=>{$(k==='home'?'#home':'#sys-'+k).hidden=k!==s});{const im=SYS[s][2]||SYS.home[2],a=$('.hero .art');if(a){a.style.objectPosition=SYS[s][3]||SYS.home[3];if(!a.src.endsWith(im))a.src=im}}$('#h1').textContent=SYS[s][0];$('#hp').textContent=SYS[s][1];document.title=SYS[s][0]+' · Long Thành';if(s!=='bhs'&&location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}try{window.scrollTo({top:0})}catch(_){}if(s==='thang'&&window.thangInit)window.thangInit();if(s==='ase'&&window.aseInit)window.aseInit(s);if(s==='hvac'&&window.hvacInit)window.hvacInit()}
 window.sysgo=sysgo;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(b&&b!==document.body)sysgo(b.dataset.sys)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(b)sysgo(b.dataset.sys)});
 function ebranch(b){document.querySelectorAll('#brs .btn').forEach(x=>x.classList.toggle('on',x.dataset.b===b));$('#pane-tb').hidden=b!=='tb';$('#pane-lib').hidden=b!=='lib';$('#pane-om').hidden=b!=='om';if(b==='lib')linit();if(b==='om'&&window.omInit)omInit()}
 $('#brs').addEventListener('click',e=>{const x=e.target.closest('.btn');if(x)ebranch(x.dataset.b)});
 function eshow(d){if(!d)return;eCur=d;$('#res').innerHTML='';$('#sg').style.display='none';$('#q').value=d.n;try{location.hash='e'+d.k}catch(e){}
  $('#eres').innerHTML=`<div class="head"><span class="id">${esc(d.n)}</span><span class="badge" style="background:#bdd7ee">${esc(d.model)}</span>${d.cab?'<span class="badge" style="background:#c6efce">Có trong danh sách tủ điện</span>':''}${repHtml('bhs:'+d.n)}</div>
  <div class="grid">${card('Nhận diện',elrows(d,['n','model','vn','stt','plc']))}${card('Vị trí',elrows(d,['fl','side','loc']))}${card('Nguồn điện và mạng',elrows(d,['pw','feed','fg','cls','nodes']))}${card('Bản vẽ và ghi chú',elrows(d,['dwg','note','cn']))}</div>`;
  {const r=relDocs(d);if(r.length)$('#eres .grid').insertAdjacentHTML('afterend','<div class="card rel"><h2>Bản vẽ liên quan</h2><div class="chips">'+r.map(x=>`<button type="button" class="chip lk" data-k="${esc(x[0])}"${x[1]!=null?` data-s="${x[1]}"`:''}>${esc(x[2])}</button>`).join('')+'</div></div>')}
- {const am=/^(\d{4})\./.exec(d.plc||''),ar=am&&am[1];if(ar&&(MAPS[ar]||PP[String(d.plc).toUpperCase()])){const old=$('#res #pic');if(old)old.id='pic_old';const g=$('#eres .grid');g.insertAdjacentHTML('afterend','<div class="card map" style="margin-top:12px"><h2>Vị trí trên bản vẽ · khu '+esc(ar)+'</h2><div id="pic"></div></div>');pic({p:ar,k:'E '+d.n,n:d.n,kh:'',plc:d.plc})}}
+ {const am=/^(\d{4})\./.exec(d.plc||''),ar=am&&am[1];const ep=EP[d.n];if((ar&&(MAPS[ar]||PP[String(d.plc).toUpperCase()]))||(ep&&BYID[ep[0]]!=null)){const old=$('#res #pic');if(old)old.id='pic_old';const g=$('#eres .grid');g.insertAdjacentHTML('afterend','<div class="card map" style="margin-top:12px"><h2>Vị trí trên bản vẽ'+(ar?' · khu '+esc(ar):'')+'</h2><div id="pic"></div></div>');const ex=ep&&BYID[ep[0]]!=null?{ps:[[ep[0],ep[1],ep[2],ep[3]]],hits:[],idx:[BYID[ep[0]]],tail:[]}:null;pic({p:ar||'',k:'E '+d.n,n:d.n,kh:'',plc:d.plc,_x:ex});$('#eres .map').insertAdjacentHTML('beforeend','<p class="hint">'+(ep?(ep[3]?'Vị trí tủ ước lượng (nét đứt) trên bản vẽ bố trí tủ điện EM.':'Vòng đánh dấu ký hiệu tủ '+esc(d.plc)+' trên bản vẽ bố trí tủ điện (EM).'):'Chưa xác định được tọa độ của tủ này, bản vẽ khu vẫn hiện để tra cứu.')+'</p>')}}
  try{window.scrollTo({top:$('#eres').offsetTop-8,behavior:'smooth'})}catch(e){}}
 
 
@@ -99,10 +117,10 @@ function relDocs(d){const o=[],em=LIB.em||{};
 document.addEventListener('click',e=>{const b=e.target.closest('button.lk');if(b)libopen(b.dataset.k,b.dataset.s?+b.dataset.s:undefined)});
 
 let zm=1;
-function pic(d){const box=$('#pic'),hits=(d.plc&&PP[String(d.plc).toUpperCase()])||[],hidx=[...new Set(hits.map(h=>BYID[h[0]]).filter(x=>x!=null))],ms=(MAPS[d.p]||hidx.length)?[...new Set([...(MAPS[d.p]||[]),...hidx])]:undefined,ps=POS[d.k];
+function pic(d){const X_=d._x,box=$('#pic'),hits=((d.plc&&PP[String(d.plc).toUpperCase()])||[]).concat(X_?X_.hits:[]),hidx=[...new Set(hits.map(h=>BYID[h[0]]).filter(x=>x!=null))],ms0=(MAPS[d.p]||hidx.length)?[...new Set([...(MAPS[d.p]||[]),...hidx])]:undefined,ms=X_&&(X_.idx.length||X_.tail.length)?[...new Set([...X_.idx,...(ms0||[]),...X_.tail])]:ms0,ps=(X_&&X_.ps[0])||POS[d.k];
  if(!ms){box.innerHTML='<p class="hint" style="margin:0 0 8px">Chưa có bản vẽ mặt bằng cho PLC '+esc(d.p)+'.'+(ADMIN?' Dùng khung "Quản trị" cuối trang để thêm bản vẽ.':'')+'</p><div id="upl"></div>';upl(d);return}
  let cur=ps&&BYID[ps[0]]!=null?BYID[ps[0]]:(d.start!=null&&BYID[d.start]!=null?BYID[d.start]:(hidx.length?hidx[0]:ms[0])),rot=0,pick=false;
- const mine=()=>ps&&BYID[ps[0]]===cur?ps:null;
+ const mine=()=>{const mk=[...(X_?X_.ps:[]),POS[d.k]].filter(Boolean).find(q=>BYID[q[0]]===cur);return mk||null};
  const lab=hits.length?'Tìm thấy '+hits.length+' vị trí theo mã PLC '+String(d.plc).toUpperCase()+' trên '+hidx.length+' bản vẽ (chấm ● ở tên bản vẽ là bản có vị trí), đèn sáng màu cam.':ps?(ps[3]?'Vị trí gần đúng (theo vùng của mã này trên bản vẽ), đèn sáng màu xanh, nét đứt.':'Vị trí theo mã đọc được trên bản vẽ, đèn sáng màu cam.'):'Chưa xác định được vị trí mã này trên bản vẽ, đang hiện bản vẽ của khu '+d.p+'.';
  box.innerHTML='<div class="mapbar" id="tabs"></div><div class="mapbar"><button class="btn" id="zo" type="button" aria-label="Thu nhỏ">−</button><button class="btn" id="zf" type="button">Vừa khung</button><button class="btn" id="zi" type="button" aria-label="Phóng to">+</button><button class="btn" id="z1" type="button">Gốc</button><button class="btn" id="zg" type="button">Về vị trí</button><button class="btn" id="dm" type="button">Bật/tắt nền tối</button><button class="btn" id="rl" type="button">↺ Xoay trái</button><button class="btn" id="rr" type="button">Xoay phải ↻</button>'+(ADMIN?'<button class="btn" id="pk" type="button" style="border-color:var(--co);color:var(--co)">Đặt vị trí thiết bị này</button>':'')+'<span class="hint" style="margin:0" id="zl"></span></div><p class="hint" style="margin:0 0 8px"><b id="plb">'+esc(lab)+'</b></p><div class="vw" id="vw"><div id="iw"><img id="vi" alt="Bản vẽ mặt bằng" draggable="false"><span id="mk" hidden></span></div><div id="dimv"></div></div><p class="hint">Kéo để di chuyển, lăn chuột hoặc kẹp hai ngón để phóng to, bấm đúp để phóng to nhanh. Hãy đối chiếu mã trên bản vẽ.</p><div id="upl"></div>';
   const vw=$('#vw'),iw=$('#iw'),vi=$('#vi'),mk=$('#mk'),dv=$('#dimv');
