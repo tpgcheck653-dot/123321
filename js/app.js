@@ -49,6 +49,7 @@ const vdt=s=>{const p=String(s||'').split('-');return p.length===3?p[2]+'/'+p[1]
 function repHtml(id){const h=(window.QL&&QL.hist)?QL.hist(id):[];const t=h.length?'Đã thay thế'+(h.length>1?' '+h.length+' lần · gần nhất ':' · ')+vdt(h[0].d):'Chưa thay thế';return `<button type="button" class="badge rpb${h.length?' has':''}" data-rep="${esc(id)}" title="Bấm để xem hoặc ghi nhận lịch sử thay thế">${t}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('.rpb');if(b&&window.QL)QL.edit(b.dataset.rep)});
 document.addEventListener('ql:change',()=>{document.querySelectorAll('.rpb').forEach(b=>{b.outerHTML=repHtml(b.dataset.rep)})});
+function reveal(el){try{const r=el.getBoundingClientRect();if(r.top>innerHeight-120)window.scrollTo({top:scrollY+r.top-70,behavior:'smooth'})}catch(e){}}
 function show(d){if(!d)return;$('#eres').innerHTML='';$('#sg').style.display='none';$('#q').value=d.k;try{location.hash=nz(d.k)}catch(e){}
  const id=`<dt>Mã thiết bị</dt><dd>${esc(d.k)}</dd><dt>Loại</dt><dd>${esc(d.t)}</dd><dt>PLC</dt><dd>${esc(d.p)}</dd>${d.z?`<dt>Vùng</dt><dd>${esc(d.z)}</dd>`:''}<dt>Khu vực</dt><dd>${esc(d.kh)}</dd>${d.vt?`<dt>Vị trí</dt><dd>${esc(d.vt)}</dd>`:''}${rows(d,['mt'])}`;
  const st=`<dt>Tình trạng</dt><dd>${esc(d.st)}</dd>${d.tg&&d.tg.replace(/\s+/g,' ')!==d.st?`<dt>Ghi nhận gốc</dt><dd>${esc(d.tg)}</dd>`:''}${rows(d,['u','boq','act','df','ok','ng','ch','nt'])}`;
@@ -58,7 +59,7 @@ function show(d){if(!d)return;$('#eres').innerHTML='';$('#sg').style.display='no
  $('#res').innerHTML=`<div class="head"><span class="id">${esc(d.k)}</span><span class="badge" style="background:${SC[d.st]||'#ddd'}">${esc(d.st)}</span>${d.t==='CCC'?'':repHtml('bhs:'+d.k)}</div>${window.OM?OM.links(d.t):''}
  <div class="card map"><h2>Vị trí trên bản vẽ · PLC ${esc(d.p)} (${esc(d.kh)})</h2><div id="pic"></div><div class="mapbar" id="lgd"></div><div class="mapbox" id="mb"></div><p class="hint">Sơ đồ minh họa vẽ theo mã vùng và số thứ tự trong mã thiết bị, không phải bản vẽ mặt bằng. Bấm vào một ô để xem thiết bị đó.</p></div>
  <div class="grid">${card('Nhận diện',id)}${card('Thông số kỹ thuật',rows(d,['w','v','e','m','pw','b','l','bl','bw','bt','bs']))}${card('Số lượng và tình trạng',st)}${card('Bản vẽ',rows(d,['dn','dno']))}${card('Nguồn dữ liệu',src)}</div>${npdHtml(d)}${alt}`;
- d._x=npx(d);{const o=$('#eres #pic');if(o)o.id='pic_old'}drawMap(d);pic(d);if(d._x&&d._x.needSds)loadSds(d);try{window.scrollTo({top:$('#res').offsetTop-8,behavior:'smooth'})}catch(e){}}
+ d._x=npx(d);{const o=$('#eres #pic');if(o)o.id='pic_old'}drawMap(d);pic(d);if(d._x&&d._x.needSds)loadSds(d);reveal($('#res'));try{}catch(e){}}
 
 function npdHtml(d){let h='';if(!NPD)return h;
  if(d.npd)h+=`<div class="card" style="margin-top:14px"><h2>Thông tin theo Network Device Plan</h2><dl>${[['Loại',d.npd.loai],['Khu PLC',d.p],['Tầng / phía',d.z],['Hạng mục',(d.vt||'').split(' · ')[1]],['Kết nối mạng',d.npd.net],['Cấp điện',d.npd.pw],['Bên cấp điện',d.npd.sup],['Bên cung cấp thiết bị (HW)',d.npd.hw],['Ghi chú',d.npd.ghi]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><p class="hint">Nguồn: ${esc(NPD.src||'')}.</p></div>`;
@@ -84,7 +85,7 @@ function eshow(d){if(!d)return;eCur=d;$('#res').innerHTML='';$('#sg').style.disp
  <div class="grid">${card('Nhận diện',elrows(d,['n','model','vn','stt','plc']))}${card('Vị trí',elrows(d,['fl','side','loc']))}${card('Nguồn điện và mạng',elrows(d,['pw','feed','fg','cls','nodes']))}${card('Bản vẽ và ghi chú',elrows(d,['dwg','note','cn']))}</div>`;
  {const r=relDocs(d);if(r.length)$('#eres .grid').insertAdjacentHTML('afterend','<div class="card rel"><h2>Bản vẽ liên quan</h2><div class="chips">'+r.map(x=>`<button type="button" class="chip lk" data-k="${esc(x[0])}"${x[1]!=null?` data-s="${x[1]}"`:''}>${esc(x[2])}</button>`).join('')+'</div></div>')}
  {const am=/^(\d{4})\./.exec(d.plc||''),ar=am&&am[1];const ep=EP[d.n];if((ar&&(MAPS[ar]||PP[String(d.plc).toUpperCase()]))||(ep&&BYID[ep[0]]!=null)){const old=$('#res #pic');if(old)old.id='pic_old';const g=$('#eres .grid');g.insertAdjacentHTML('afterend','<div class="card map" style="margin-top:12px"><h2>Vị trí trên bản vẽ'+(ar?' · khu '+esc(ar):'')+'</h2><div id="pic"></div></div>');const ex=ep&&BYID[ep[0]]!=null?{ps:[[ep[0],ep[1],ep[2],ep[3]]],hits:[],idx:[BYID[ep[0]]],tail:[]}:null;pic({p:ar||'',k:'E '+d.n,n:d.n,kh:'',plc:d.plc,_x:ex});$('#eres .map').insertAdjacentHTML('beforeend','<p class="hint">'+(ep?(ep[3]?'Vị trí tủ ước lượng (nét đứt) trên bản vẽ bố trí tủ điện EM.':'Vòng đánh dấu ký hiệu tủ '+esc(d.plc)+' trên bản vẽ bố trí tủ điện (EM).'):'Chưa xác định được tọa độ của tủ này, bản vẽ khu vẫn hiện để tra cứu.')+'</p>')}}
- try{window.scrollTo({top:$('#eres').offsetTop-8,behavior:'smooth'})}catch(e){}}
+ reveal($('#eres'));try{}catch(e){}}
 
 
 let linited=false,lcat='',lkey='';
@@ -106,7 +107,7 @@ function libopen(key,sid){ebranch('lib');lkey=key;lgroups();
  document.querySelectorAll('#pic').forEach(o=>o.id='pic_old');
  $('#lres').innerHTML=`<div class="card map"><h2>${esc(g?g.name:key)} · ${esc(cn)}</h2><div id="pic"></div></div>`;
  pic({p:key,k:'LIB '+key,n:key,kh:'',start:sid});
- try{window.scrollTo({top:$('#lres').offsetTop-8,behavior:'smooth'})}catch(e){}}
+ reveal($('#lres'));try{}catch(e){}}
 function relDocs(d){const o=[],em=LIB.em||{};
  const fs=d.fl==='GF'?'GF-'+d.side:d.fl==='1F'?'1F':d.fl==='2F'?'2F-'+d.side:'';
  if(em[fs]!=null)o.push(['LIB:EM',em[fs],'Mặt bằng tủ EM · '+(FLN[d.fl]||d.fl)+' · '+(SDN[d.side]||d.side)]);

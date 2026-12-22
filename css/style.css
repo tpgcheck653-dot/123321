@@ -26,12 +26,12 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 40px;position:relative;z-inde
 #q:focus,#eq:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
 .btn.go{padding:0 26px;border-radius:14px;border:0;background:linear-gradient(135deg,#ff7a3d,#ff5a4e);color:#fff;font:700 15px "Be Vietnam Pro",sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(255,90,78,.35)}
 .btn.go:hover{filter:brightness(1.07);color:#fff;border:0}
-#sg,#esg{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 34px rgba(6,26,56,.22);max-height:340px;overflow:auto;z-index:5;display:none}
-#sg button,#esg button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);padding:11px 16px;font:inherit;cursor:pointer}
-#sg button:last-child,#esg button:last-child{border-bottom:0}
-#sg button:hover,#sg button.on,#esg button:hover,#esg button.on{background:var(--acs)}
-#sg .k,#esg .k{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;color:var(--ac)}
-#sg .m,#esg .m{color:var(--mu);font-size:13px;text-align:right}
+#sg,#esg,#hsg{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 14px 34px rgba(6,26,56,.22);max-height:340px;overflow:auto;z-index:5;display:none}
+#sg button,#esg button,#hsg button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);padding:11px 16px;font:inherit;cursor:pointer}
+#sg button:last-child,#esg button:last-child,#hsg button:last-child{border-bottom:0}
+#sg button:hover,#sg button.on,#esg button:hover,#esg button.on,#hsg button:hover,#hsg button.on{background:var(--acs)}
+#sg .k,#esg .k,#hsg .k{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;color:var(--ac)}
+#sg .m,#esg .m,#hsg .m{color:var(--mu);font-size:13px;text-align:right}
 .hint{color:var(--mu);font-size:13px;margin:8px 0 0}
 #res,#eres{margin-top:18px}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}

@@ -1,3 +1,7 @@
+## v62
+- HVAC: gõ vào ô tìm hiện danh sách tên thiết bị xổ xuống (mũi tên, Enter, bấm chọn).
+- Bấm vào thiết bị/kết quả không còn cuộn trang lên đầu (HVAC, BHS, thang, điện).
+
 ## v61
 - Gắn 66 AHU/PAU vào các tờ PHÂN VÙNG HVAC (2:5–2:15) kèm vị trí nhãn, ví dụ AHU-205; tờ phân vùng được xếp lên đầu.
 - Sửa vị trí 8 phòng AHU trên bản vẽ tổng thể.

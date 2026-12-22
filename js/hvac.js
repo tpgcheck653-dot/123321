@@ -21,6 +21,7 @@ function opts(){
  $('#hlo').innerHTML=`<option value="">Vị trí trên bản vẽ: tất cả</option><option value="y">Đã tìm thấy · ${y}</option><option value="n">Chưa tìm thấy · ${R.length-y}</option>`;
 }
 function card(r){return `<button type="button" class="tcard" data-i="${r.i}"><span class="tc">${esc(r.k)}</span> <span>· ${esc(r.t)}</span> ${r.p.length?`<span class="tst ok">${r.p.length} bản vẽ</span>`:roomPages(r).length?'<span class="tst ok">Có vị trí phòng AHU</span>':'<span class="tst wait">Chưa thấy trên bản vẽ</span>'}<small>${esc(FLN[r.fl]||r.fl)}${r.kv&&r.kv!==r.fl?' · '+esc(r.kv):''}${(r.rm||[]).length&&!(r.rm||[]).some(m=>m.r===r.kv)?' · phòng '+esc(r.rm.map(m=>m.r).join(', ')):''}</small><small>${esc(r.mo||r.boq||'')}${r.q!=null?' · SL '+esc(r.q):''}</small></button>`}
+function reveal(el){try{const r=el.getBoundingClientRect();if(r.top>innerHeight-120)window.scrollTo({top:scrollY+r.top-70,behavior:'smooth'})}catch(e){}}
 function list(){
  cur=null;vw=null;const rows=filt();
  $('#hcnt').textContent=rows.length.toLocaleString('vi')+' / '+R.length.toLocaleString('vi')+' thiết bị';
@@ -42,7 +43,7 @@ function roomView(rm){
  h+=`<h3>Thiết bị trong phòng · ${rows.length}</h3><div>${rows.map(card).join('')}</div></div>`;
  $('#hres').innerHTML=h;$('#hcnt').textContent='';$('#hback').onclick=list;
  if(pg.length)openVw(pg,0);
- try{$('#sys-hvac').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+ reveal($('#hres'));
 }
 function roomPanel(){
  if($('#hrooms')||!window.HVD)return;const a=AR(),ks=Object.keys(a);if(!ks.length)return;
@@ -62,7 +63,7 @@ function detail(i){
  h+='</div>';$('#hres').innerHTML=h;$('#hcnt').textContent='';
  $('#hback').onclick=list;
  if(pg.length){openVw(pg,0);$('#hpg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#hpg .chip').forEach(c=>c.classList.toggle('on',c===b));openVw(pg,+b.dataset.j)}}
- try{$('#sys-hvac').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+ reveal($('#hres'));
 }
 function openVw(pg,j){
  const box=$('#hvw'),L=pg[j];
@@ -92,7 +93,15 @@ function openVw(pg,j){
 function build(){
  if(built)return;built=true;
  opts();
- let tm;$('#hq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{lim=LIM;list()},180)});
+ let tm;$('#hq').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{lim=LIM;list()},180);sug()});
+ const sg=document.createElement('div');sg.id='hsg';$('#hq').parentNode.appendChild(sg);let sel=-1,sr=[];
+ function sug(){const q=nz($('#hq').value);if(q.length<2){sg.style.display='none';return}
+  sr=R.filter(r=>r._s.includes(q));sr.sort((a,b)=>(nz(b.k).startsWith(q)-nz(a.k).startsWith(q))||(a.k.length-b.k.length));sr=sr.slice(0,12);sel=-1;
+  sg.innerHTML=sr.map((r,j)=>`<button type="button" data-j="${j}"><span class="k">${esc(r.k)}</span><span class="m">${esc(r.t)} · ${esc(FLN[r.fl]||r.fl)}${r.kv&&r.kv!==r.fl?' · '+esc(r.kv):''}</span></button>`).join('');sg.style.display=sr.length?'block':'none'}
+ const pick=j=>{const r=sr[j];if(!r)return;sg.style.display='none';$('#hq').value=r.k;detail(r.i)};
+ sg.addEventListener('mousedown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();pick(+b.dataset.j)}});
+ $('#hq').addEventListener('keydown',e=>{const b=[...sg.children];if(sg.style.display!=='block')return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,j)=>x.classList.toggle('on',j===sel));b[sel].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&sel>=0){e.preventDefault();pick(sel)}else if(e.key==='Escape')sg.style.display='none'});
+ $('#hq').addEventListener('focus',sug);$('#hq').addEventListener('blur',()=>setTimeout(()=>sg.style.display='none',150));
  ['#hty','#hfl','#hlo'].forEach(s=>$(s).addEventListener('change',()=>{lim=LIM;list()}));
  $('#hres').addEventListener('click',e=>{const c=e.target.closest('.tcard');if(c){detail(+c.dataset.i);return}if(e.target.closest('#hmore')){lim+=LIM;list()}});
  list();
