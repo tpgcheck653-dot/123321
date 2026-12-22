@@ -286,3 +286,7 @@ html[data-mtheme=mua] .cfx i{opacity:.35}
 
 .cmore{border-top:1px solid var(--ln);margin-top:2px}.cmore>summary{cursor:pointer;padding:8px 0;font-size:13px;font-weight:600;color:var(--ac);list-style:none}.cmore>summary::-webkit-details-marker{display:none}.cmore[open]>summary{margin-bottom:2px}.cm .csec:first-of-type{border-top:0}
 .cai{margin:8px 0 2px}.cai a{display:inline-block;padding:8px 12px;border-radius:999px;background:var(--ac);color:#fff;font-size:13px;font-weight:600;text-decoration:none}
+
+.rmap{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:#fff}.rmap img{position:absolute;width:500%;max-width:none;height:auto}.rmk{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #e5261c;border-radius:50%;box-shadow:0 0 0 3px #fff9;animation:rmp 1.4s ease-in-out infinite}@keyframes rmp{50%{transform:scale(1.35);opacity:.55}}
+#hrooms .chip small{display:block;font-weight:400;opacity:.75}
+.rmap,.rmap+.cnote{grid-column:1/-1}

@@ -26,6 +26,7 @@ function dataLoad(){
   D.pca.stands.forEach(d=>add('pca','PCA '+d.n,d,['PCA '+d.n+'L2','PCA'+d.n+'-L2','PCA '+d.n+' L2'].concat(d.l1?['PCA '+d.n+'L1','PCA '+d.n+' L1','PCA'+d.n+'-L1']:[])));
   D.pca.errors.forEach(e=>{const al=[];for(let c=+e.a;c<=+e.b;c+=100){const z=String(c).padStart(4,'0');al.push('PCA '+z,'loi '+z,'PCA loi '+z,'error '+z,'ma loi '+z)}add('perr','PCA '+e.a,e,al)});
   D.hv.rows.forEach(d=>add('hv',d.k,d));
+  Object.keys(D.hv.ar||{}).forEach(k=>add('hvr',k,{id:k}));
   const st={};D.vd&&Object.values(D.vd).forEach(d=>{const n=parseInt(d.s)||0;(st[n]=st[n]||[]).push(d)});
   D.stOf=st;
   for(const n of new Set([...D.pbb.pbb.map(p=>p.st),...Object.keys(st).map(Number)]))if(n)idx.push({s:'stand',k:'Stand '+n,c:'stand'+n,d:n});
@@ -138,10 +139,15 @@ function cardPbb(d){
  sec('Thông số cầu',row([['Bãi đỗ',d.stand],['Code',d.code],['Số đoạn',d.n],['Chiều dài tối đa (m)',d.max],['Chiều dài tối thiểu (m)',d.min],['Model',d.model],['Hãng',d.brand],['Tiêu chuẩn',d.std],['Nguồn điện',d.power],['Vật liệu ống',d.tube],['Loại cổng',d.gate]]),[src('Dữ liệu cầu dẫn PBB (pbb.json) · gói web PBB')])+
  (v.length?sec('VDGS cùng bãi đỗ',row(v.map(x=>[x,''])).replace(/<dd><\/dd>/g,'<dd>có</dd>'),[src('Bảng thống kê VDGS')]):'');
 }
+function roomSec(d){
+ const A=(D.hv&&D.hv.ar)||{};
+ return d.rm.slice(0,2).map(m=>{const q=A[m.r]||{};
+  return sec('Phòng AHU '+m.r,row([['Phòng',m.r+(q.stand?' · cầu ống lồng '+q.stand:'')],['Tầng',FLN[q.fl]||q.fl],['Zone / nhà thầu',[m.z,m.c].filter(Boolean).join(' · ')],['Tồn tại cần xử lý',m.n],['Xác nhận',m.f]])+roomMap(q),[src('Danh sách thiết bị phòng AHU, bản vẽ HVAC_ROOM')])}).join('')}
 function cardHv(d){
  const pg=(d.p||[]).map(([k])=>{const q=D.hv.pages[k]||[];return [q[0]||k,q[1]||'']});
- return head(d.k,d.t+' · '+(FLN[d.fl]||d.fl),d.p.length?d.p.length+' bản vẽ':'Chưa thấy trên bản vẽ','hvac')+
+ return head(d.k,d.t+' · '+(FLN[d.fl]||d.fl),d.p.length?d.p.length+' bản vẽ':(d.rm&&d.rm.length?'Có vị trí phòng AHU':'Chưa thấy trên bản vẽ'),'hvac')+
  sec('Nhận diện',row([['Mã',d.k],['Loại',d.t+(d.ty?' · '+d.ty:'')],['Tầng',FLN[d.fl]||d.fl],['Khu vực',d.kv]]),[src('Bảng kê thiết bị HVAC')])+
+ (d.rm&&d.rm.length?roomSec(d):'')+
  sec('Thiết bị',row([['Model theo BOQ',d.boq],['Model đệ trình được duyệt',d.mo],['Số lượng',d.q],['Hồ sơ phê duyệt',d.hs],['Ghi chú',d.gc]]),[src('BOQ và hồ sơ đệ trình, mã hồ sơ '+(d.hs||'—'))])+
  sec('Vị trí trên bản vẽ cơ khí (MVAC)',row(pg),pg.slice(0,4).map(x=>src(x[0]+' · '+x[1])));
 }
@@ -179,7 +185,16 @@ function cardPerr(e){
  sec('Mô tả',row([['Nhóm lỗi',e.t],['Mô tả',other.join(' · ')]]),[src(D.pca.docs['572610CB'].t+' · mục 9.2, trang '+e.p,omUrl('572610CB',e.p))])+
  sec('Xử lý theo thứ tự','',[],'<ol class="cstep">'+steps.map(x=>'<li>'+esc(x.replace(/^\d+\.\s*/,''))+'</li>').join('')+'</ol><div class="cdocs"><b>Nguồn:</b> '+src('Sổ tay 572.610CB · trang '+e.p,omUrl('572610CB',e.p))+'</div>');
 }
-const CARD={pcag:cardPcaG,pca:cardPca,perr:cardPerr,bhs:cardBhs,el:cardEl,th:cardTh,vd:cardVd,pbb:cardPbb,hv:cardHv,stand:e=>cardStand(e)};
+const roomMap=(q)=>q&&q.pg?'<div class="rmap"><img loading="lazy" alt="Vị trí phòng" src="hvac/ahu/'+q.pg+'.webp" style="left:calc(50% - '+(q.x*500).toFixed(1)+'%);top:calc(50% - '+(q.y*687).toFixed(1)+'%)"><i class="rmk"></i></div><p class="cnote">Ảnh cắt từ bản vẽ tổng thể '+(FLN[q.fl]||q.fl)+'.</p>':'';
+function cardHvr(e){
+ const id=e.id,q=D.hv.ar[id]||{},rows=D.hv.rows.filter(r=>(r.rm||[]).some(m=>m.r===id));
+ const zc=[...new Set(rows.flatMap(r=>r.rm.filter(m=>m.r===id).map(m=>[m.z,m.c].filter(Boolean).join(' · '))))].join(' ; ');
+ const grp=t=>rows.filter(r=>r.t===t).map(r=>r.k).join(', ');
+ return head(id,(q.pump?'Phòng bơm':'Phòng kỹ thuật AHU')+' · '+(FLN[q.fl]||q.fl),q.pg?'Có trên bản vẽ':'Không có trên bản vẽ tổng thể','hvac')+
+ sec('Phòng',row([['Phòng',id],['Tầng',FLN[q.fl]||q.fl],['Zone / nhà thầu',zc],['Trục',q.gl],['Cầu ống lồng',q.stand],['Số thiết bị',rows.length]])+roomMap(q),[src('Danh sách thiết bị phòng AHU, bản vẽ HVAC_ROOM')])+
+ sec('Thiết bị trong phòng',row([['AHU / MAU / PAU',grp('AHU')],['Quạt',grp('Quạt')]]),[src('Danh sách thiết bị phòng AHU')]);
+}
+const CARD={hvr:cardHvr,pcag:cardPcaG,pca:cardPca,perr:cardPerr,bhs:cardBhs,el:cardEl,th:cardTh,vd:cardVd,pbb:cardPbb,hv:cardHv,stand:e=>cardStand(e)};
 
 /* ---------- giao diện ---------- */
 let box,list,inp,open=false,busy=false;
@@ -280,7 +295,7 @@ function build(){
  box.innerHTML=`<header><span class="cav">${MASCOT}</span><div><b>Mèo LTIA · Trợ lý</b><small>Tra thiết bị, kèm nguồn tài liệu</small></div><button type="button" id="cx" aria-label="Đóng">×</button></header><div id="clist" role="log" aria-live="polite"></div><form id="cform"><input id="cin" type="text" autocomplete="off" placeholder="Gõ mã hoặc câu hỏi, ví dụ EL-12" aria-label="Câu hỏi"><button type="submit" aria-label="Gửi">➤</button></form>`;
  document.body.appendChild(fab);document.body.appendChild(box);
  list=$('#clist');inp=$('#cin');
- msg('b',`<img class="cwel" src="assets/mascot_full.webp" alt="Mèo LTIA" draggable="false"><p>Xin chào, mình là <b>Mèo LTIA</b>, trợ lý của Cảng HKQT Long Thành.</p><p>${HELP}</p>${chips(SUG)}<p class="cnote" style="margin:8px 0 2px">Hoặc hỏi về dự án:</p>${chips(QSUG)}`);
+ msg('b',`<img class="cwel" src="assets/mascot_full.webp" alt="Mèo LTIA" draggable="false"><p>Xin chào, mình là <b>Mèo LTIA</b>. Gõ mã thiết bị hoặc hỏi tự do, mình tra tài liệu và ghi nguồn.</p>${chips(SUG.slice(0,4))}<p class="cnote" style="margin:8px 0 2px">Hoặc hỏi về dự án:</p>${chips(QSUG.slice(0,2))}`);
  try{applyTheme(fab,box)}catch(e){}
  const toggle=v=>{open=v===undefined?!open:v;box.hidden=!open;fab.classList.toggle('on',open);if(open){setTimeout(()=>inp.focus(),50);const t=fab.querySelector('.ctip');if(t)t.classList.remove('show')}};
  fab.onclick=()=>toggle();$('#cx').onclick=()=>toggle(false);

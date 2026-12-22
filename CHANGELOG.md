@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## v60 - Phòng kỹ thuật AHU và thiết bị trong phòng
+- Nguồn: danh sách "Thiết bị trong phòng AHU" (26.10.04) và bản vẽ HVAC_ROOM (LTIA1-PTB-M-ME-GF/1F/2F/3F-00-2100).
+- 511 dòng thiết bị gắn với 55 phòng (M-GF-xxx, M-1F-xxx, M-2F-xxx, M-3F-xxx, FLB-xx), kèm Zone, nhà thầu xây dựng, tồn tại cần xử lý. Thêm 83 thiết bị chưa có trong bảng kê HVAC (SEF, LPF, SPF, FAF...).
+- HVAC: chi tiết thiết bị có thêm Phòng AHU, Zone/nhà thầu, tồn tại; bản vẽ phòng AHU xếp đầu tiên, khoanh vị trí phòng (đầu mũi tên chỉ từ nhãn phòng). Mới: mục "Phòng kỹ thuật AHU" liệt kê phòng theo tầng, bấm để xem thiết bị trong phòng và bản vẽ.
+- Mèo: gõ mã thiết bị hiện phòng AHU và ảnh cắt bản vẽ có khoanh; gõ mã phòng (ví dụ M-GF-C01) hiện thẻ phòng và danh sách thiết bị.
+
+## v59 - Màn chào của Mèo gọn
+- Giữ ảnh Mèo, bỏ đoạn hướng dẫn dài; còn 1 câu chào, 4 mã gợi ý và 2 câu hỏi dự án.
+
 ## v58 - Mèo AI gọn hơn
 - Câu trả lời chỉ hiện 1 thẻ chính, các kết quả khác thành nút gợi ý để bấm.
 - Mỗi thẻ chỉ hiện 2 mục đầu, phần còn lại thu vào nút "Xem thêm"; dòng nguồn ẩn khi thu gọn.
