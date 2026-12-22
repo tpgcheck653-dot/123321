@@ -1,3 +1,7 @@
+## v61
+- Gắn 66 AHU/PAU vào các tờ PHÂN VÙNG HVAC (2:5–2:15) kèm vị trí nhãn, ví dụ AHU-205; tờ phân vùng được xếp lên đầu.
+- Sửa vị trí 8 phòng AHU trên bản vẽ tổng thể.
+
 # Nhật ký thay đổi
 
 ## v60 - Phòng kỹ thuật AHU và thiết bị trong phòng

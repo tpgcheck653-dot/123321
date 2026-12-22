@@ -27,7 +27,8 @@ function list(){
  $('#hres').innerHTML=rows.length?rows.slice(0,lim).map(card).join('')+(rows.length>lim?`<button type="button" class="btn" id="hmore" style="margin:8px 0">Xem thêm (còn ${(rows.length-lim).toLocaleString('vi')})</button>`:''):'<div class="empty">Không có thiết bị phù hợp.</div>';
 }
 const kv=a=>a.filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('');
-function sortPages(r){return r.p.map(([k,pts])=>({k,pts,t:ptitle(k)})).sort((a,b)=>(/^MẶT BẰNG/i.test(b.t.vn)?1:0)-(/^MẶT BẰNG/i.test(a.t.vn)?1:0))}
+const PRI=t=>/^PHÂN VÙNG/i.test(t.vn)?2:/^MẶT BẰNG/i.test(t.vn)?1:0;
+function sortPages(r){return r.p.map(([k,pts])=>({k,pts,t:ptitle(k)})).sort((a,b)=>PRI(b.t)-PRI(a.t))}
 const AR=()=>(window.HVD&&HVD.ar)||{};
 function roomPages(r){const a=AR(),seen=new Set(),o=[];(r.rm||[]).forEach(m=>{const q=a[m.r];if(!q||!q.pg||seen.has(m.r))return;seen.add(m.r);o.push({k:'ahu:'+q.pg,pts:[[q.x,q.y]],t:{no:'Phòng '+m.r,vn:'Vị trí phòng AHU '+m.r+' trên bản vẽ tổng thể '+(FLN[q.fl]||q.fl),en:(P['ahu:'+q.pg]||[])[0]||''}})});return o}
 function roomKv(r){const a=AR();return (r.rm||[]).flatMap((m,j)=>{const q=a[m.r]||{},pre=r.rm.length>1?' ('+(j+1)+')':'';return [['Phòng AHU'+pre,m.r+(q.stand?' · cầu ống lồng '+q.stand:'')+(q.pump?' · phòng bơm':'')],['Zone / nhà thầu'+pre,[m.z,m.c].filter(Boolean).join(' · ')],['Tồn tại cần xử lý'+pre,m.n],['Xác nhận'+pre,m.f]]})}
