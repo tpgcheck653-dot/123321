@@ -199,7 +199,9 @@ fetch('vitri.json').then(r=>r.json()).then(V=>{
   const cnt=V.st.map((n,i)=>{const c=V.plan.filter(p=>p.s===i&&(flt==='all'||p.br===flt)).length;return '<span><u style="background:'+GC[i]+'"></u>'+n+' ('+c+')</span>'}).join('');
   let info='<small>Bấm một bãi trên bản đồ để xem chi tiết.</small>';
   if(sel){const a=byF[sel],br=V.branch.includes(sel);info='<b>FLB '+sel+'</b> · '+(V.mars.includes(sel)?'MARS':'Bãi thường')+' · '+(br?'mỗi nhánh 1 GPU':'nhánh 2 gắn 2 GPU')+'<br>'+['L1','L2'].map(b=>{const g=a.filter(p=>p.br===b);return g.length?'<div><b>Nhánh '+b[1]+':</b> '+g.map(p=>'<span class="gt" style="--k:'+GC[p.s]+'">GPU '+num(p.k)+' · '+V.st[p.s]+'</span>').join(' ')+'</div>':''}).join('')}
+  const mw0=$('#mp .mpw'),sv=[$('#mp').scrollTop,mw0?mw0.scrollLeft:0,mw0?mw0.scrollTop:0];
   $('#mp').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+FL.map(f=>'<button class="b mpf" data-f="'+f[0]+'" style="'+(flt===f[0]?'background:var(--acc,#0b66c3);color:#fff':'')+'">'+f[1]+'</button>').join('')+'</div><div class="mpl">'+cnt+'</div><div class="mpi">'+info+'</div><div class="mpl"><span>Nhánh 1 = PBB L1, Nhánh 2 = PBB L2. Số trong chấm là GPU thứ mấy trên nhánh đó, ví dụ <b>Nhánh 2: 1, 2</b> là nhánh 2 có 2 GPU.</span></div><div class="mpw"><div class="mpin"><img src="img/layout.jpg" alt="Mặt bằng 32 FLB">'+pins+'</div></div>';
+  {const mw=$('#mp .mpw');$('#mp').scrollTop=sv[0];if(mw){mw.scrollLeft=sv[1];mw.scrollTop=sv[2]}}
   $('#mp').querySelectorAll('.mpf').forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw()});
   $('#mp').querySelectorAll('.mpn').forEach(b=>b.onclick=()=>{sel=+b.dataset.st;draw()})}
  draw()}).catch(()=>{});

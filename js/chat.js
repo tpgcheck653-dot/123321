@@ -32,9 +32,9 @@ function dataLoad(){
  });
  return loading;
 }
-async function omLoad(){if(!OMT){const j=await J('data/om_text.json');OMT={};for(const k in j)OMT[k]=[j[k],j[k].map(x=>x.toLowerCase())];try{const q=await J('data/pca_text.json');for(const k in q)OMT[k]=[q[k],q[k].map(x=>x.toLowerCase())]}catch(e){}}return OMT}
-const omT=id=>(D.om.docs[id]&&D.om.docs[id].t)||(D.pca.docs[id]&&D.pca.docs[id].t)||id;
-const omUrl=(id,p)=>(D.pca.docs[id]?D.pca.docs[id].f:'docs/om/'+id+'.pdf')+(p?'#page='+p:'');
+async function omLoad(){if(!OMT){const j=await J('data/om_text.json');OMT={};for(const k in j)OMT[k]=[j[k],j[k].map(x=>x.toLowerCase())];try{const q=await J('data/pca_text.json');for(const k in q)OMT[k]=[q[k],q[k].map(x=>x.toLowerCase())]}catch(e){}try{const q=await J('data/acmv_text.json');for(const k in q)OMT[k]=[q[k],q[k].map(x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').normalize('NFC'))]}catch(e){}}return OMT}
+const omT=id=>(D.om.docs[id]&&D.om.docs[id].t)||(D.pca.docs[id]&&D.pca.docs[id].t)||(D.hv.docs&&D.hv.docs[id]&&D.hv.docs[id].t)||id;
+const omUrl=(id,p)=>(D.hv.docs&&D.hv.docs[id])?'':(D.pca.docs[id]?D.pca.docs[id].f:'docs/om/'+id+'.pdf')+(p?'#page='+p:'');
 
 /* ---------- tìm kiếm ---------- */
 const STOP=new Set('la gi cho toi hay nao the nao cua o dau thong tin ve xem hoi tim thiet bi may cac nhung va co khong duoc nhu sao bao nhieu tai trong'.split(' '));
@@ -72,20 +72,20 @@ function omBlock(terms,types,type){
  if(docs.length)h+=`<div class="comd"><b>Sổ tay theo loại thiết bị ${esc(type)}:</b><ul>${docs.map(id=>`<li>${src(omT(id)+' ('+id+(D.om.docs[id]&&D.om.docs[id].p?', '+D.om.docs[id].p+' trang':'')+')',omUrl(id))}</li>`).join('')}</ul></div>`;
  return h;
 }
-function snippets(toks,max,cat){
+function snippets(toks,max,cat,only){
  const res=[];
- for(const id in OMT){const [raw,low]=OMT[id];let best=null;
+ for(const id in OMT){if(only&&!only.includes(id))continue;const [raw,low]=OMT[id];let best=null;
   for(let p=0;p<low.length;p++){let sc=0,ok=true;for(const t of toks){const n=low[p].split(t).length-1;if(!n){ok=false;break}sc+=Math.min(n,8)}if(ok&&(!best||sc>best[0]))best=[sc,p]}
   if(best)res.push([best[0]+(cat&&cat.includes(id)?4:0),id,best[1]])}
  res.sort((a,b)=>b[0]-a[0]);
- return res.slice(0,max).map(([sc,id,p])=>{const txt=OMT[id][0][p],low=OMT[id][1][p];let i=Math.max(0,Math.min(...toks.map(t=>{const k=low.indexOf(t);return k<0?1e9:k})));if(i>=1e9)i=0;const a=Math.max(0,i-90),b=Math.min(txt.length,i+230);let s=esc(txt.slice(a,b));toks.forEach(t=>{s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});
+ return res.slice(0,max).map(([sc,id,p])=>{const txt=OMT[id][0][p],low=OMT[id][1][p];let i=Math.max(0,Math.min(...toks.map(t=>{const k=low.indexOf(t);return k<0?1e9:k})));if(i>=1e9)i=0;const a=Math.max(0,i-50),b=Math.min(txt.length,i+150);let s=esc(txt.slice(a,b));toks.forEach(t=>{s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});
   return `<div class="csn">${src(omT(id)+' · trang '+(p+1),omUrl(id,p+1))}<p>${a?'… ':''}${s}${b<txt.length?' …':''}</p></div>`});
 }
-async function omPass(terms,cat,max){
+async function omPass(terms,cat,max,only){
  const toks=[...new Set(terms.map(x=>norm(x)).filter(x=>x.length>=3&&!STOP.has(x)))];
  if(!toks.length)return '';
- await omLoad();let r=snippets(toks,max||3,cat);
- if(!r.length&&toks.length>1){const hit=toks.filter(t=>snippets([t],1,cat).length);if(hit.length&&hit.length<toks.length)r=snippets(hit,max||3,cat);if(!r.length&&hit.length)r=snippets([hit[0]],max||3,cat)}
+ await omLoad();let r=snippets(toks,max||3,cat,only);
+ if(!r.length&&toks.length>1){const hit=toks.filter(t=>snippets([t],1,cat,only).length);if(hit.length&&hit.length<toks.length)r=snippets(hit,max||3,cat,only);if(!r.length&&hit.length)r=snippets([hit[0]],max||3,cat,only)}
  return r.join('');
 }
 
@@ -100,7 +100,7 @@ async function cardBhs(d){
  if(p){const m=D.mapById[p[0]];h+=sec('Vị trí trên bản vẽ layout',row([['Bản vẽ',m?m.title:'Bản vẽ #'+p[0]],['Khu PLC',m?m.plc:''],['Toạ độ trên bản vẽ',(p[1]*100).toFixed(1)+'% ngang · '+(p[2]*100).toFixed(1)+'% dọc']]),[src('Bản vẽ layout BHS: '+(m?m.title:'#'+p[0]))],'<p class="cnote">Mở mục BHS, gõ mã thiết bị để xem vòng sáng trên bản vẽ.</p>')}
  const m=String(d.m||'').split(/[\s,/]+/).filter(x=>x.length>=3);
  let om=omBlock(m,D.om.types,d.t);
- try{const sn=await omPass(m,D.om.types[d.t],3);if(sn)om+=`<div class="comd"><b>Đoạn liên quan đến "${esc(d.m)}" trong sổ tay:</b>${sn}</div>`}catch(e){}
+ try{const sn=await omPass(m,D.om.types[d.t],2);if(sn)om+=`<div class="comd"><b>Đoạn liên quan đến "${esc(d.m)}" trong sổ tay:</b>${sn}</div>`}catch(e){}
  h+=sec('Tài liệu O&M liên quan','',[],om||'');
  return h;
 }
@@ -186,6 +186,18 @@ let box,list,inp,open=false,busy=false;
 function msg(cls,html){const m=document.createElement('div');m.className='cm '+cls;m.innerHTML=html;list.appendChild(m);list.scrollTop=list.scrollHeight;return m}
 function chips(a,pre){return `<div class="cch">${a.map(x=>`<button type="button" class="cc" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
 const HELP='Tôi tra trong toàn bộ dữ liệu của web: BHS, thang, VDGS, PBB, PCA, HVAC và sổ tay O&M và Báo cáo Thiết kế kỹ thuật dự án (1404 trang). Tôi luôn trả lời bằng tiếng Việt. Gõ mã thiết bị (ví dụ <b>EL-12</b>, <b>TB 1412.1.1</b>, <b>VDGS 12</b>) hoặc hỏi tự do, ví dụ "băng tải TB thay belt thế nào".';
+function fold(w){
+ w.querySelectorAll('.ccard').forEach(c=>{
+  const ss=[...c.querySelectorAll(':scope > .csec')];
+  if(ss.length<=2)return;
+  const rest=ss.slice(2),d=document.createElement('details');d.className='cmore';
+  d.innerHTML='<summary>Xem thêm '+rest.length+' mục</summary>';
+  rest[0].before(d);rest.forEach(x=>d.appendChild(x));
+ });
+ w.querySelectorAll('.csec .cdocs').forEach(x=>{if(!x.closest('details'))x.style.display='none'});
+}
+const AI_URL='https://claude.ai/artifact/KdpMP81SzGnezGnwGdru7h';
+const aiBtn=q=>'<p class="cai"><a href="'+AI_URL+'?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">🌐 Hỏi Claude, có tra internet</a></p>';
 async function ask(q){
  q=q.trim();if(!q||busy)return;busy=true;
  msg('u',esc(q));const w=msg('b','<span class="cdot">Đang tra cứu…</span>');
@@ -194,24 +206,26 @@ async function ask(q){
   const r=lookup(q);
   let out='';
   if(r.hit.length){
-   const top=r.hit.filter(e=>e.s!=='stand').slice(0,3);
+   const top=r.hit.filter(e=>e.s!=='stand');
    const stand=r.hit.filter(e=>e.s==='stand')[0];
-   const cs=top.length?top:[stand];
-   for(const e of cs)out+='<div class="ccard">'+await CARD[e.s](e.d)+'</div>';
-   if(top.length&&stand&&top.length<3)out+='<div class="ccard">'+cardStand(stand.d)+'</div>';
-   if(r.hit.length>cs.length&&top.length>=3)out+='<p class="cnote">Còn '+(r.hit.length-3)+' kết quả khác, gõ mã cụ thể hơn.</p>';
+   const first=top.length?top[0]:stand;
+   out+='<div class="ccard">'+await CARD[first.s](first.d)+'</div>';
+   const more=r.hit.filter(e=>e!==first&&e.k).slice(0,6);
+   if(more.length)out+='<p class="cnote">Kết quả khác:</p>'+chips(more.map(e=>e.k));
    if(/so tay|manual|o&m|tai lieu|huong dan|bao tri|van hanh/.test(norm(q))&&top[0]&&top[0].s==='bhs'){/* đã có mục tài liệu */}
   }else if(r.part.length){
-   out='<p>Chưa thấy đúng mã này. Có phải bạn muốn hỏi:</p>'+chips(r.part.map(e=>e.k));
+   out='<p>Chưa thấy đúng mã này. Có phải bạn muốn hỏi:</p>'+chips(r.part.map(e=>e.k))+aiBtn(q);
   }else{
    const toks=(window.KB?KB.tok(q,false):r.t).filter(x=>x.length>=3&&!STOP.has(x));
-   const kb=window.KB?await KB.html(q,4):'';
+   const kb=window.KB?await KB.html(q,2):'';
    const ens=window.KB?KB.en(q):[];
-   const sn=(ens.length||toks.length)?await omPass(ens.length?ens:toks,null,4):'';
-   out=(kb||'')+(sn?`<p>${kb?'Ngoài ra, trong':'Trong'} <b>sổ tay O&M của nhà cung cấp</b> (tài liệu gốc bằng tiếng Anh) có các đoạn liên quan, tôi giữ nguyên văn để bạn đối chiếu:</p>${sn}`:'');
-   if(!out)out=`<p>Tôi chưa tìm thấy thông tin phù hợp trong tài liệu hiện có.</p><p class="cnote">${HELP}</p>`;
+   const HV=/\b(ahu|pau|mau|fcu|vav|picv|crah|acmv|lbms|chiller|may lanh|thap giai nhiet|cam bien|sensor|dieu hoa|thong gio|quat|bom|nuoc lanh|belimo|veris)\b/.test(norm(q));
+   let ac='';if(HV&&toks.length){const OL=['ACMV-OM','LBMS-SNS'];ac=await omPass(toks,null,2,OL);if(!ac&&ens.length)ac=await omPass(ens,null,2,OL)}
+   const sn=(ens.length||toks.length)?await omPass(ens.length?ens:toks,null,2):'';
+   out=(kb||'')+(ac?`<p><b>Hồ sơ ACMV và cảm biến LBMS (nhà thầu VIETUR)</b> có các đoạn liên quan (trang theo bản PDF gốc của bạn, chưa đưa lên web):</p>${ac}`:'')+(sn?`<p>${kb?'Ngoài ra, trong':'Trong'} <b>sổ tay O&M của nhà cung cấp</b> (tài liệu gốc bằng tiếng Anh) có các đoạn liên quan, tôi giữ nguyên văn để bạn đối chiếu:</p>${sn}`:'');
+   out=out?out+aiBtn(q):`<p>Tôi chưa tìm thấy thông tin phù hợp trong tài liệu hiện có.</p>`+aiBtn(q)+`<p class="cnote">${HELP}</p>`;
   }
-  w.innerHTML=out;list.scrollTop=Math.max(0,w.offsetTop-10);
+  w.innerHTML=out;fold(w);list.scrollTop=Math.max(0,w.offsetTop-10);
  }catch(e){w.innerHTML='<p>Không tải được dữ liệu, hãy kiểm tra mạng rồi thử lại.</p>'}
  busy=false;
 }

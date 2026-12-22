@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## v58 - Mèo AI gọn hơn
+- Câu trả lời chỉ hiện 1 thẻ chính, các kết quả khác thành nút gợi ý để bấm.
+- Mỗi thẻ chỉ hiện 2 mục đầu, phần còn lại thu vào nút "Xem thêm"; dòng nguồn ẩn khi thu gọn.
+- Sửa lỗi bấm trong Bản đồ GPU bị nhảy lên đầu trang: giữ nguyên vị trí cuộn. Đổi tab trong hệ ASE cũng không còn kéo trang lên đầu.
+- Khi tài liệu không có hoặc chỉ có đoạn trích, Mèo thêm nút "Hỏi Claude, có tra internet" mở trang Mèo LTIA AI (dùng Claude của chính bạn, có nguồn).
+- Câu hỏi tự do: 2 đoạn trích sổ tay thay vì 3-4, mỗi đoạn ngắn hơn.
+
 ## v57 - Vị trí gắn GPU trên 32 FLB
 - Quy cách: các bãi MARS (2, 4, 5, 8, 13, 19, 24, 27, 28, 31) và FLB 15, 17 mỗi nhánh PBB gắn 1 GPU (GPU L1 trên PBB L1, GPU L2 #1 trên PBB L2); 20 bãi còn lại gắn 2 GPU trên PBB L2. Tổng 64 vị trí GPU.
 - Tình trạng từng GPU lấy theo báo cáo ASE FLB 25/11/2026.

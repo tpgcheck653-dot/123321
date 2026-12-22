@@ -10,6 +10,7 @@ const TABS={
 };
 const made={};let cur='';
 function show(k){
+ const y0=window.scrollY;requestAnimationFrame(()=>{try{window.scrollTo(0,y0)}catch(e){}});
  if(!TABS[k])k='pbb';
  const box=document.getElementById('asebox');
  if(!box)return;

@@ -9,7 +9,7 @@ const LIM=60;
 let R=[],P={},loaded=null,built=false,lim=LIM,cur=null,vw=null;
 const src=k=>'hvac/pages/h'+k.replace(':','_')+'.webp';
 const ptitle=k=>{const p=P[k]||[];return {no:p[0]||k,vn:p[1]||'',en:p[2]||''}};
-function load(){if(!loaded)loaded=fetch('data/hvac.json').then(r=>r.json()).then(d=>{R=d.rows;P=d.pages;R.forEach((r,i)=>{r.i=i;r._s=nz([r.k,r.mo,r.boq,r.hs,r.kv,r.t].join(' '))})});return loaded}
+function load(){if(!loaded)loaded=fetch('data/hvac.json').then(r=>r.json()).then(d=>{R=d.rows;P=d.pages;window.HVD={sensors:d.sensors,docs:d.docs,acmv:d.acmv};R.forEach((r,i)=>{r.i=i;r._s=nz([r.k,r.mo,r.boq,r.hs,r.kv,r.t].join(' '))})});return loaded}
 function filt(){
  const q=nz($('#hq').value),t=$('#hty').value,f=$('#hfl').value,l=$('#hlo').value;
  return R.filter(r=>(!t||r.t===t)&&(!f||r.fl===f)&&(!l||(l==='y')===(r.p.length>0))&&(!q||r._s.includes(q)));
@@ -34,12 +34,9 @@ function detail(i){
  h+=`<dl class="tdl">${kv([['Mã thiết bị',r.k],['Loại',r.t+(r.ty?' · '+r.ty:'')],['Tầng',FLN[r.fl]||r.fl],['Khu vực',r.kv],['Model theo BOQ',r.boq],['Model đệ trình được duyệt',r.mo],['Số lượng',r.q],['Hồ sơ phê duyệt',r.hs],['Ghi chú',r.gc]])}</dl>`;
  h+='<h3>Vị trí trên bản vẽ</h3>';
  if(pg.length){h+=`<div class="chips" id="hpg">${pg.map((x,j)=>`<button type="button" class="chip${j?'':' on'}" data-j="${j}">${esc(x.t.no)}<small>${esc(x.t.vn)}${x.pts.length>1?' · '+x.pts.length+' vị trí':''}</small></button>`).join('')}</div><div id="hvw"></div><p class="hint">Vị trí thiết bị được khoanh và nhấp nháy. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to. Mặt bằng xếp trước, sơ đồ nguyên lý xếp sau.</p>`}
- const fz=(r.k.match(/^(AHU|EAF|FCU)-FLB-([A-G]\d\d)-\d\d/)||[]),fn=(r.k.match(/^FCU-GF-FDR-Z\d-FLB(\d\d)$/)||[])[1];
- if(fz[2]||fn)h+=`<button class="btn go" type="button" id="hflb" style="padding:12px 20px;margin:0 0 8px">Xem trên bản vẽ cầu dẫn FLB</button>`;
- else if(!pg.length)h+='<p class="hint">Chưa tìm thấy mã này trên bản vẽ cơ khí (MVAC Volume 01, 02). Mã trên bản vẽ có thể được ghi khác hoặc tách dòng.</p>';
+ else h+='<p class="hint">Chưa tìm thấy mã này trên bản vẽ cơ khí (MVAC Volume 01, 02). Mã trên bản vẽ có thể được ghi khác hoặc tách dòng.</p>';
  h+='</div>';$('#hres').innerHTML=h;$('#hcnt').textContent='';
  $('#hback').onclick=list;
- if($('#hflb'))$('#hflb').onclick=()=>fetch('data/flb.json').then(x=>x.json()).then(d=>{const f=d.flb.find(x=>fn?x.n===+fn:x.z===fz[2]);if(f)window.flbOpen(f.n,r.k.split('~')[0])});
  if(pg.length){openVw(pg,0);$('#hpg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#hpg .chip').forEach(c=>c.classList.toggle('on',c===b));openVw(pg,+b.dataset.j)}}
  try{$('#sys-hvac').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
 }
@@ -76,5 +73,15 @@ function build(){
  $('#hres').addEventListener('click',e=>{const c=e.target.closest('.tcard');if(c){detail(+c.dataset.i);return}if(e.target.closest('#hmore')){lim+=LIM;list()}});
  list();
 }
-window.hvacInit=function(){load().then(build).catch(()=>{$('#hres').innerHTML='<div class="empty">Không tải được dữ liệu HVAC.</div>'})};
+
+function docsPanel(){
+ if($('#hdocs')||!window.HVD)return;const S=HVD.sensors,A=HVD.acmv;if(!S)return;
+ const root=document.createElement('div');root.id='hdocs';
+ const rows=S.rows.map(r=>`<tr data-s="${esc(nz([r.no,r.t,r.en,r.sp,r.m,r.b,r.o].join(' ')))}"><td>${esc(r.no)}</td><td><b>${esc(r.t)}</b><small>${esc(r.en)}</small></td><td>${esc(r.sp)}</td><td><code>${esc(r.m)}</code></td><td>${esc(r.b)}<small>${esc(r.o)}</small></td></tr>`).join('');
+ root.innerHTML=`<details class="hd"><summary>Cảm biến hệ thống quản lý tòa nhà LBMS · ${S.rows.length} hạng mục</summary><p class="hint">Danh mục vật tư đệ trình ${esc(S.rfa)}, ngày ${esc(S.date)}. Bản gốc ${HVD.docs['LBMS-SNS'].p} trang (danh mục, cam kết tuân thủ, catalogue) chưa đưa lên web vì quá lớn; hỏi Mèo để tra nội dung catalogue.</p><input id="hsq" type="search" placeholder="Lọc cảm biến (nhiệt độ, Belimo, 22DT-14R, CO…)" autocomplete="off"><div class="htw"><table class="hst"><thead><tr><th>STT</th><th>Cảm biến</th><th>Thông số</th><th>Model</th><th>Hãng · Xuất xứ</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+ <details class="hd"><summary>Hướng dẫn vận hành và bảo trì hệ thống ACMV · ${HVD.docs['ACMV-OM'].p} trang</summary><p class="hint">Hồ sơ ${esc(A.rfa)} (song ngữ: tiếng Anh trước, bản tiếng Việt từ khoảng trang ${A.vn}). Mèo đã đọc toàn bộ nội dung, bạn có thể hỏi như "bảo trì AHU định kỳ thế nào".</p><ul class="hsec">${A.sec.map(x=>`<li><span>${esc(x[0])}</span><b>tr. ${x[1]}</b></li>`).join('')}</ul></details>`;
+ const ref=$('#sys-hvac .sb');ref.parentNode.insertBefore(root,ref);
+ root.querySelector('#hsq').addEventListener('input',e=>{const q=nz(e.target.value);root.querySelectorAll('.hst tbody tr').forEach(tr=>{tr.hidden=!!q&&!tr.dataset.s.includes(q)})});
+}
+window.hvacInit=function(){load().then(()=>{docsPanel();build()}).catch(()=>{$('#hres').innerHTML='<div class="empty">Không tải được dữ liệu HVAC.</div>'})};
 })();
