@@ -1,3 +1,20 @@
+## v66 — Mô hình 3D bơm
+- Trang phòng bơm: mô hình 3D xoay được cho từng nhóm bơm SCWP (theo kW, cỡ cửa hút/đẩy), chế độ cặp chạy + dự phòng. Three.js nằm trong js/lib (chạy offline).
+
+## v65 — Phòng bơm + bản vẽ rõ hơn (MVAC-VOLUME_02)
+- Bản vẽ 11 tờ PHÂN VÙNG HVAC dựng lại từ file vector, nhãn thiết bị định vị chính xác.
+- Thêm bản vẽ phòng kỹ thuật (mặt bằng, 3D, mặt cắt) vào từng phòng AHU.
+- Mục mới Phòng bơm (M-GF-L03 SCWP-2, M-GF-R02 SCWP-1): vị trí từng bơm, thông số, bản scan hồ sơ.
+
+## v64
+- Bỏ hẳn cuộn về đầu trang khi bấm: chặn mọi cuộn tự động, chỉ đưa phần chi tiết vừa mở vào khung nhìn khi nó nằm ngoài màn hình. Giữ nguyên vị trí cuộn khi mở/đóng mục.
+
+## v63b
+- Sửa gốc lỗi bấm chuột nhảy lên đầu trang (mọi tab): sự kiện click trên body gọi lại sysgo() làm cuộn lên đầu.
+
+## v63
+- HVAC: thêm khung 'Vị trí thực tế' (1.420 phòng/khu vực từ bản vẽ kiến trúc Architecture-2), tìm theo tên hoặc mã phòng, bấm ra tờ phân vùng HVAC của tầng. Phân vùng AHU vẫn theo bản vẽ phân vùng cũ.
+
 ## v62
 - HVAC: gõ vào ô tìm hiện danh sách tên thiết bị xổ xuống (mũi tên, Enter, bấm chọn).
 - Bấm vào thiết bị/kết quả không còn cuộn trang lên đầu (HVAC, BHS, thang, điện).

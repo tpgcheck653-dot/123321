@@ -49,7 +49,7 @@ const vdt=s=>{const p=String(s||'').split('-');return p.length===3?p[2]+'/'+p[1]
 function repHtml(id){const h=(window.QL&&QL.hist)?QL.hist(id):[];const t=h.length?'Đã thay thế'+(h.length>1?' '+h.length+' lần · gần nhất ':' · ')+vdt(h[0].d):'Chưa thay thế';return `<button type="button" class="badge rpb${h.length?' has':''}" data-rep="${esc(id)}" title="Bấm để xem hoặc ghi nhận lịch sử thay thế">${t}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('.rpb');if(b&&window.QL)QL.edit(b.dataset.rep)});
 document.addEventListener('ql:change',()=>{document.querySelectorAll('.rpb').forEach(b=>{b.outerHTML=repHtml(b.dataset.rep)})});
-function reveal(el){try{const r=el.getBoundingClientRect();if(r.top>innerHeight-120)window.scrollTo({top:scrollY+r.top-70,behavior:'smooth'})}catch(e){}}
+function reveal(el){try{const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-120){window.__keep=Date.now();window.scrollTo(0,scrollY+r.top-70)}}catch(e){}}
 function show(d){if(!d)return;$('#eres').innerHTML='';$('#sg').style.display='none';$('#q').value=d.k;try{location.hash=nz(d.k)}catch(e){}
  const id=`<dt>Mã thiết bị</dt><dd>${esc(d.k)}</dd><dt>Loại</dt><dd>${esc(d.t)}</dd><dt>PLC</dt><dd>${esc(d.p)}</dd>${d.z?`<dt>Vùng</dt><dd>${esc(d.z)}</dd>`:''}<dt>Khu vực</dt><dd>${esc(d.kh)}</dd>${d.vt?`<dt>Vị trí</dt><dd>${esc(d.vt)}</dd>`:''}${rows(d,['mt'])}`;
  const st=`<dt>Tình trạng</dt><dd>${esc(d.st)}</dd>${d.tg&&d.tg.replace(/\s+/g,' ')!==d.st?`<dt>Ghi nhận gốc</dt><dd>${esc(d.tg)}</dd>`:''}${rows(d,['u','boq','act','df','ok','ng','ch','nt'])}`;
@@ -75,9 +75,20 @@ let eModel='',eCur=null;
 const elv=(d,k)=>k==='fl'?(FLN[d.fl]||d.fl):k==='side'?(SDN[d.side]||d.side):String(d[k]).replace(/ \| /g,'\n');
 const elrows=(d,ks)=>ks.filter(k=>d[k]!=null).map(k=>`<dt>${ELL[k]}</dt><dd>${esc(elv(d,k))}</dd>`).join('');
 const SYS={home:['Tra cứu thiết bị','Chọn hệ thống để tra cứu thiết bị, tủ điện và bản vẽ.','assets/hero.jpg','50% 35%'],bhs:['Tra cứu thiết bị BHS','Hệ thống xử lý hành lý nhà ga hành khách: băng tải ICS, tủ điện và thiết bị điện, bản vẽ mặt bằng bố trí.','assets/bhs.jpg','50% 55%'],thang:['Hệ thống thang','Tra cứu thang máy, thang cuốn và thang bộ hành: vị trí trên mặt bằng, thông số và bản vẽ.','assets/thang.jpg','50% 55%'],ase:['Hệ thống ASE','Thiết bị phục vụ tại vị trí đỗ và bản vẽ cửa gate: 64 cầu dẫn hành khách PBB, 44 bộ cấp khí lạnh PCA và bản đồ đầu dẫn đỗ VDGS (mô hình 3D, thông số, tài liệu). Kèm cấp nước PWS và cấp điện GPU 400 Hz.','assets/ase.jpg','50% 45%'],dev:['Quản lý','Hạng mục đang được phát triển.'],hvac:['Hệ thống HVAC','Điều hòa thông gió nhà ga: tra cứu quạt, FCU, AHU và thiết bị theo tầng, kèm vị trí trên bản vẽ mặt bằng.','assets/hvac.jpg','50% 50%']};
-function sysgo(s){s=s||'home';document.body.dataset.sys=s;['home','bhs','thang','ase','hvac','dev'].forEach(k=>{$(k==='home'?'#home':'#sys-'+k).hidden=k!==s});{const im=SYS[s][2]||SYS.home[2],a=$('.hero .art');if(a){a.style.objectPosition=SYS[s][3]||SYS.home[3];if(!a.src.endsWith(im))a.src=im}}$('#h1').textContent=SYS[s][0];$('#hp').textContent=SYS[s][1];document.title=SYS[s][0]+' · Long Thành';if(s!=='bhs'&&location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}try{window.scrollTo({top:0})}catch(_){}if(s==='thang'&&window.thangInit)window.thangInit();if(s==='ase'&&window.aseInit)window.aseInit(s);if(s==='hvac'&&window.hvacInit)window.hvacInit()}
+function sysgo(s){s=s||'home';document.body.dataset.sys=s;['home','bhs','thang','ase','hvac','dev'].forEach(k=>{$(k==='home'?'#home':'#sys-'+k).hidden=k!==s});{const im=SYS[s][2]||SYS.home[2],a=$('.hero .art');if(a){a.style.objectPosition=SYS[s][3]||SYS.home[3];if(!a.src.endsWith(im))a.src=im}}$('#h1').textContent=SYS[s][0];$('#hp').textContent=SYS[s][1];document.title=SYS[s][0]+' · Long Thành';if(s!=='bhs'&&location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}if(sysgo._p!==s){sysgo._at=Date.now();try{window.scrollTo({top:0})}catch(_){}}sysgo._p=s;if(s==='thang'&&window.thangInit)window.thangInit();if(s==='ase'&&window.aseInit)window.aseInit(s);if(s==='hvac'&&window.hvacInit)window.hvacInit()}
 window.sysgo=sysgo;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(b)sysgo(b.dataset.sys)});
+/* Giữ nguyên vị trí cuộn khi bấm chuột: không nhảy lên đầu trang khi nội dung được vẽ lại */
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-sys]:not(body)')||e.target.closest('#dm,#db'))return;
+ const y=window.scrollY,h=document.documentElement.scrollHeight,bd=document.body;
+ if(y<30)return;
+ bd.style.minHeight=h+'px';
+ const rs=()=>{if(Date.now()-(sysgo._at||0)<1200||Date.now()-(window.__keep||0)<1500)return;if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)};
+ [0,40,120,300,700].forEach(t=>setTimeout(rs,t));
+ setTimeout(()=>{bd.style.minHeight=''},900);
+},true);
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(b&&b!==document.body)sysgo(b.dataset.sys)});
 function ebranch(b){document.querySelectorAll('#brs .btn').forEach(x=>x.classList.toggle('on',x.dataset.b===b));$('#pane-tb').hidden=b!=='tb';$('#pane-lib').hidden=b!=='lib';$('#pane-om').hidden=b!=='om';if(b==='lib')linit();if(b==='om'&&window.omInit)omInit()}
 $('#brs').addEventListener('click',e=>{const x=e.target.closest('.btn');if(x)ebranch(x.dataset.b)});
 function eshow(d){if(!d)return;eCur=d;$('#res').innerHTML='';$('#sg').style.display='none';$('#q').value=d.n;try{location.hash='e'+d.k}catch(e){}

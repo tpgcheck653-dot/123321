@@ -290,3 +290,6 @@ html[data-mtheme=mua] .cfx i{opacity:.35}
 .rmap{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;margin-top:8px;border-radius:10px;border:1px solid var(--ln);background:#fff}.rmap img{position:absolute;width:500%;max-width:none;height:auto}.rmk{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #e5261c;border-radius:50%;box-shadow:0 0 0 3px #fff9;animation:rmp 1.4s ease-in-out infinite}@keyframes rmp{50%{transform:scale(1.35);opacity:.55}}
 #hrooms .chip small{display:block;font-weight:400;opacity:.75}
 .rmap,.rmap+.cnote{grid-column:1/-1}
+#hareas .tcard small{display:block;color:var(--mu);font-size:12px;margin-top:2px}#hareas .tcard .tc{font-family:inherit;font-size:15px}#hal{margin-top:8px}
+
+.pcard{display:block;border:2px solid var(--ln);background:var(--c2);border-radius:14px;padding:12px 14px;margin:8px 0}.pcard small{display:block;color:var(--mu);font-size:12px;margin-top:3px}.pcard .tc{font:700 16px "JetBrains Mono",ui-monospace,monospace;color:var(--ac)}
