@@ -293,3 +293,5 @@ html[data-mtheme=mua] .cfx i{opacity:.35}
 #hareas .tcard small{display:block;color:var(--mu);font-size:12px;margin-top:2px}#hareas .tcard .tc{font-family:inherit;font-size:15px}#hal{margin-top:8px}
 
 .pcard{display:block;border:2px solid var(--ln);background:var(--c2);border-radius:14px;padding:12px 14px;margin:8px 0}.pcard small{display:block;color:var(--mu);font-size:12px;margin-top:3px}.pcard .tc{font:700 16px "JetBrains Mono",ui-monospace,monospace;color:var(--ac)}
+
+.cquick{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:rgba(11,99,206,.10);border:1px solid rgba(11,99,206,.35);line-height:1.55}.cquick span{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#0b63ce;border-radius:6px;padding:1px 7px;margin-right:6px}

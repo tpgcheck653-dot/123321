@@ -185,7 +185,7 @@ function cardPerr(e){
  sec('Mô tả',row([['Nhóm lỗi',e.t],['Mô tả',other.join(' · ')]]),[src(D.pca.docs['572610CB'].t+' · mục 9.2, trang '+e.p,omUrl('572610CB',e.p))])+
  sec('Xử lý theo thứ tự','',[],'<ol class="cstep">'+steps.map(x=>'<li>'+esc(x.replace(/^\d+\.\s*/,''))+'</li>').join('')+'</ol><div class="cdocs"><b>Nguồn:</b> '+src('Sổ tay 572.610CB · trang '+e.p,omUrl('572610CB',e.p))+'</div>');
 }
-const roomMap=(q)=>q&&q.pg?'<div class="rmap"><img loading="lazy" alt="Vị trí phòng" src="hvac/ahu/'+q.pg+'.webp" style="left:calc(50% - '+(q.x*500).toFixed(1)+'%);top:calc(50% - '+(q.y*687).toFixed(1)+'%)"><i class="rmk"></i></div><p class="cnote">Ảnh cắt từ bản vẽ tổng thể '+(FLN[q.fl]||q.fl)+'.</p>':'';
+const roomMap=(q)=>q&&q.pg?'<div class="rmap"><img loading="lazy" alt="Vị trí phòng" src="hvac/ahu/'+q.pg+'.webp" style="left:calc(50% - '+(q.x*500).toFixed(1)+'%);top:calc(50% - '+(q.y*(q.pg==='apron'?571.5:687)).toFixed(1)+'%)"><i class="rmk"></i></div><p class="cnote">Ảnh cắt từ bản vẽ tổng thể '+(FLN[q.fl]||q.fl)+'.</p>':'';
 function cardHvr(e){
  const id=e.id,q=D.hv.ar[id]||{},rows=D.hv.rows.filter(r=>(r.rm||[]).some(m=>m.r===id));
  const zc=[...new Set(rows.flatMap(r=>r.rm.filter(m=>m.r===id).map(m=>[m.z,m.c].filter(Boolean).join(' · '))))].join(' ; ');
@@ -211,8 +211,34 @@ function fold(w){
  });
  w.querySelectorAll('.csec .cdocs').forEach(x=>{if(!x.closest('details'))x.style.display='none'});
 }
+
+/* ===== Tổng hợp câu trả lời (Trả lời nhanh) ===== */
+const wantOf=q=>{const n=norm(q);return{pos:/o dau|vi tri|nam o|ban ve|map|phong nao|khu vuc|tang/.test(n),spec:/thong so|model|cong suat|kw|hang|nha san xuat|kich thuoc|luu luong|cot ap/.test(n),who:/nha thau|zone|ai (lap|thi cong)|don vi/.test(n),st:/trang thai|tinh trang|tien do|da (lap|t&c)|hoan thanh/.test(n)}};
+function quick(first,q){
+ const d=first.d,w=wantOf(q);let t='';
+ try{
+ if(first.s==='hv'){
+  const fl=FLN[d.fl]||d.fl,rms=(d.rm||[]).map(m=>m.r),zs=[...new Set((d.rm||[]).map(m=>[m.z,m.c].filter(Boolean).join(' / ')))].filter(Boolean);
+  const nSheet=(d.p||[]).filter(p=>/^2:(5|6|7|8|9|10|11|12|13|14|15)$/.test(p[0])).length;
+  t='<b>'+esc(d.k)+'</b> là '+esc(d.t==='Quạt'?'quạt':d.t)+(d.ty?' ('+esc(d.ty)+')':'')+' thuộc '+esc(fl)+(d.kv&&d.kv!==d.fl?', khu '+esc(d.kv):'')+'.';
+  if(rms.length)t+=' Thiết bị đặt trong phòng kỹ thuật <b>'+esc(rms.join(', '))+'</b>'+(zs.length?' ('+esc(zs.join('; '))+')':'')+'.';
+  if(d.mo||d.boq)t+=' Model được duyệt: <b>'+esc(d.mo||d.boq)+'</b>'+(d.q?', số lượng '+esc(d.q):'')+'.';
+  t+=nSheet?' Vị trí phục vụ được thể hiện trên '+nSheet+' tờ phân vùng HVAC, mở thẻ bên dưới để xem vòng sáng.':(d.p&&d.p.length?' Có '+d.p.length+' bản vẽ liên quan, nhưng chưa có tờ phân vùng.':' Chưa tìm thấy thiết bị này trên bản vẽ cơ khí.');
+ }else if(first.s==='hvr'){
+  const id=d.id,a=D.hv.ar[id]||{},rows=D.hv.rows.filter(r=>(r.rm||[]).some(m=>m.r===id)),ahu=rows.filter(r=>r.t==='AHU').map(r=>r.k),fan=rows.filter(r=>r.t!=='AHU').length;
+  t='Phòng <b>'+esc(id)+'</b> là '+(a.pumpRoom?'phòng bơm nước lạnh':'phòng kỹ thuật AHU')+' ở '+esc(FLN[a.fl]||a.fl)+(a.gl?', trục '+esc(a.gl):'')+'. ';
+  t+=rows.length?'Trong phòng có '+ahu.length+' AHU/MAU/PAU'+(ahu.length?' ('+esc(ahu.slice(0,6).join(', '))+(ahu.length>6?'…':'')+')':'')+(fan?' và '+fan+' quạt':'')+'.':'Chưa gắn thiết bị nào vào phòng này.';
+  t+=a.pg?' Vị trí phòng đã được đánh dấu trên bản vẽ '+(a.pg==='apron'?'stand':'tổng thể')+'.':' Phòng chưa có vị trí trên bản vẽ tổng thể.';
+ }else if(first.s==='bhs'){
+  t='<b>'+esc(d.k)+'</b> là '+esc(d.t||'thiết bị')+(d.s?' thuộc nhóm '+esc(d.s):'')+(d.kh?', khu '+esc(d.kh):'')+(d.vt?' ('+esc(d.vt)+')':'')+(d.z?', zone '+esc(d.z):'')+'.'+(d.m?' Model: <b>'+esc(d.m)+'</b>.':'')+(d.st?' Trạng thái hiện tại: <b>'+esc(d.st)+'</b>.':'');
+ }else if(first.s==='el'){
+  t='<b>'+esc(d.n)+'</b>'+(d.vn?' ('+esc(d.vn)+')':'')+' là '+esc(d.model||'thiết bị điện')+(d.plc?', địa chỉ PLC '+esc(d.plc):'')+(d.nodes&&d.nodes!=='0'?', '+esc(d.nodes)+' node mạng':'')+'.';
+ }
+ }catch(e){t=''}
+ return t?'<p class="cquick"><span>Trả lời nhanh</span> '+t+'</p>':'';
+}
 const AI_URL='https://claude.ai/artifact/KdpMP81SzGnezGnwGdru7h';
-const aiBtn=q=>'<p class="cai"><a href="'+AI_URL+'?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">🌐 Hỏi Claude, có tra internet</a></p>';
+const aiBtn=(q,ctx)=>'<p class="cai"><a href="'+AI_URL+'?q='+encodeURIComponent(q)+(ctx?'&c='+encodeURIComponent(String(ctx).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,900)):'')+'" target="_blank" rel="noopener">🌐 Tổng hợp sâu bằng Claude, có tra internet</a></p>';
 async function ask(q){
  q=q.trim();if(!q||busy)return;busy=true;
  msg('u',esc(q));const w=msg('b','<span class="cdot">Đang tra cứu…</span>');
@@ -224,7 +250,7 @@ async function ask(q){
    const top=r.hit.filter(e=>e.s!=='stand');
    const stand=r.hit.filter(e=>e.s==='stand')[0];
    const first=top.length?top[0]:stand;
-   out+='<div class="ccard">'+await CARD[first.s](first.d)+'</div>';
+   out+=quick(first,q);out+='<div class="ccard">'+await CARD[first.s](first.d)+'</div>';
    const more=r.hit.filter(e=>e!==first&&e.k).slice(0,6);
    if(more.length)out+='<p class="cnote">Kết quả khác:</p>'+chips(more.map(e=>e.k));
    if(/so tay|manual|o&m|tai lieu|huong dan|bao tri|van hanh/.test(norm(q))&&top[0]&&top[0].s==='bhs'){/* đã có mục tài liệu */}
@@ -238,7 +264,7 @@ async function ask(q){
    let ac='';if(HV&&toks.length){const OL=['ACMV-OM','LBMS-SNS'];ac=await omPass(toks,null,2,OL);if(!ac&&ens.length)ac=await omPass(ens,null,2,OL)}
    const sn=(ens.length||toks.length)?await omPass(ens.length?ens:toks,null,2):'';
    out=(kb||'')+(ac?`<p><b>Hồ sơ ACMV và cảm biến LBMS (nhà thầu VIETUR)</b> có các đoạn liên quan (trang theo bản PDF gốc của bạn, chưa đưa lên web):</p>${ac}`:'')+(sn?`<p>${kb?'Ngoài ra, trong':'Trong'} <b>sổ tay O&M của nhà cung cấp</b> (tài liệu gốc bằng tiếng Anh) có các đoạn liên quan, tôi giữ nguyên văn để bạn đối chiếu:</p>${sn}`:'');
-   out=out?out+aiBtn(q):`<p>Tôi chưa tìm thấy thông tin phù hợp trong tài liệu hiện có.</p>`+aiBtn(q)+`<p class="cnote">${HELP}</p>`;
+   out=out?out+aiBtn(q,out):`<p>Tôi chưa tìm thấy thông tin phù hợp trong tài liệu hiện có.</p>`+aiBtn(q)+`<p class="cnote">${HELP}</p>`;
   }
   w.innerHTML=out;fold(w);list.scrollTop=Math.max(0,w.offsetTop-10);
  }catch(e){w.innerHTML='<p>Không tải được dữ liệu, hãy kiểm tra mạng rồi thử lại.</p>'}

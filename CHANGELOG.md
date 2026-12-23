@@ -1,3 +1,8 @@
+## v68 — Mèo tổng hợp câu trả lời
+- Mèo trả lời bằng một đoạn "Trả lời nhanh" tổng hợp từ dữ liệu (thiết bị HVAC, phòng AHU/bơm/FLB, thiết bị BHS, thiết bị điện) trước phần thẻ chi tiết.
+- Nút Claude gửi kèm dữ liệu tra cứu để Mèo AI tổng hợp, không trích nguyên văn.
+- Sửa vị trí ảnh cắt phòng FLB trên bản đồ stand.
+
 ## v67 — Phòng FLB trên bản đồ stand
 - 20 phòng AHU cầu ống lồng (FLB-01..09, FLB-22..32) có vị trí trên bản đồ stand 01-32 (theo tọa độ VDGS của từng stand).
 
