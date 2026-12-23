@@ -1,3 +1,6 @@
+## v67 — Phòng FLB trên bản đồ stand
+- 20 phòng AHU cầu ống lồng (FLB-01..09, FLB-22..32) có vị trí trên bản đồ stand 01-32 (theo tọa độ VDGS của từng stand).
+
 ## v66 — Mô hình 3D bơm
 - Trang phòng bơm: mô hình 3D xoay được cho từng nhóm bơm SCWP (theo kW, cỡ cửa hút/đẩy), chế độ cặp chạy + dự phòng. Three.js nằm trong js/lib (chạy offline).
 
