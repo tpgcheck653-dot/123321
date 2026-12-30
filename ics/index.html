@@ -51,31 +51,34 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 12px;font
 ul{list-style:none;margin:8px 0;padding:0;font-size:14px}li{display:flex;gap:10px;padding:4px 0}li i{flex:none;width:22px;height:16px;margin-top:2px;border:1px solid var(--mut);border-radius:3px}#load{color:#fff}
 @media(max-width:760px){main{flex-direction:column}#info{width:auto;border:0;border-top:1px solid var(--line);max-height:42%;padding:12px 16px}#info h2{font-size:28px}}
 
-/* ===== Giao diện đồng bộ với web Tra cứu thiết bị Long Thành ===== */
+/* ===== Bố cục đồng bộ với web Tra cứu thiết bị Long Thành ===== */
 :root{--cob:#0b63ce;--sf:light-dark(#fff,#0f1f35);--c2:light-dark(#f4f8fd,#0b1a2d);--ln:light-dark(#d6e1ee,#1f3552);--acs:light-dark(#e1eeff,#12304f);--tx2:light-dark(#0b1a2e,#e8f0fb);--mu2:light-dark(#587089,#93a8c2);--pg:light-dark(#e9f0f9,#081322);--ac2:light-dark(#0b63ce,#4da3ff)}
-body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--pg);color:var(--tx2);font-size:15px;line-height:1.55}
-header{position:relative;overflow:visible;color:#fff;background:#081a35;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 14px}
-header::before{content:"";position:absolute;inset:0;background:url(../assets/hero.jpg) 70% 50%/cover;opacity:.55}
-header::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,48,.55),rgba(6,22,48,.82))}
-header>*{position:relative;z-index:1}
-.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-.back{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.logo{display:inline-block;background:#fff;border-radius:12px;padding:5px 12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.logo img{display:block;height:34px;width:auto}
-.orgs{display:flex;flex-direction:column;line-height:1.25}.orgs b{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.orgs span{font-size:12.5px;font-weight:700;color:#ffd27a;text-transform:uppercase;letter-spacing:.06em}
-.hmain{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;justify-content:space-between}
-.ttl h1{font:800 clamp(22px,3.4vw,32px)/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:-.01em;margin:0 0 4px;text-shadow:0 2px 14px rgba(0,0,0,.35)}.ttl p{margin:0;font-size:13.5px;color:#dbe8f7}
-form{flex:1 1 360px;max-width:640px;margin:0}
-#q{height:48px;border-radius:14px;padding:0 16px;font:500 15px "JetBrains Mono",ui-monospace,monospace;background:#fff;border:2px solid transparent}#q:focus{border-color:#4da3ff;outline:0}
-form button{height:48px;border-radius:14px;padding:0 24px;background:linear-gradient(135deg,#ff7a3d,#ff5a4e);box-shadow:0 6px 16px rgba(255,90,78,.35);font:700 15px "Be Vietnam Pro",sans-serif}
-#sug{border-radius:0 0 14px 14px;box-shadow:0 12px 28px rgba(0,0,0,.28);font-family:inherit}
-#lv{background:var(--sf);border-bottom:1px solid var(--ln);padding:10px 16px;gap:8px}
-#lv button{height:42px;padding:0 16px;border:2px solid var(--ln);border-radius:14px;background:var(--c2);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;transition:transform .15s,box-shadow .15s}
-#lv button:hover{border-color:var(--ac2);transform:translateY(-1px)}
-#lv [aria-pressed=true]{background:linear-gradient(135deg,#0b63ce,#00a6a6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(11,99,206,.35)}
-main{gap:0}
+html,body{height:auto}
+body{display:block;overflow:auto;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--pg);color:var(--tx2);font-size:15px;line-height:1.55}
+.hero{position:relative;overflow:hidden;color:#fff;background:#081a35;min-height:300px;padding:env(safe-area-inset-top,0px) 0 0;z-index:1}
+.hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(6,22,48,.74),rgba(6,22,48,.4) 72%),linear-gradient(180deg,rgba(6,22,48,.2),rgba(6,22,48,.1))}
+.hin{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:30px 16px 96px;text-align:center}
+.toprow{text-align:left}.logo{display:inline-block;max-width:100%;background:#fff;border-radius:14px;padding:9px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.logo img{display:block;height:52px;width:auto;max-width:100%}
+.orgs{margin:14px 0 4px;text-align:center}.orgs b{display:block;font-size:clamp(20px,4.2vw,34px);font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.03em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}.orgs span{display:inline-block;margin-top:8px;font-size:clamp(14px,2.4vw,18px);font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#ffd27a;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hin h1{font:800 clamp(26px,5vw,44px)/1.08 "Be Vietnam Pro",sans-serif;letter-spacing:-.02em;margin:12px 0 8px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hin p{max-width:620px;margin:0 auto;font-size:16px;color:#e6f0fb}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 24px;position:relative;z-index:2}
+.panel{margin-top:-62px;background:var(--sf);border:1px solid var(--ln);border-radius:20px;box-shadow:0 18px 50px rgba(6,26,56,.22);padding:18px}
+.back{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:2px solid var(--ln);border-radius:12px;background:var(--c2);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;text-decoration:none;margin-bottom:14px}.back:hover{border-color:var(--ac2)}
+.sw{position:relative;margin:0 0 12px}
+form{display:flex;gap:10px;max-width:none;margin:0}
+#q{flex:1;height:52px;border:2px solid var(--ln);border-radius:16px;padding:0 18px;font:500 15px "JetBrains Mono",ui-monospace,monospace;background:var(--c2);color:var(--tx2)}#q:focus{border-color:var(--ac2);outline:0}#q::placeholder{color:var(--mu2)}
+form button{height:52px;border:0;border-radius:14px;padding:0 28px;background:linear-gradient(135deg,#ff7a3d,#ff5a4e);box-shadow:0 6px 16px rgba(255,90,78,.35);color:#fff;font:700 15px "Be Vietnam Pro",sans-serif}
+#sug{position:absolute;left:0;right:0;top:100%;max-width:none;z-index:20;background:var(--sf);color:var(--tx2);border:1px solid var(--ln);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 14px 30px rgba(6,26,56,.25);font-family:inherit}
+#lv{background:none;border:0;padding:0 0 12px;gap:8px}
+#lv button{height:44px;padding:0 16px;border:2px solid var(--ln);border-radius:14px;background:var(--c2);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;transition:transform .15s,box-shadow .15s}
+#lv button:hover{border-color:var(--ac2);transform:translateY(-2px)}
+#lv [aria-pressed=true]{background:linear-gradient(135deg,#0b63ce,#00a6a6);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(11,99,206,.35)}
+main{flex:none;height:clamp(500px,76vh,820px);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
 #map{border-right:1px solid var(--ln)}
 #zoom button,#env,#flow{border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;box-shadow:0 4px 12px rgba(8,26,53,.18)}
-#info{background:var(--sf);border-left:1px solid var(--ln);font-family:inherit;color:var(--tx2)}
+#info{background:var(--sf);border-left:0;font-family:inherit;color:var(--tx2)}
 #info h2{font:800 28px/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:-.01em;color:var(--tx2)}
 #info h3{font:700 17px/1.25 "Be Vietnam Pro",sans-serif;color:var(--ac2);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--ln)}
 #info .m,dt{color:var(--mu2)}dd{color:var(--tx2)}
@@ -83,17 +86,19 @@ main{gap:0}
 .row [aria-current=true]{background:linear-gradient(135deg,#ff7a3d,#ff5a4e);color:#fff}
 .go{border-radius:14px;background:linear-gradient(135deg,#0b63ce,#00a6a6);box-shadow:0 6px 16px rgba(11,99,206,.3);font:700 15px "Be Vietnam Pro",sans-serif}
 .tb th{color:var(--mu2)}
-@media (max-width:640px){.hrow{gap:8px;margin-bottom:6px}.orgs,.ttl p{display:none}.logo img{height:28px}header{padding-bottom:10px}}
+.foot{text-align:center;color:var(--mu2);font-size:13.5px;padding:8px 16px calc(28px + env(safe-area-inset-bottom,0px));line-height:1.6}.foot b{color:var(--tx2)}
+@media (max-width:760px){main{height:auto;min-height:0;flex-direction:column}#map{height:62vh;min-height:380px;flex:none;border-right:0}#info{max-height:none;border-top:1px solid var(--ln)}}
+@media (max-width:640px){.logo{padding:7px 12px}.logo img{height:40px}.orgs{margin-top:12px}.hin{padding:24px 14px 90px}.panel{padding:14px}}
 </style></head><body>
-<header>
-<div class="hrow"><a class="back" href="../">← Hệ thống BHS</a><a class="logo" href="../" aria-label="ACV · Cảng hàng không quốc tế Long Thành"><img src="../assets/logo.jpg" alt="ACV · Cảng hàng không quốc tế Long Thành"></a><div class="orgs"><b>Trung tâm Khai thác ga Long Thành</b><span>Đội Cơ điện lạnh</span></div></div>
-<div class="hmain"><div class="ttl"><h1>Định vị băng tải ICS</h1><p>Mô hình 3D hệ thống xử lý hành lý · tra theo mã đoạn, xem luồng hành lý</p></div>
-<form id="f" role="search"><input id="q" type="search" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Mã thiết bị, số tuyến hoặc từ khóa" placeholder="Mã, tuyến, động cơ, tủ điện…"><button>Tìm</button></form></div>
-<div id="sug"></div></header>
+<header class="hero"><img class="art" alt="Nhà ga hành khách Cảng hàng không quốc tế Long Thành" src="../assets/hero.jpg">
+<div class="hin"><div class="toprow"><a class="logo" href="../" aria-label="Về trang chủ"><img src="../assets/logo.jpg" alt="ACV · Cảng hàng không quốc tế Long Thành"></a></div><div class="orgs"><b>Trung tâm Khai thác ga Long Thành</b><span>Đội Cơ điện lạnh</span></div><h1>Định vị băng tải ICS</h1><p>Mô hình 3D hệ thống xử lý hành lý: tra theo mã đoạn, xem luồng hành lý và thông số thiết bị.</p></div></header>
+<div class="wrap"><div class="panel"><a class="back" href="../">← Hệ thống BHS</a>
+<div class="sw"><form id="f" role="search"><input id="q" type="search" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Mã thiết bị, số tuyến hoặc từ khóa" placeholder="Mã, tuyến, động cơ, tủ điện…"><button>Tìm</button></form><div id="sug"></div></div>
 <div id="lv" role="group" aria-label="Lọc cao độ"></div>
 <main><div id="map"><canvas id="c" aria-label="Mặt bằng băng tải"></canvas>
 <div id="d3"><div id="tg"></div></div><div id="zoom"><button id="md" aria-label="Chuyển 2D hoặc 3D">2D</button><button id="zi" aria-label="Phóng to">+</button><button id="zo" aria-label="Thu nhỏ">−</button><button id="fit">Toàn</button></div><button id="env">Khối bao: như file gốc</button><button id="flow" aria-pressed="false">Luồng hành lý</button><div id="ban" hidden></div><p id="load">Đang tải mô hình 3D…</p></div>
-<section id="info" aria-live="polite"><p>Gõ mã thiết bị (1412.1.1, LRJ 1412.2.2, 1253.00.99.A01) để xem đủ thông số và bay tới đúng vị trí trong mô hình, hoặc chạm vào một băng tải để xem mã. Một ngón để xoay, hai ngón để kéo và phóng.</p><p class="m">Nguồn: ICS system and PF.nwd. Hình khối, nét vẽ, chữ, màu và trạng thái ẩn hiện lấy từ file gốc. Chi tiết nhỏ và chữ hiện khi bạn phóng lại gần.</p><div id="lg"></div></section></main>
+<section id="info" aria-live="polite"><p>Gõ mã thiết bị (1412.1.1, LRJ 1412.2.2, 1253.00.99.A01) để xem đủ thông số và bay tới đúng vị trí trong mô hình, hoặc chạm vào một băng tải để xem mã. Một ngón để xoay, hai ngón để kéo và phóng.</p><p class="m">Nguồn: ICS system and PF.nwd. Hình khối, nét vẽ, chữ, màu và trạng thái ẩn hiện lấy từ file gốc. Chi tiết nhỏ và chữ hiện khi bạn phóng lại gần.</p><div id="lg"></div></section></main></div></div>
+<footer class="foot"><b>Cảng hàng không quốc tế Long Thành</b> · Tra cứu thiết bị theo hệ thống<br>Đội Cơ điện lạnh · Trung tâm Khai thác ga</footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>

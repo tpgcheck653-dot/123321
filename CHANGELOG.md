@@ -1,5 +1,5 @@
-## v70 — Trang ICS đồng bộ giao diện
-- Trang ics/ dùng cùng giao diện web chính: nền xanh đậm kèm ảnh nhà ga, logo ACV, nút quay về BHS, ô tìm kiếm, nút lọc cao độ và bảng thông tin theo cùng kiểu chữ, màu, bo góc.
+## v70 — Trang ICS cùng bố cục web chính
+- Trang ics/ dùng cùng bố cục web chính: ảnh nhà ga, logo ACV, tên Trung tâm và Đội ở giữa, khung trắng bo góc đè lên ảnh (nút quay về BHS, ô tìm, nút lọc cao độ, khung mô hình 3D và bảng thông tin), chân trang. Mô hình 3D giữ nguyên.
 
 ## v69 — Mục ICS trong BHS
 - Thêm thẻ "Định vị băng tải ICS" vào mục BHS, mở trang ics/ (mô hình 3D, luồng hành lý).
