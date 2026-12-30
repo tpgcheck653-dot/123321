@@ -1,3 +1,6 @@
+## v69 — Mục ICS trong BHS
+- Thêm thẻ "Định vị băng tải ICS" vào mục BHS, mở trang ics/ (mô hình 3D, luồng hành lý).
+
 ## v68 — Mèo tổng hợp câu trả lời
 - Mèo trả lời bằng một đoạn "Trả lời nhanh" tổng hợp từ dữ liệu (thiết bị HVAC, phòng AHU/bơm/FLB, thiết bị BHS, thiết bị điện) trước phần thẻ chi tiết.
 - Nút Claude gửi kèm dữ liệu tra cứu để Mèo AI tổng hợp, không trích nguyên văn.

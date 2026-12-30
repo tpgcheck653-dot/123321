@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(b&&b!==document.body)sysgo(b.dataset.sys)});
 function ebranch(b){document.querySelectorAll('#brs .btn').forEach(x=>x.classList.toggle('on',x.dataset.b===b));$('#pane-tb').hidden=b!=='tb';$('#pane-lib').hidden=b!=='lib';$('#pane-om').hidden=b!=='om';if(b==='lib')linit();if(b==='om'&&window.omInit)omInit()}
-$('#brs').addEventListener('click',e=>{const x=e.target.closest('.btn');if(x)ebranch(x.dataset.b)});
+$('#brs').addEventListener('click',e=>{const x=e.target.closest('.btn');if(x&&x.tagName!=='A')ebranch(x.dataset.b)});
 function eshow(d){if(!d)return;eCur=d;$('#res').innerHTML='';$('#sg').style.display='none';$('#q').value=d.n;try{location.hash='e'+d.k}catch(e){}
  $('#eres').innerHTML=`<div class="head"><span class="id">${esc(d.n)}</span><span class="badge" style="background:#bdd7ee">${esc(d.model)}</span>${d.cab?'<span class="badge" style="background:#c6efce">Có trong danh sách tủ điện</span>':''}${repHtml('bhs:'+d.n)}</div>
  <div class="grid">${card('Nhận diện',elrows(d,['n','model','vn','stt','plc']))}${card('Vị trí',elrows(d,['fl','side','loc']))}${card('Nguồn điện và mạng',elrows(d,['pw','feed','fg','cls','nodes']))}${card('Bản vẽ và ghi chú',elrows(d,['dwg','note','cn']))}</div>`;

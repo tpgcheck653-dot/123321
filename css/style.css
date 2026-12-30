@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Be Vietnam Pr
 @media (prefers-reduced-motion:reduce){.belt,#mk::after{animation:none}}
 main{max-width:1100px;margin:0 auto;padding:0 16px 40px;position:relative;z-index:2}
 .panel{margin-top:-62px;background:var(--sf);border:1px solid var(--ln);border-radius:20px;box-shadow:0 18px 50px rgba(6,26,56,.22);padding:18px}
-.brs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 16px}
+.brs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 16px}
 .tab{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--ln);background:var(--c2);color:var(--tx);font:600 15px "Be Vietnam Pro",sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .tab small{display:block;font-weight:400;font-size:12px;opacity:.75;margin-top:1px}
 .tab:hover{transform:translateY(-2px);border-color:var(--ac)}
@@ -295,3 +295,4 @@ html[data-mtheme=mua] .cfx i{opacity:.35}
 .pcard{display:block;border:2px solid var(--ln);background:var(--c2);border-radius:14px;padding:12px 14px;margin:8px 0}.pcard small{display:block;color:var(--mu);font-size:12px;margin-top:3px}.pcard .tc{font:700 16px "JetBrains Mono",ui-monospace,monospace;color:var(--ac)}
 
 .cquick{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:rgba(11,99,206,.10);border:1px solid rgba(11,99,206,.35);line-height:1.55}.cquick span{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#0b63ce;border-radius:6px;padding:1px 7px;margin-right:6px}
+.brs a.btn{text-decoration:none;color:inherit;display:flex;align-items:center}
