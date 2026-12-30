@@ -296,3 +296,6 @@ html[data-mtheme=mua] .cfx i{opacity:.35}
 
 .cquick{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:rgba(11,99,206,.10);border:1px solid rgba(11,99,206,.35);line-height:1.55}.cquick span{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#0b63ce;border-radius:6px;padding:1px 7px;margin-right:6px}
 .brs a.btn{text-decoration:none;color:inherit;display:flex;align-items:center}
+
+
+#asetabs a.tab{text-decoration:none}

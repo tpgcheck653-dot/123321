@@ -29,5 +29,5 @@ function show(k){
 window.aseInit=function(s){
   if(!cur)show('pbb');
 };
-document.addEventListener('click',e=>{const b=e.target.closest('#asetabs .btn');if(b)show(b.dataset.a)});
+document.addEventListener('click',e=>{const b=e.target.closest('#asetabs .btn');if(b&&b.tagName!=='A')show(b.dataset.a)});
 })();
