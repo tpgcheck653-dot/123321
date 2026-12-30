@@ -1,6 +1,7 @@
 (function(){
 /* Hệ ASE gồm các thẻ PBB, PCA, VDGS, gate, PWS, GPU; hệ HVAC là trang riêng. Mỗi trang nhúng bằng iframe, nạp khi mở lần đầu. */
 const TABS={
+ fdr:{src:'ase/fdr/index.html',title:'Quản lý FDR 32 cầu ống',hint:'Dữ liệu tiến độ lưu ngay trên trình duyệt đang dùng. Hồ sơ tủ, sơ đồ cổng mạng và mô phỏng đấu dây có sẵn đầy đủ.'},
  pws:{src:'ase/pws/index.html',title:'Hệ thống cấp nước sạch PWS',hint:'Tab Mô hình 3D: bấm vào bộ phận để xem mô tả và ảnh thật. Tab Ảnh thực tế: bấm ảnh để phóng to.'},
  gpu:{src:'ase/gpu/index.html',title:'Cấp điện tàu bay GPU 400 Hz (Skywinder Power)',hint:'Tab Mô hình 3D: bấm bộ phận để xem mô tả, mở cửa, ẩn vỏ, kéo cáp ra. Tab Mã lỗi: tra cứu 45 cảnh báo và cách xử lý.'},
  gate:{src:'ase/gate/index.html',title:'Vị trí cửa gate nhà ga',hint:'Chọn tầng, dùng hai ngón hoặc cuộn chuột để phóng to, kéo để di chuyển. Bản vẽ gốc: LTIA-PTB-1-SI (bản vẽ đồ họa và bảng hiệu).'},

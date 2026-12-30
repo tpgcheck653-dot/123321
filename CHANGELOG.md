@@ -1,5 +1,5 @@
 ## v71 — Quản lý FDR trong ASE
-- Hệ thống ASE có thêm thẻ "Quản lý FDR" mở web quản lý 32 FDR tại 32 cầu ống (tiến độ xem tự do, hồ sơ đầy đủ cần đăng nhập).
+- Hệ thống ASE có thêm thẻ "Quản lý FDR" chứa toàn bộ phần quản lý 32 FDR (hồ sơ tủ, cổng mạng, dây cáp, mô phỏng đấu dây, báo cáo PDF) tại `ase/fdr/`.
 
 ## v70 — Trang ICS cùng bố cục web chính
 - Trang ics/ dùng cùng bố cục web chính: ảnh nhà ga, logo ACV, tên Trung tâm và Đội ở giữa, khung trắng bo góc đè lên ảnh (nút quay về BHS, ô tìm, nút lọc cao độ, khung mô hình 3D và bảng thông tin), chân trang. Mô hình 3D giữ nguyên.

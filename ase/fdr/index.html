@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý FDR 32 cầu ống</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1420);--pan:light-dark(#eef4f6,#152233);--ink:light-dark(#0d2036,#e8eef5);--mut:light-dark(#52637a,#9fb0c4);--line:light-dark(#cfdae3,#2a3b50);--nav:#082a5b;--teal:light-dark(#007b86,#35c3ce);--ok:#1c8a50;--mid:#f0a81c;--no:#cf3a34;--un:#77859a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px}
+button{cursor:pointer}button.k{background:#007b86;border-color:#007b86;color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #00a7b5;outline-offset:2px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-weight:600;color:var(--mut);background:var(--bg)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}main>section{padding:20px max(16px,3vw) 48px;max-width:1500px;margin:auto}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<style>
+header{background:var(--nav);color:#fff;padding:14px max(16px,3vw) 0}header>div{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}header h1{font-size:clamp(22px,3vw,30px);font-weight:700}#sync{font-size:14px;color:#bfe9ed}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px}nav button{flex:none;background:none;border:0;border-radius:6px 6px 0 0;color:#d6e2f2;font-size:15px;font-weight:500}nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+</style>
+<header><div><h1>Quản lý FDR 32 cầu ống</h1><span class="rt0"><span id="sync" role="status">Đang tải dữ liệu…</span></span></div>
+<nav role="tablist" id="nav"><button data-v="ban-do">Bản đồ</button><button data-v="danh-sach">32 phòng FDR</button><button data-v="thiet-bi">Thiết bị</button><button data-v="mo-phong">Mô phỏng</button><button data-v="nhan-day">Nhãn dây</button><button data-v="doi-chieu">Đối chiếu</button><button data-v="bao-cao">Báo cáo PDF</button></nav></header>
+<main>
+<style>
+#v-ban-do{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;max-width:none}
+#mapw{border:1px solid var(--line);background:#fff;overflow:auto;border-radius:6px;max-height:78vh}#map{position:relative;width:100%;min-width:880px}#map img{display:block;width:100%;height:auto;opacity:.62}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;font-size:13px;font-weight:700;box-shadow:0 1px 5px #0007}.pin.d{color:#1a1200}.pin.is::after{content:"!";position:absolute;top:-8px;right:-8px;width:17px;height:17px;border-radius:50%;background:#111;color:#fff;font-size:12px;line-height:17px}.pin:hover{z-index:3;transform:translate(-50%,-50%) scale(1.2)}
+#lay{display:grid;gap:8px;margin-top:10px}#lay button{display:block;text-align:left;padding:8px 12px;width:100%}#lay button[aria-pressed=true]{border-color:#007b86;box-shadow:inset 0 0 0 2px #007b86}#lay span{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
+.sb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:6px}.sb i{background:var(--c)}
+#leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:10px 0}
+#kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-column:1/-1;background:var(--pan);border-radius:6px;padding:14px 18px}#kpi b{display:block;font-size:28px;line-height:1.15}
+@media(max-width:1000px){#v-ban-do{grid-template-columns:minmax(0,1fr)}#lay{grid-template-columns:repeat(2,minmax(0,1fr))}#mapw{max-height:60vh}}@media(max-width:600px){#lay{grid-template-columns:1fr}#kpi{grid-template-columns:1fr 1fr}}
+</style>
+<section id="v-ban-do"><div><div id="mapw" tabindex="0" aria-label="Mặt bằng, cuộn để xem"><div id="map"><img src="map.jpg" alt="Mặt bằng tổng thể ASE, 32 vị trí đỗ" width="1900" height="850"></div></div><div id="leg"></div><p class="mut">Ghim đặt tại phòng FDR đầu mỗi cầu ống. Bấm vào số để mở hồ sơ phòng.</p></div>
+<aside><h2 id="mh">Hiện trạng chung</h2><p class="mut" id="asof"></p><div id="lay"></div></aside><div id="kpi"></div></section>
+<style>.bar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.bar input[type=search]{flex:1 1 240px}#lt select{min-width:132px;border-left:8px solid var(--c);font-size:15px;padding:4px 6px}#lt td:first-child,#lt th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}.lk{white-space:nowrap;background:none;border:0;color:var(--teal);font-weight:600;padding:0 4px;text-align:left}</style>
+<section id="v-danh-sach" hidden><h2>32 phòng FDR</h2><div class="bar"><input type="search" id="lq" placeholder="Tìm FLB, ghi chú…" aria-label="Tìm phòng FDR"><select id="lz" aria-label="Khu vực"></select><select id="ls" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="n">Còn hạng mục chưa xong</option><option value="u">Còn hạng mục chưa cập nhật</option><option value="i">Có tồn tại đang mở</option></select></div><div class="scroll"><table id="lt"></table></div></section>
+<style>#bom{display:grid;gap:10px;margin:14px 0 28px}#bom>div{display:grid;grid-template-columns:220px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:15px}#bom i{display:block;height:18px;background:#007b86;border-radius:3px}@media(max-width:600px){#bom>div{grid-template-columns:150px minmax(0,1fr) 34px;font-size:13px}}</style>
+<section id="v-thiet-bi" hidden><h2>226 switch trong 32 tủ rack</h2><p class="mut" id="bs"></p><div id="bom"></div><h3>Phân bổ theo phòng</h3><div class="scroll" style="margin-top:10px"><table id="bt"></table></div></section>
+<style>#lt{min-width:1180px}#ctb{min-width:1040px}#bt,#nd{min-width:900px}.cs{white-space:nowrap;min-width:112px;font-size:14px;min-height:38px;border-color:var(--c);color:var(--ink)}</style>
+<section id="v-mo-phong" hidden><h2 style="margin-bottom:14px">Mô phỏng đấu nối tủ rack</h2><div id="sim"></div><p class="mut" style="margin-top:22px;max-width:75ch">Dây và cổng patch panel theo bộ mapping FLB, địa chỉ IP theo file IP PLC rev02, tuyến quang VDGS theo sơ đồ VTG. Cổng switch lấy theo dữ liệu đã nhập, chỗ chưa nhập là phương án dự kiến. Đường quang từ switch lên ODF là giả định, trừ FLB 09 theo ảnh.</p></section>
+<section id="v-nhan-day" hidden><h2>Nhãn dây và cổng patch panel</h2><p class="mut" style="margin-top:4px">Mức ưu tiên theo file: 0 bắt buộc khi chạy thử, 1 cần có, 2 có thể có hoặc không, 5 ngoài phạm vi.</p><div class="bar"><input type="search" id="cq" placeholder="Tìm nhãn, ví dụ CCTV.FLB.2F.0007" aria-label="Tìm nhãn dây"><select id="cf" aria-label="FLB"></select><select id="ch" aria-label="Hệ"></select><select id="cp" aria-label="Ưu tiên"></select><select id="ct" aria-label="Kết quả kiểm tra"><option value="">Mọi kết quả</option><option value="0">Chưa kiểm tra</option><option value="1">Đạt</option><option value="2">Lỗi</option></select><select id="cn" aria-label="Đấu nối switch"><option value="">Mọi đấu nối</option><option value="1">Đã đấu</option><option value="0">Dự kiến</option><option value="2">Lỗi đấu nối</option><option value="3">Chưa gán cổng switch</option></select></div><p id="cc" class="mut"></p><div class="scroll"><table id="ctb"></table></div><p style="margin-top:12px"><button id="cm">Xem thêm 100 dòng</button></p></section>
+<style>#ck{display:grid;gap:0;margin-top:14px}#ck article{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}#ck article.ok{opacity:.55}#ck b{font-size:17px}@media(max-width:600px){#ck article{grid-template-columns:1fr}}</style>
+<section id="v-doi-chieu" hidden><h2>Điểm cần đối chiếu trong hồ sơ</h2><p class="mut" style="margin-top:4px">So bản vẽ tủ rack với danh sách nhãn dây, bảng thiết bị và mặt bằng. Dây và cổng patch panel theo bộ mapping FLB.</p><div id="ck"></div><h3 style="margin-top:32px">Nhu cầu cổng so với số nhãn dây đã có</h3><p class="mut">Nhu cầu lấy từ bảng tổng hợp cổng của từng sheet FDR.</p><div class="scroll"><table id="nd"></table></div></section>
+<style>#v-bao-cao form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;max-width:760px;margin:16px 0}#v-bao-cao label{display:grid;gap:4px;font-size:15px;font-weight:500}#v-bao-cao label.c{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px}#v-bao-cao input[type=checkbox]{width:22px;height:22px;min-height:0}@media(max-width:600px){#v-bao-cao form{grid-template-columns:1fr}}#ps{margin-top:12px;font-weight:500}</style>
+<section id="v-bao-cao" hidden><h2>Báo cáo PDF</h2><p style="max-width:68ch;margin-top:6px">Báo cáo gồm tổng quan, bản đồ hiện trạng từng hạng mục, bảng 32 phòng, thiết bị, cổng, nhãn dây, tồn tại, rồi hồ sơ từng FDR kèm bản vẽ tủ rack.</p>
+<form id="rf"><label>Ngày báo cáo<input type="date" id="rd"></label><label>Phạm vi hồ sơ từng phòng<select id="rs"></select></label><label>Người lập<input id="rn" autocomplete="off"></label><label>Trưởng bộ phận<input id="rt" autocomplete="off"></label><label class="c"><input type="checkbox" id="rm" checked>Kèm bản đồ từng hạng mục</label><label class="c"><input type="checkbox" id="rc" checked>Kèm danh sách nhãn dây</label><label class="c"><input type="checkbox" id="rp" checked>Kèm ảnh hiện trường</label></form><button class="k" id="rg">Tải báo cáo PDF</button><p id="ps" role="status"></p></section>
+</main>
+<style>
+#dlg{width:min(1240px,100vw);max-width:none;height:min(96dvh,1100px);max-height:none;padding:0;border:0;border-radius:8px;background:var(--bg);color:var(--ink);overflow:auto}#dlg::backdrop{background:#04101fcc}
+.dh{position:sticky;top:0;z-index:5;background:var(--nav);color:#fff;padding:10px 18px;display:flex;gap:8px;align-items:center}.dh div{flex:1}.dh h2{font-size:22px}.dh p{font-size:14px;color:#cfe0f5}.dh button{background:#ffffff1f;border-color:#ffffff55;color:#fff}
+.dg{display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:26px;padding:18px}.dg figure{margin:0}.dg figure img{width:100%;height:auto;background:#fff;border:1px solid var(--line);cursor:zoom-in}.dg section{margin-bottom:28px}.dg h3{margin-bottom:10px}
+.it{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.it label{font-size:14px;font-weight:500;display:grid;gap:4px}.it select{border-left:10px solid var(--c)}
+.dv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dv button{font-size:14px;min-height:40px;padding:4px 10px}.dv button[aria-pressed=true]{background:#082a5b;color:#fff;border-color:#082a5b}
+.fp{display:inline-flex;gap:18px;background:#2c343d;padding:10px;border-radius:6px;margin:8px 0}.fp>div>div{display:flex;gap:4px}.fp>div>div+div{margin-top:4px}.pt{flex:none;width:40px;height:40px;min-height:0;padding:0;font-size:13px;font-weight:600;background:#e6eaee;color:#26323f;border:1px solid #0b1116;border-radius:4px}.pt.f{background:var(--c);color:#fff}.pt.dup{color:#1a1200}.pt[aria-pressed=true]{box-shadow:0 0 0 3px #ffe14d}.fp>div>div .pt:nth-child(6n):not(:last-child){margin-right:8px}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.pe{background:var(--pan);border-radius:6px;padding:14px;margin:12px 0}.pe h4{margin:0 0 8px;font-size:17px}.rt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:12px;font-weight:600}.rt span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 10px}#pz{scroll-margin-top:104px}#ac button{background:none;border-color:#ffffff66;color:#fff;font-size:14px;min-height:38px}.rt0{display:flex;gap:14px;align-items:center}
+@media(min-width:1001px){#map{min-width:700px!important}.pin{width:30px!important;height:30px!important}}
+.sn{min-width:130px;min-height:38px;font-size:16px}textarea{width:100%;min-height:80px}.ph{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.ph figure{width:140px}.ph img{height:105px;object-fit:cover}.ph input{width:100%;min-height:36px;font-size:16px;padding:2px 6px}.ph button{min-height:36px;font-size:14px;width:100%}
+.isl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}ul{list-style:none;margin:0;padding:0}.done{text-decoration:line-through;color:var(--mut)}
+#zm{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#fff;overflow:auto}#zm img{display:block;margin:auto;max-width:none;width:max(100%,900px)}@media(min-width:900px){#zm img{width:auto}}#zm button{position:fixed;top:12px;right:12px;background:#082a5b;color:#fff}
+@media(max-width:860px){.dg{grid-template-columns:minmax(0,1fr);padding:14px}#dlg{height:100dvh;width:100vw;border-radius:0;margin:0}.dg>figure{order:2;max-width:460px}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt"></h2><p id="ds"></p></div><button id="dp" aria-label="Phòng trước">‹</button><button id="dn" aria-label="Phòng sau">›</button><button id="dx">Đóng</button></div><div class="dg" id="db"></div></dialog>
+<dialog id="zm"><button id="zx">Đóng</button><img alt=""></dialog>
+<input type="file" id="pf" accept="image/*" multiple hidden>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
