@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><title>Định vị băng tải ICS</title>
 <meta name="claude:search" content="Mô hình 3D tra cứu vị trí băng tải hành lý theo mã đoạn. Gõ mã như 1404.43.1 hoặc số tuyến 1404 để mô hình bay tới đúng thiết bị và tô hồng, xem đủ thông số thiết bị từ danh sách Excel (động cơ, công suất, LMS, dây đai, tình trạng), tọa độ VN2000, cao độ, file DWG và các đoạn lân cận. Có chế độ luồng: mũi tên chạy theo chiều băng tải theo sơ đồ MFD, theo dõi một hành lý từ đảo check-in tới Unloader và đảo chất, ghi rõ lần lượt từng thiết bị đi qua: bộ nạp, máy soi, điểm rẽ, trạm dỡ. Xoay, phóng, chạm để chọn, cắt theo cao độ, chuyển sang mặt bằng 2D.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b2f5c"><link rel="icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0e1a,#eef1ff);--mut:light-dark(#4c5470,#a3abc9);--zone:light-dark(#eef2ff,#171d33);--line:light-dark(#cfd7f2,#2b3354);--cob:#1240e0;--belt:light-dark(#8fa6ee,#3f5bb8);--dim:light-dark(#e3e7f3,#1b2138);--hot:#ff2bd6;--link:light-dark(#1240e0,#9db4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -50,9 +50,45 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 12px;font
 .row [aria-current=true]{background:var(--hot);color:#0b0d12}
 ul{list-style:none;margin:8px 0;padding:0;font-size:14px}li{display:flex;gap:10px;padding:4px 0}li i{flex:none;width:22px;height:16px;margin-top:2px;border:1px solid var(--mut);border-radius:3px}#load{color:#fff}
 @media(max-width:760px){main{flex-direction:column}#info{width:auto;border:0;border-top:1px solid var(--line);max-height:42%;padding:12px 16px}#info h2{font-size:28px}}
+
+/* ===== Giao diện đồng bộ với web Tra cứu thiết bị Long Thành ===== */
+:root{--cob:#0b63ce;--sf:light-dark(#fff,#0f1f35);--c2:light-dark(#f4f8fd,#0b1a2d);--ln:light-dark(#d6e1ee,#1f3552);--acs:light-dark(#e1eeff,#12304f);--tx2:light-dark(#0b1a2e,#e8f0fb);--mu2:light-dark(#587089,#93a8c2);--pg:light-dark(#e9f0f9,#081322);--ac2:light-dark(#0b63ce,#4da3ff)}
+body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--pg);color:var(--tx2);font-size:15px;line-height:1.55}
+header{position:relative;overflow:visible;color:#fff;background:#081a35;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 14px}
+header::before{content:"";position:absolute;inset:0;background:url(../assets/hero.jpg) 70% 50%/cover;opacity:.55}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,48,.55),rgba(6,22,48,.82))}
+header>*{position:relative;z-index:1}
+.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.back{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.logo{display:inline-block;background:#fff;border-radius:12px;padding:5px 12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}.logo img{display:block;height:34px;width:auto}
+.orgs{display:flex;flex-direction:column;line-height:1.25}.orgs b{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.orgs span{font-size:12.5px;font-weight:700;color:#ffd27a;text-transform:uppercase;letter-spacing:.06em}
+.hmain{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.ttl h1{font:800 clamp(22px,3.4vw,32px)/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:-.01em;margin:0 0 4px;text-shadow:0 2px 14px rgba(0,0,0,.35)}.ttl p{margin:0;font-size:13.5px;color:#dbe8f7}
+form{flex:1 1 360px;max-width:640px;margin:0}
+#q{height:48px;border-radius:14px;padding:0 16px;font:500 15px "JetBrains Mono",ui-monospace,monospace;background:#fff;border:2px solid transparent}#q:focus{border-color:#4da3ff;outline:0}
+form button{height:48px;border-radius:14px;padding:0 24px;background:linear-gradient(135deg,#ff7a3d,#ff5a4e);box-shadow:0 6px 16px rgba(255,90,78,.35);font:700 15px "Be Vietnam Pro",sans-serif}
+#sug{border-radius:0 0 14px 14px;box-shadow:0 12px 28px rgba(0,0,0,.28);font-family:inherit}
+#lv{background:var(--sf);border-bottom:1px solid var(--ln);padding:10px 16px;gap:8px}
+#lv button{height:42px;padding:0 16px;border:2px solid var(--ln);border-radius:14px;background:var(--c2);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;transition:transform .15s,box-shadow .15s}
+#lv button:hover{border-color:var(--ac2);transform:translateY(-1px)}
+#lv [aria-pressed=true]{background:linear-gradient(135deg,#0b63ce,#00a6a6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(11,99,206,.35)}
+main{gap:0}
+#map{border-right:1px solid var(--ln)}
+#zoom button,#env,#flow{border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;box-shadow:0 4px 12px rgba(8,26,53,.18)}
+#info{background:var(--sf);border-left:1px solid var(--ln);font-family:inherit;color:var(--tx2)}
+#info h2{font:800 28px/1.1 "Be Vietnam Pro",sans-serif;letter-spacing:-.01em;color:var(--tx2)}
+#info h3{font:700 17px/1.25 "Be Vietnam Pro",sans-serif;color:var(--ac2);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--ln)}
+#info .m,dt{color:var(--mu2)}dd{color:var(--tx2)}
+.row button,.row a{border-radius:10px;background:var(--acs);color:var(--ac2);font:600 14px "Be Vietnam Pro",sans-serif}
+.row [aria-current=true]{background:linear-gradient(135deg,#ff7a3d,#ff5a4e);color:#fff}
+.go{border-radius:14px;background:linear-gradient(135deg,#0b63ce,#00a6a6);box-shadow:0 6px 16px rgba(11,99,206,.3);font:700 15px "Be Vietnam Pro",sans-serif}
+.tb th{color:var(--mu2)}
+@media (max-width:640px){.hrow{gap:8px;margin-bottom:6px}.orgs,.ttl p{display:none}.logo img{height:28px}header{padding-bottom:10px}}
 </style></head><body>
-<header><h1>Định vị băng tải ICS</h1>
-<form id="f" role="search"><input id="q" type="search" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Mã thiết bị, số tuyến hoặc từ khóa" placeholder="Mã, tuyến, động cơ, tủ điện…"><button>Tìm</button></form>
+<header>
+<div class="hrow"><a class="back" href="../">← Hệ thống BHS</a><a class="logo" href="../" aria-label="ACV · Cảng hàng không quốc tế Long Thành"><img src="../assets/logo.jpg" alt="ACV · Cảng hàng không quốc tế Long Thành"></a><div class="orgs"><b>Trung tâm Khai thác ga Long Thành</b><span>Đội Cơ điện lạnh</span></div></div>
+<div class="hmain"><div class="ttl"><h1>Định vị băng tải ICS</h1><p>Mô hình 3D hệ thống xử lý hành lý · tra theo mã đoạn, xem luồng hành lý</p></div>
+<form id="f" role="search"><input id="q" type="search" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Mã thiết bị, số tuyến hoặc từ khóa" placeholder="Mã, tuyến, động cơ, tủ điện…"><button>Tìm</button></form></div>
 <div id="sug"></div></header>
 <div id="lv" role="group" aria-label="Lọc cao độ"></div>
 <main><div id="map"><canvas id="c" aria-label="Mặt bằng băng tải"></canvas>
