@@ -1,3 +1,8 @@
+## v74 — ICS 3D: hiển thị liền mạch, đủ kịch bản như bản 2D
+- Chế độ mặc định "Hiển thị: liền mạch": ẩn khối bao trắng và chi tiết rời, nối kín khe giữa các đoạn băng, chỉ giữ nhãn mã đoạn. Nút này đổi được về "như file gốc" hoặc "hiện mọi khối bao".
+- Luồng 3D có đủ kịch bản như trang 2D: hành lý đi, nối chuyến, đến, OOG; BIT, H/L/W, LC/ME, MES, EDS L3, BIS L4, Reconciliation, Destruction; thêm điểm đến J 1.1 đến J 5, Reconciliation Domestic và vòng khay rỗng.
+- Tuyến 3D tìm trực tiếp trên mạng băng tải của mô hình (`ics/route3d.js`), thay các đoạn nối gần đúng của v72. Chặng không có trong NWD chạy trên sơ đồ MFD ngay trong khung.
+
 ## v73 — Luồng hành lý 2D theo MFD
 - Trang mới `ics/luong-2d/`: hành lý chạy trên sơ đồ MFD (check-in, nối chuyến, hành lý đến, OOG), hiện từng thiết bị đi qua kèm mã trạm và khu vực, có các tình huống soi chiếu và vòng khay rỗng.
 - Thêm thẻ "Luồng hành lý 2D" trong mục BHS và nút chuyển "Mô hình 3D / Luồng 2D (MFD)" ở trang ICS.

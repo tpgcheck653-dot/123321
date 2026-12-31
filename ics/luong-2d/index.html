@@ -28,7 +28,8 @@ body{display:block;overflow:auto;font-family:"Be Vietnam Pro",system-ui,-apple-s
 .vt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin:0 0 14px}.vt a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 12px;border:2px solid var(--ln);border-radius:14px;background:var(--c2);color:var(--tx2);font:600 15px/1.25 "Be Vietnam Pro",sans-serif;text-decoration:none}.vt a:hover{border-color:var(--ac2)}.vt [aria-current]{background:linear-gradient(135deg,#0b63ce,#00a6a6);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(11,99,206,.35)}
 :root{--navy:#0b2f5f;--nv:light-dark(#0b2f5f,#a9cdff);--ink:var(--tx2);--mut:var(--mu2);--line:var(--ln);--acc:#e8491d;--soft:var(--acs)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+html.nh,html.nh body{height:100%}html.nh body{overflow:hidden}.nh .hero,.nh .back,.nh .vt,.nh #tabs,.nh #pick,.nh #right,.nh .foot,.nh #opt,.nh #key,.nh #bar{display:none!important}.nh .wrap,.nh .panel,.nh main,.nh #left{display:block;height:100%;margin:0;padding:0;max-width:none;border:0;border-radius:0;box-shadow:none}.nh #map{height:100%;min-height:0;border:0;border-radius:0}
+</style><script>if(/[?&]nhung=1/.test(location.search))document.documentElement.classList.add("nh")</script></head><body>
 <style>
 #tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 #tabs{border-bottom:2px solid var(--ln)}#tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600}
@@ -98,7 +99,7 @@ h2{font-size:18px;line-height:1.25;margin:0 0 2px}
 <p id="note">Tuyến lấy từ nét vẽ và mũi tên trong tài liệu 06393-031-01000-EN F (01/11/2024): sơ đồ trang 2, loại băng tải trang 3, khu vực trang 6, mã trạm trang 10. Thiết bị không có mã là do trang 10 không ghi. Khi có nhiều đường hợp lệ, trang chọn đường ngắn nhất trên bản vẽ; đường thực tế do hệ thống điều khiển quyết định. Tốc độ chạy chỉ để minh họa.</p></section>
 </main></div></div>
 <footer class="foot"><b>Cảng hàng không quốc tế Long Thành</b> · Tra cứu thiết bị theo hệ thống<br>Đội Cơ điện lạnh · Trung tâm Khai thác ga</footer>
-<script src="route.js?v=73"></script>
+<script src="route.js?v=74"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -242,11 +243,20 @@ function top(){const c=cT.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRe
     if(big){c.fillStyle=on||dn?'#fff':'#0b2f5f';c.font='600 11px "Be Vietnam Pro",sans-serif';c.fillText(x.no,px,(V?sy((V.b[1]+V.b[3])/2):Y)+.5)}});
   if(probe){const b=probe.b;c.strokeStyle='#e8491d';c.lineWidth=3;c.setLineDash([5,4]);c.strokeRect(sx(b[0])-4,sy(b[1])-4,(b[2]-b[0])*view.s+8,(b[3]-b[1])*view.s+8);c.setLineDash([])}
   if(T.length){const [i,s]=loc(pos),p=at(T[i],s);bag(c,sx(p.x),sy(p.y)-2,p.m[0],i>0)}}
+const NH=document.documentElement.classList.contains('nh')&&parent!==self;let nhEnd=-1,nhC=-2,nhOn=0;
+const tell=m=>parent.postMessage({mfd:1,...m},location.origin);
+function nhung(){ // gửi danh sách chặng trước Loader cho trang 3D
+  const V=D.V,i=st.den3d?items.findIndex(x=>x.v!=null&&V[x.v].k==='LD'):-1;nhEnd=i;nhC=-2;nhOn=1;const L=(i<0?items:items.slice(0,i)).filter(x=>!x.z);
+  tell({ds:L.map(x=>({n:x.n,d:x.d,c:x.c,a:x.area})),ten:$('ttl').textContent,het:i<0})}
+function nhTick(){if(!nhOn)return;const L=items.filter(x=>!x.z),k=L.indexOf(items[cur]);if(k!==nhC){nhC=k;tell({buoc:k})}
+  if(nhEnd>=0?pos>=glob(items[nhEnd])-.7:pos>=total()-.5&&!play){nhOn=0;setPlay(false);tell({xong:1})}}
+if(NH)addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||!e.data||!e.data.sim)return;const m=e.data;if(!D){NHQ=m;return}nhDo(m)});
+let NHQ=null;function nhDo(m){if(m.st){Object.assign(st,{br:'',den3d:1},m.st);spd=1.6;build();nhung();setPlay(!reduce)}if(m.go!=null){const L=items.filter(x=>!x.z);nhOn=1;go(items.indexOf(L[m.go]));setPlay(false)}if(m.play!=null)setPlay(!!m.play)}
 let last=0;
 function frame(t){const dt=Math.min(60,t-last)/1000;last=t;
   if(play&&T.length){if(dwell>0){dwell-=dt*spd}else{const o=pos;let n=pos+dt*85*spd;const x=items.find(x=>!x.z&&!x.turn&&glob(x)>o+.6&&glob(x)<=n);if(x){n=glob(x);dwell=.75}if(n>=total()){n=total();setPlay(false)}pos=n;mark()}
     if(follow)center();dirty=true}
-  if(dirty){dirty=false;base();route();top()}requestAnimationFrame(frame)}
+  if(NH)nhTick();if(dirty){dirty=false;base();route();top()}requestAnimationFrame(frame)}
 function setPlay(v){if(v&&pos>=total()-.5){pos=0;cur=-1;mark()}play=v;if(v)probe=null;$('play').textContent=v?'Dừng':pos>=total()-.5?'Chạy lại':'Chạy';dirty=true}
 const setFollow=v=>{follow=v;$('zc').setAttribute('aria-pressed',v)};
 function go(i){const x=items[i];if(!x)return;probe=null;pos=glob(x);dwell=.75;setFollow(true);center(true);mark();if(!play)$('play').textContent=pos>=total()-.5?'Chạy lại':'Chạy';dirty=true}
@@ -275,9 +285,9 @@ cT.onkeydown=e=>{if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==
 const ro=new ResizeObserver(()=>{if(D)size()});
 const hot=window.claude&&window.claude.hot;
 async function start(old){
-  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=73').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
+  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=74').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
   if(old&&old.st){Object.assign(st,old.st);$('tray').checked=!!old.tray;$('turn').checked=!!old.turn}
-  R=makeRouter(D);P=makePlan(D,R);prep();$('load').remove();ro.observe(map);size();build();window.__sim={get s(){return{pos,total:total(),items,T,st}},go};setPlay(!reduce);requestAnimationFrame(frame)}
+  R=makeRouter(D);P=makePlan(D,R);prep();$('load').remove();ro.observe(map);size();build();window.__sim={get s(){return{pos,total:total(),items,T,st}},go};if(NH){tell({san:1});if(NHQ)nhDo(NHQ)}else setPlay(!reduce);requestAnimationFrame(frame)}
 if(hot&&hot.snapshot)hot.snapshot(()=>({st:{...st,brs:null},tray:$('tray').checked,turn:$('turn').checked}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }
