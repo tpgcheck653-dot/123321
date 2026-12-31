@@ -1,3 +1,6 @@
+## v78 — Khay trống về kho theo đảo xuất phát
+- Khay của đảo phía West (A đến E) luôn về kho West, đảo phía East (F đến J) luôn về kho East, dù hành lý dỡ ở băng chuyền nào. Nối chuyến tính theo Loader. Riêng J 1, J 2 và Reconciliation Domestic về kho nằm sát bên. Áp dụng cho cả 2D và 3D.
+
 ## v77 — Khay trống rẽ tắt sau C10 và C14
 - Trang 2D nối hai đoạn rẽ tắt: khay trống từ C8, C9, C10 rẽ xuống sau C10 rồi về thẳng cụm xếp khay West; C14, C15, C16 đối xứng về East. Đoạn này có trong mô hình 3D NWD, MFD chỉ vẽ nét đứt.
 

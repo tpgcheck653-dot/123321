@@ -96,10 +96,10 @@ h2{font-size:18px;line-height:1.25;margin:0 0 2px}
 #right{border-left:1px solid var(--line);padding-left:16px;overflow-y:auto}}
 </style>
 <section id="right"><h2 id="ttl">Thiết bị hành lý đi qua</h2><p id="sum"></p><ol id="list"></ol>
-<p id="note">Sơ đồ theo bản MFD BHS Revised 10/12/2026: tên đảo và số quầy A1–J14, Self Bag Drop ở 4 quầy đầu mỗi dãy, nối chuyến soi CIS, hành lý đến bỏ soi cấp 2, bỏ OOG nối chuyến nội địa. Mã trạm, loại băng và khu vực lấy từ tài liệu 06393-031-01000-EN F (01/11/2024) vì bản mới không ghi. Khi có nhiều đường hợp lệ, trang chọn đường ngắn nhất trên bản vẽ; đường thực tế do hệ thống điều khiển quyết định. Mũi tên từ BIT sang bàn đối chiếu trên MFD chỉ có một chiều, chiều quay lại là thao tác của nhân viên. Hai đoạn rẽ tắt cho khay trống sau C10 và C14 vẽ nét đứt trên MFD, trang nối theo mô hình 3D NWD. Tốc độ chạy chỉ để minh họa.</p></section>
+<p id="note">Sơ đồ theo bản MFD BHS Revised 10/12/2026: tên đảo và số quầy A1–J14, Self Bag Drop ở 4 quầy đầu mỗi dãy, nối chuyến soi CIS, hành lý đến bỏ soi cấp 2, bỏ OOG nối chuyến nội địa. Mã trạm, loại băng và khu vực lấy từ tài liệu 06393-031-01000-EN F (01/11/2024) vì bản mới không ghi. Khi có nhiều đường hợp lệ, trang chọn đường ngắn nhất trên bản vẽ; đường thực tế do hệ thống điều khiển quyết định. Mũi tên từ BIT sang bàn đối chiếu trên MFD chỉ có một chiều, chiều quay lại là thao tác của nhân viên. Khay trống về kho cùng bên với đảo xuất phát, riêng J 1, J 2 và Reconciliation Domestic về kho nằm sát bên. Hai đoạn rẽ tắt cho khay trống sau C10 và C14 vẽ nét đứt trên MFD, trang nối theo mô hình 3D NWD. Tốc độ chạy chỉ để minh họa.</p></section>
 </main></div></div>
 <footer class="foot"><b>Cảng hàng không quốc tế Long Thành</b> · Tra cứu thiết bị theo hệ thống<br>Đội Cơ điện lạnh · Trung tâm Khai thác ga</footer>
-<script src="route.js?v=77"></script>
+<script src="route.js?v=78"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -160,7 +160,7 @@ function build(keep){
     if(!fixed){const d=P.dest[st.dst];endIt={n:d.c?'Băng chuyền tập kết '+d.name:'Điểm đến '+d.name,d:d.c?'Make-up Carousel · chất lên dolly/ULD ra tàu bay':'',c:d.st}}
     else if(sit==='rec')endIt={n:'Reconciliation – International',d:'Khu đối chiếu hành lý quốc tế',c:'DEP_REC01'};
     title=(st.tab==='dep'?'Quầy '+st.quay:st.tsrc==='DEP_UNL01'?'Nối chuyến nội địa':'Nối chuyến quốc tế')+' → '+(sit==='recL0'?'bàn đối chiếu':sit==='rec'?'Reconciliation International':sit==='des'?'Destruction unit':P.dest[st.dst].name);
-    if(st.tray!=='0'&&!NH){const u=T[0].hit.filter(h=>V[h.v].k==='UN').pop();if(u){const t=P.tray(u.v,st.tray==='2');if(t){const k=track(t,'tray');k.hit=k.hit.filter((h,i)=>h.s>2&&!(V[h.v].k==='TUB'&&k.hit[i-1]&&V[k.hit[i-1].v].k==='TUB'));T.push(k)}}}
+    if(st.tray!=='0'&&!NH){const u=T[0].hit.filter(h=>V[h.v].k==='UN').pop();if(u){const t=P.tray(u.v,st.tab==='tr'?st.tsrc==='DEP_UNL01':+st.src<8,st.tray==='2');if(t){const k=track(t,'tray');k.hit=k.hit.filter((h,i)=>h.s>2&&!(V[h.v].k==='TUB'&&k.hit[i-1]&&V[k.hit[i-1].v].k==='TUB'));T.push(k)}}}
   }else if(st.tab==='arr'){
     const i=+st.asrc,u=P.st['ARR_AR'+p2(i+2)],e=D.arr,c0=CC[i];if(c0<3)st.asit='ok';
     let q=R.path([P.nd(u),e]),rf=-1;
@@ -291,7 +291,7 @@ cT.onkeydown=e=>{if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==
 const ro=new ResizeObserver(()=>{if(D)size()});
 const hot=window.claude&&window.claude.hot;
 async function start(old){
-  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=77').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
+  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=78').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
   if(old&&old.st){Object.assign(st,old.st);$('tray').value=st.tray||'1';$('turn').checked=!!old.turn}
   R=makeRouter(D);P=makePlan(D,R);prep();$('load').remove();ro.observe(map);size();build();window.__sim={get s(){return{pos,total:total(),items,T,st}},go};if(NH){tell({san:1});if(NHQ)nhDo(NHQ)}else setPlay(!reduce);requestAnimationFrame(frame)}
 if(hot&&hot.snapshot)hot.snapshot(()=>({st:{...st,brs:null},turn:$('turn').checked}));

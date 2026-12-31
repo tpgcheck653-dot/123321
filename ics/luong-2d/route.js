@@ -89,12 +89,11 @@ function makePlan(D,R){
       rec:()=>[start,{n:all(l3),opt:{ban:banB}},to(all(bis)),to([rec01])],
       des:()=>[start,{n:all(l3),opt:{ban:banB}},to(all(bis)),to(nd(st.DEP_DES01))]};
     return S[sit]()}
-  // mỗi bên (West/East) có kho khay riêng: khay về kho cùng bên với chỗ dỡ
-  const mid=848,west=i=>c(V[i])[0]<mid,back=(un,w,full)=>{const g=l=>l.filter(i=>west(i)===w).flatMap(nd),sd=k=>by('SD',v=>v.t[0]===k);
-    return R.path([nd(un),g(sd('S')),g(by('TUB')),...(full?[g(sd('D')),g(by('LD'))]:[])],{tray:1})};
-  const over=(q,w)=>q.slice(1).reduce((a,v,i)=>a+((D.N[v][0]<mid)!==w?R.len(q[i],v):0),0);
-  // vài Unloader ở giữa (C6, đối chiếu/tiêu hủy) nhập thẳng vào loop bên kia: khay thuộc bên đó
-  const side=un=>{const w=west(un),q=back(un,w);return q&&over(q,w)<600?w:!w};
-  const tray=(un,full)=>back(un,side(un),full);
+  // khay thuộc bên nào (West/East, theo đảo check-in hoặc Loader xuất phát) thì về kho bên đó
+  const mid=848,west=i=>c(V[i])[0]<mid,sdk=k=>by('SD',v=>v.t[0]===k),pick=(l,w)=>l.filter(i=>west(i)===w).flatMap(nd);
+  const back=(un,w,full)=>{const no=new Set([...pick(sdk('S'),!w),...pick(by('TUB'),!w)]);
+    return R.path([nd(un),pick(sdk('S'),w),pick(by('TUB'),w),...(full?[pick(sdk('D'),w),pick(by('LD'),w)]:[])],{tray:1,ban:no})};
+  // J 1.x, J 2.x và Reconciliation Domestic nằm sát kho, băng khay chỉ dẫn về kho cùng bên
+  const side=(un,w)=>back(un,w)?w:!w,tray=(un,w,full)=>back(un,side(un,w),full);
   return {way,tray,side,op,V,c,by,st,nd,near,lines,recBit,lc,mes,l3,bis,un,dest,rec01}}
 if(typeof module!=='undefined')module.exports={makeRouter,along,makePlan};
