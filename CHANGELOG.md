@@ -1,3 +1,6 @@
+## v77 — Khay trống rẽ tắt sau C10 và C14
+- Trang 2D nối hai đoạn rẽ tắt: khay trống từ C8, C9, C10 rẽ xuống sau C10 rồi về thẳng cụm xếp khay West; C14, C15, C16 đối xứng về East. Đoạn này có trong mô hình 3D NWD, MFD chỉ vẽ nét đứt.
+
 ## v76 — Khay trống về đúng kho từng bên
 - Mỗi bên có kho chứa khay riêng: khay dỡ ở phía West về kho West, phía East về kho East (cả 2D và 3D). Trước đó trang chọn kho theo đường ngắn nhất nên có khay chạy sang bên kia.
 
