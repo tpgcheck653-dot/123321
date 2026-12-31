@@ -1,3 +1,9 @@
+## v75 — Luồng hành lý theo MFD BHS Revised 10/12/2026
+- Sơ đồ 2D cập nhật theo bản mới: cụm C5 đến C7, đường ra MES, nối chuyến soi CIS, hành lý đến bỏ soi cấp 2, đảo trả 1 và 2 không có CIS, bỏ OOG nối chuyến nội địa.
+- Đảo hành lý mang tên A đến J, chọn được từng quầy A1 đến J14 (4 quầy đầu mỗi dãy là Self Bag Drop), ở cả trang 2D và 3D.
+- Sau khi dỡ hành lý, khay trống chạy tiếp về kho chứa khay; có thể chọn dừng, hoặc về kho rồi cấp lại cho Loader.
+- Tình huống CIS nghi ngờ: kiểm tại BIT, đối chiếu với khách, đạt mới cho đi tiếp.
+
 ## v74 — ICS 3D: hiển thị liền mạch, đủ kịch bản như bản 2D
 - Chế độ mặc định "Hiển thị: liền mạch": ẩn khối bao trắng và chi tiết rời, nối kín khe giữa các đoạn băng, chỉ giữ nhãn mã đoạn. Nút này đổi được về "như file gốc" hoặc "hiện mọi khối bao".
 - Luồng 3D có đủ kịch bản như trang 2D: hành lý đi, nối chuyến, đến, OOG; BIT, H/L/W, LC/ME, MES, EDS L3, BIS L4, Reconciliation, Destruction; thêm điểm đến J 1.1 đến J 5, Reconciliation Domestic và vòng khay rỗng.

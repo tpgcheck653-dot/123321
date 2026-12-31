@@ -62,7 +62,7 @@ html.nh,html.nh body{height:100%}html.nh body{overflow:hidden}.nh .hero,.nh .bac
 #play{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff;min-width:104px!important}
 #seek{flex:1 1 100%;order:-1;accent-color:var(--acc);height:28px;margin:0}
 #opt{display:flex;flex-wrap:wrap;gap:0 18px;padding:0;font-size:15px}
-#opt label{display:flex;align-items:center;gap:8px;min-height:44px}#opt input{width:20px;height:20px;accent-color:var(--navy)}
+#opt label{display:flex;align-items:center;gap:8px;min-height:44px}#opt select{height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--c2);color:var(--ink);padding:0 8px;font-size:16px;max-width:100%}#opt input{width:20px;height:20px;accent-color:var(--navy)}
 #key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 0 12px;font-size:13px;color:var(--mut)}
 #key i{display:inline-block;width:22px;height:7px;border-radius:2px;margin-right:6px;vertical-align:1px}
 </style>
@@ -71,7 +71,7 @@ html.nh,html.nh body{height:100%}html.nh body{overflow:hidden}.nh .hero,.nh .bac
 <div id="zoom"><button id="zi" aria-label="Phóng to">+</button><button id="zo" aria-label="Thu nhỏ">−</button><button id="zf" aria-label="Xem toàn sơ đồ" title="Toàn sơ đồ"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button><button id="zc" aria-pressed="true" aria-label="Camera bám theo hành lý" title="Bám theo hành lý"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="5"/><path d="M10 1v5M10 14v5M1 10h5M14 10h5"/></svg></button></div>
 <div id="load">Đang tải bản vẽ MFD…</div></div>
 <div id="bar"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Vị trí trên tuyến"><button id="play">Chạy</button><button id="prev" aria-label="Thiết bị trước">‹ Trước</button><button id="next" aria-label="Thiết bị sau">Sau ›</button><button id="spd" aria-label="Tốc độ">1×</button></div>
-<div id="opt"><label id="lt"><input type="checkbox" id="tray"> Chạy tiếp vòng khay rỗng quay về</label><label><input type="checkbox" id="turn"> Hiện cả điểm rẽ và điểm nhập</label></div>
+<div id="opt"><label id="lt">Sau khi dỡ hành lý<select id="tray"><option value="0">Dừng tại đây</option><option value="1" selected>Khay trống về kho chứa khay</option><option value="2">Về kho rồi cấp lại cho Loader</option></select></label><label><input type="checkbox" id="turn"> Hiện cả điểm rẽ và điểm nhập</label></div>
 <div id="key"><span><i style="background:#5b8fd6"></i>RAW Line (băng tải thường)</span><span><i style="background:#12b35a"></i>ICS – khay có hàng</span><span><i style="background:#f2b200"></i>ICS – khay rỗng</span><span><i style="background:#a8662f"></i>ICS – rỗng/có hàng</span></div>
 </section>
 <style>
@@ -96,10 +96,10 @@ h2{font-size:18px;line-height:1.25;margin:0 0 2px}
 #right{border-left:1px solid var(--line);padding-left:16px;overflow-y:auto}}
 </style>
 <section id="right"><h2 id="ttl">Thiết bị hành lý đi qua</h2><p id="sum"></p><ol id="list"></ol>
-<p id="note">Tuyến lấy từ nét vẽ và mũi tên trong tài liệu 06393-031-01000-EN F (01/11/2024): sơ đồ trang 2, loại băng tải trang 3, khu vực trang 6, mã trạm trang 10. Thiết bị không có mã là do trang 10 không ghi. Khi có nhiều đường hợp lệ, trang chọn đường ngắn nhất trên bản vẽ; đường thực tế do hệ thống điều khiển quyết định. Tốc độ chạy chỉ để minh họa.</p></section>
+<p id="note">Sơ đồ theo bản MFD BHS Revised 10/12/2026: tên đảo và số quầy A1–J14, Self Bag Drop ở 4 quầy đầu mỗi dãy, nối chuyến soi CIS, hành lý đến bỏ soi cấp 2, bỏ OOG nối chuyến nội địa. Mã trạm, loại băng và khu vực lấy từ tài liệu 06393-031-01000-EN F (01/11/2024) vì bản mới không ghi. Khi có nhiều đường hợp lệ, trang chọn đường ngắn nhất trên bản vẽ; đường thực tế do hệ thống điều khiển quyết định. Mũi tên từ BIT sang bàn đối chiếu trên MFD chỉ có một chiều, chiều quay lại là thao tác của nhân viên. Tốc độ chạy chỉ để minh họa.</p></section>
 </main></div></div>
 <footer class="foot"><b>Cảng hàng không quốc tế Long Thành</b> · Tra cứu thiết bị theo hệ thống<br>Đội Cơ điện lạnh · Trung tâm Khai thác ga</footer>
-<script src="route.js?v=74"></script>
+<script src="route.js?v=75"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -111,19 +111,21 @@ S360:['Máy quét mã vạch 360°','360° barcode scanner'],S270:['Máy quét m
 LD:['Bộ nạp hành lý lên khay','Loader'],LL:['Kiểm tra đã nạp lên khay (L)','Load check'],LCME:['Trạm chỉnh khay và nhập mã tay','LC/ME · Load Correction & Manual Encoding'],
 EDS:['Máy phát hiện chất nổ','EDS · Explosive Detection System'],EDS3:['Máy phát hiện chất nổ cấp 3','EDS L3 · Explosive Detection System L3'],BIS:['Trạm kiểm tra hành lý cấp 4','BIS · Level 4 Baggage Inspection Station (ETD)'],
 FS:['Cửa cuốn chống cháy','Fire shutter'],SS:['Cửa cuốn an ninh','Security shutter'],FSS:['Cửa cuốn chống cháy / an ninh','Fire/Security shutter'],
-UN:['Bộ dỡ hành lý khỏi khay','Unloader'],U:['Kiểm tra khay đã dỡ hết (U)','Unload check'],C:['Kiểm tra khay có hàng / rỗng (C)','Content check'],
+UN:['Bộ dỡ hành lý khỏi khay','Unloader'],U:['Kiểm tra khay đã dỡ hết (U)','Unload check · xác nhận khay trống'],C:['Kiểm tra khay có hàng / rỗng (C)','Content check'],
 MES:['Trạm nhập mã thủ công','MES · Manual Encoding'],TMZ:['Khu bảo trì khay','TMZ · Carrier Maintenance Zone'],BRP:['Vị trí lấy hành lý ra','BRP · Bag Removal Position'],
 LOAD:['Bàn chất hàng','Load'],UNLOAD:['Băng dỡ hành lý từ dolly','Unload'],LAT:['Băng tập kết ngang','Lateral'],LIFT:['Thang nâng hành lý','Vertical Transport C, S Lift'],
-FLS:['Trạm báo kiện đầu – kiện cuối','FLS · First – Last Bag Station'],RFID:['Trạm gắn thẻ RFID','Tag Station'],SDS:['Bộ xếp chồng khay (Stacker)','ICS stacker unit'],SDD:['Bộ tách chồng khay (De-stacker)','ICS de-stacker unit'],
+FLS:['Trạm báo kiện đầu – kiện cuối','FLS · First – Last Bag Station'],RFID:['Trạm gắn thẻ RFID','Tag Station'],SDS:['Bộ xếp chồng khay (Stacker)','ICS stacker unit · xếp chồng khay trống trước khi vào kho'],SDD:['Bộ tách chồng khay (De-stacker)','ICS de-stacker unit'],
 TUB:['Kho khay rỗng','Empty Tub Store'],DES:['Khu tiêu hủy','Destruction unit'],ROL:['Bàn con lăn','Roller Table']};
 const AR={ARA:'Arrival Area',CIA:'Check-in Area',LOA:'Loader Area',TSA:'Tub Storage Area',HBA:'Screening Area',LPA:'Loop Area',TRA:'Transport Area',UNA:'Unloader Area'};
 const LOOP={LPA1401:'Lower Loop West',LPA1402:'Lower Loop West',LPA1403:'Upper Loop West',LPA1404:'Upper Loop West',LPA1411:'Lower Loop East',LPA1412:'Lower Loop East',LPA1413:'Upper Loop East',LPA1414:'Upper Loop East'};
 const LT={R:'RAW Line',F:'ICS khay có hàng',E:'ICS khay rỗng',B:'ICS khay rỗng/có hàng'},LC={R:'#5b8fd6',F:'#12b35a',E:'#f2b200',B:'#a8662f','':'#5b8fd6'};
-const p2=n=>String(n).padStart(2,'0'),isl=i=>'CI'+p2((i>>1)+1);
-const SIT={ok:'Đạt ở mọi cấp soi',bit:'CIS nghi ngờ → kiểm tại BIT → cho đi tiếp',recL0:'CIS nghi ngờ → giữ lại đối chiếu với khách',lc:'Khay lệch / thiếu mã → trạm LC/ME',mes:'Không đọc được mã → trạm MES',l3:'Cần soi thêm cấp 3 → đạt',l4:'Cấp 3 chưa đạt → kiểm cấp 4 (BIS) → đạt',rec:'Không đạt cấp 4 → Reconciliation International',des:'Không đạt cấp 4 → Destruction unit'};
+const p2=n=>String(n).padStart(2,'0');
+const quays=i=>D.Q.filter(q=>q[0]===+i),iName=i=>{const q=quays(i),d=D.I[i];return `Đảo ${d[0]} · ${q[0][1]}–${q[q.length-1][1]} · ${d[2]}${d[3]?' '+d[3]:''}`};
+const SIT={ok:'Đạt ở mọi cấp soi',bit:'CIS nghi ngờ → kiểm tại BIT → đối chiếu với khách → đạt, cho đi tiếp',recL0:'CIS nghi ngờ → đối chiếu với khách → không đạt, giữ lại',lc:'Khay lệch / thiếu mã → trạm LC/ME',mes:'Không đọc được mã → trạm MES',l3:'Cần soi thêm cấp 3 → đạt',l4:'Cấp 3 chưa đạt → kiểm cấp 4 (BIS) → đạt',rec:'Không đạt cấp 4 → Reconciliation International',des:'Không đạt cấp 4 → Destruction unit'};
 const TAB={dep:'Hành lý đi',tr:'Nối chuyến',arr:'Hành lý đến',oog:'Quá khổ (OOG)'};
 const CC=[1,2,2,3,4,5,6,6,7,8,8,9,9,10,11,11,12,13,14,15,15,16];
-let D,W,R,P,st={tab:'dep',src:'2',ck:'CK',sit:'ok',dst:'C8',br:'',tsrc:'DEP_UNL01',tsit:'ok',asrc:'0',asit:'ok',osrc:'0'},T=[],items=[],cur=-1,pos=0,play=false,dwell=0,spd=1,follow=true,view={s:1,x:0,y:0},dirty=true,probe=null;
+const NH=document.documentElement.classList.contains('nh')&&parent!==self;
+let D,W,R,P,st={tab:'dep',src:'0',quay:'',tray:'1',sit:'ok',dst:'C8',br:'',tsrc:'DEP_UNL01',tsit:'ok',asrc:'0',asit:'ok',osrc:'0'},T=[],items=[],cur=-1,pos=0,play=false,dwell=0,spd=1,follow=true,view={s:1,x:0,y:0},dirty=true,probe=null;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 function endsOf(){return P.dest[st.dst].n}
@@ -143,7 +145,7 @@ function track(q,kind,pre){
   return {kind,pts,S,meta,L:S[S.length-1],hit:a.hit.map(h=>({...h,s:h.s+sh})).filter(h=>h.s>=0),turn:a.turn.map(h=>({...h,s:h.s+sh})).filter(h=>h.s>0),q}}
 function at(t,s){let a=0,b=t.S.length-1;while(b-a>1){const m=(a+b)>>1;t.S[m]<=s?a=m:b=m}const l=t.S[b]-t.S[a]||1,u=Math.max(0,Math.min(1,(s-t.S[a])/l)),p=t.pts[a],q=t.pts[b];return {x:p[0]+u*(q[0]-p[0]),y:p[1]+u*(q[1]-p[1]),i:a,m:t.meta[a]}}
 function nameOf(v){const k=v.k==='CHK'?v.t:v.k==='BIT'?'BIT'+v.u:v.k==='SD'?'SD'+v.t[0]:v.k;let [a,b]=K[k]||[v.k,''];
-  if(v.k==='CIS'&&v.u)a+=v.u==='L1'?' cấp 1':' cấp 2';if(v.k==='CIS'&&(v.s||'').startsWith('DEP')||v.k==='CIS'&&!v.s)a+=' cấp 0';return [a,b,v.s||'']}
+  if(v.k==='CIS'&&v.u)a+=v.u==='tr'?' nối chuyến':v.u==='L1'?' hải quan':'';if(v.k==='CIS'&&!v.u&&!(v.s||'').startsWith('ARR'))a+=' cấp 0';return [a,b,v.s||'']}
 function build(keep){
   T=[];probe=null;let title='',endIt=null;
   const V=D.V,mk=(q,k,p)=>{if(q)T.push(track(q,k,p))};
@@ -152,36 +154,40 @@ function build(keep){
     let ends=endsOf(),brs=[];
     if(!fixed&&ends.length>1){brs=ends.map(n=>{const q=depPath([n]);return q&&[String(n),lastLoop(q)]}).filter(Boolean);if(!brs.some(b=>b[0]===st.br))st.br='';if(st.br)ends=[+st.br]}
     st.brs=brs;const q=depPath(ends);let pre=null,ck=-1;
-    if(st.tab==='dep'){const l=D.N[P.lines[+st.src]],left=+st.src%2===0;
-      ck=P.by(st.ck,v=>v.t==='W L').filter(i=>{const x=P.c(V[i])[0]-l[0];return left?x<0&&x>-22:x>0&&x<22}).sort((a,b)=>V[a].b[1]-V[b].b[1]).find(i=>P.c(V[i])[1]>=l[1]);pre=P.c(V[ck])}
+    if(st.tab==='dep'){
+      const Q=quays(st.src);let q=Q.find(q=>q[1]===st.quay);if(!q){q=Q[4];st.quay=q[1]}const m=[(q[2][0]+q[2][2])/2,(q[2][1]+q[2][3])/2];ck=V.findIndex(v=>(v.k==='CK'||v.k==='SBD')&&Math.abs(P.c(v)[0]-m[0])<1&&Math.abs(P.c(v)[1]-m[1])<1);pre=P.c(V[ck])}
     mk(q,'bag',pre);if(ck>=0)T[0].hit.unshift({v:ck,s:0});
     if(!fixed){const d=P.dest[st.dst];endIt={n:d.c?'Băng chuyền tập kết '+d.name:'Điểm đến '+d.name,d:d.c?'Make-up Carousel · chất lên dolly/ULD ra tàu bay':'',c:d.st}}
     else if(sit==='rec')endIt={n:'Reconciliation – International',d:'Khu đối chiếu hành lý quốc tế',c:'DEP_REC01'};
-    title=(st.tab==='dep'?isl(+st.src):st.tsrc==='DEP_UNL01'?'Nối chuyến nội địa':'Nối chuyến quốc tế')+' → '+(sit==='recL0'?'bàn đối chiếu':sit==='rec'?'Reconciliation International':sit==='des'?'Destruction unit':P.dest[st.dst].name);
-    if($('tray').checked){const u=T[0].hit.filter(h=>V[h.v].k==='UN').pop();if(u){const t=P.tray(u.v);if(t){const k=track(t,'tray');k.hit=k.hit.filter((h,i)=>h.s>2&&!(V[h.v].k==='TUB'&&k.hit[i-1]&&V[k.hit[i-1].v].k==='TUB'));T.push(k)}}}
+    title=(st.tab==='dep'?'Quầy '+st.quay:st.tsrc==='DEP_UNL01'?'Nối chuyến nội địa':'Nối chuyến quốc tế')+' → '+(sit==='recL0'?'bàn đối chiếu':sit==='rec'?'Reconciliation International':sit==='des'?'Destruction unit':P.dest[st.dst].name);
+    if(st.tray!=='0'&&!NH){const u=T[0].hit.filter(h=>V[h.v].k==='UN').pop();if(u){const t=P.tray(u.v,st.tray==='2');if(t){const k=track(t,'tray');k.hit=k.hit.filter((h,i)=>h.s>2&&!(V[h.v].k==='TUB'&&k.hit[i-1]&&V[k.hit[i-1].v].k==='TUB'));T.push(k)}}}
   }else if(st.tab==='arr'){
-    const i=+st.asrc,u=P.st['ARR_AR'+p2(i+2)],l2=P.by('CIS',v=>v.u==='L2').flatMap(P.nd),e=D.arr;
-    mk(R.path(st.asit==='ok'?[P.nd(u),e]:[P.nd(u),l2,e]),'bag');
+    const i=+st.asrc,u=P.st['ARR_AR'+p2(i+2)],e=D.arr,c0=CC[i];if(c0<3)st.asit='ok';
+    let q=R.path([P.nd(u),e]),rf=-1;
+    if(st.asit!=='ok'){rf=P.st['ARR_TAG'+p2(c0+1)];const c=P.c(V[rf]),on=new Set(q.map(n=>Math.round(D.N[n][0])));
+      const cand=D.N.map((p,n)=>n).filter(n=>R.deg[n]&&Math.abs(D.N[n][0]-c[0])<16&&D.N[n][1]>1060&&D.N[n][1]<1099&&!on.has(Math.round(D.N[n][0]))).sort((a,b)=>Math.hypot(D.N[a][0]-c[0],D.N[a][1]-c[1])-Math.hypot(D.N[b][0]-c[0],D.N[b][1]-c[1]));
+      for(const n of cand){const k=R.path([P.nd(u),[n],e]);if(k){q=k;break}}}
+    mk(q,'bag');
     const t=T[0],fl=P.near(P.c(V[u]),P.by('FLS'));t.hit=t.hit.filter(h=>h.v!==u);t.hit.unshift({v:fl,s:0},{v:u,s:.5});
-    if(st.asit!=='ok'){const h=t.hit.findIndex(h=>V[h.v].u==='L2'),rf=P.near(P.c(V[t.hit[h].v]),P.by('RFID'));t.hit.splice(h+1,0,{v:rf,s:t.hit[h].s+14})}
+    if(rf>=0){const c=P.c(V[rf]);let b=1e9,sb=0;t.pts.forEach((p,k)=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1]);if(k&&d<b&&t.S[k]>t.hit.find(h=>V[h.v].k==='CIS').s+4){b=d;sb=t.S[k]}});t.hit.push({v:rf,s:sb});t.hit.sort((a,b)=>a.s-b.s)}
     const cc=CC[i];endIt={n:'Băng chuyền trả hành lý '+cc,d:'Reclaim Carousel · ARA'+(1002+((cc-1)>>1)),c:'ARR_CC'+p2(cc)};title='ARR_AR'+p2(i+2)+' → ARR_CC'+p2(cc);
     t.meta.forEach(m=>m[1]='ARA'+(1002+((cc-1)>>1)));
   }else{
-    const O=[['Đi – nội địa (DOM OOG)',129,'LAT'],['Đi – quốc tế (INT OOG)',1467,'LAT'],['Nối chuyến nội địa OOG','DEP_UNL03','DEP_ML10'],['Nối chuyến quốc tế OOG','DEP_UNL04','DEP_ML11'],['Đến – phía West',409,'A'],['Đến – phía East',1250,'A']][+st.osrc];
+    const O=[['Đi – nội địa (DOM OOG)',129,'LAT'],['Đi – quốc tế (INT OOG)',1467,'LAT'],['Nối chuyến quốc tế OOG','DEP_UNL04','DEP_ML11'],['Đến – nội địa (OOG DOM)',409,'A'],['Đến – quốc tế (OOG INT)',1250,'A']][+st.osrc];
     title=O[0];
     if(typeof O[1]==='string')mk(R.path([P.nd(P.st[O[1]]),P.nd(P.st[O[2]])]),'bag');
     else{const col=D.N.map((p,i)=>i).filter(i=>Math.abs(D.N[i][0]-O[1])<3&&R.deg[i]&&(O[2]==='A'?D.N[i][1]>1000:D.N[i][1]<420&&D.N[i][1]>260)).sort((a,b)=>D.N[a][1]-D.N[b][1]);
-      if(O[2]==='A'){mk(R.path([[col[col.length-1]],[col[0]]]),'bag');const t=T[0],h=t.hit.findIndex(h=>V[h.v].k==='CIS'),w=+st.osrc===4;t.hit.splice(h+1,0,{v:P.near(P.c(V[t.hit[h].v]),P.by('RFID')),s:t.hit[h].s+16});t.first={n:'Bàn con lăn nhận hành lý quá khổ',d:'Roller Table',c:w?'ARR_AR01':'ARR_AR24'};endIt={n:'Bàn con lăn trả hành lý quá khổ',d:'Roller Table',c:w?'ARR_CL01':'ARR_CL02'}}
+      if(O[2]==='A'){mk(R.path([[col[col.length-1]],[col[0]]]),'bag');const t=T[0],h=t.hit.findIndex(h=>V[h.v].k==='CIS'),w=+st.osrc===3;if(h>=0)t.hit.splice(h+1,0,{v:P.near(P.c(V[t.hit[h].v]),P.by('RFID')),s:t.hit[h].s+16});t.first={n:'Bàn con lăn nhận hành lý quá khổ',d:'Roller Table',c:w?'ARR_AR01':'ARR_AR24'};endIt={n:'Bàn con lăn trả hành lý quá khổ',d:'Roller Table',c:w?'ARR_CL01':'ARR_CL02'}}
       else{const la=P.by('LAT').find(i=>Math.abs(P.c(V[i])[0]-O[1])<9);mk(R.path([[col[0]],P.nd(la)]),'bag');T[0].first={n:'Quầy gửi hành lý quá khổ',d:'OOG Departure Drop-off · cân (W)',c:+st.osrc?'DEP_CI18':'DEP_CI01'}}}
   }
   // danh sách
   items=[];T.forEach((t,ti)=>{let L=[];
     if(t.first)L.push({s:0,...t.first});
-    t.hit.forEach(h=>{const [n,d,c]=nameOf(V[h.v]);L.push({s:h.s,n:V[h.v].k==='BIS'&&(st.tab==='tr'?st.tsit:st.sit)==='l3'?n+' (đi ngang qua)':n,d,c,v:h.v})});
+    t.hit.forEach(h=>{const [n,d,c]=nameOf(V[h.v]);L.push({s:h.s,n:V[h.v].k==='BIT'&&st.tab==='dep'&&st.sit==='bit'?(V[h.v].u==='rec'?'Đối chiếu hành lý với khách':L.some(x=>x.v===h.v)?'Đối chiếu đạt → trả hành lý về băng':n):t.kind==='tray'&&V[h.v].k==='TUB'?'Kho khay trống phía '+(P.c(V[h.v])[0]<830?'West':'East'):V[h.v].k==='BIS'&&(st.tab==='tr'?st.tsit:st.sit)==='l3'?n+' (đi ngang qua)':n,d,c,v:h.v})});
     if($('turn').checked)t.turn.forEach(h=>L.push({s:h.s,turn:1,n:(h.turn==='D'?'Rẽ nhánh ':'Nhập tuyến ')+h.deg,d:h.deg+(h.turn==='D'?' divert':' merge'),c:''}));
     let z='',zs=0;t.meta.forEach((m,i)=>{const l=LOOP[m[1]]||'';if(l!==z){z=l;zs=t.S[i];if(l){let e=i;while(e<t.meta.length&&(LOOP[t.meta[e][1]]||'')===l)e++;if(t.S[e]-zs>45)L.push({s:zs,z:l})}}});
     L.sort((a,b)=>a.s-b.s);L=L.filter((x,i)=>!(x.z&&i&&L[i-1].z===x.z));if(ti===0&&endIt)L.push({s:t.L,...endIt});
-    if(ti===1)items.push({t:1,s:0,z:'Khay rỗng quay về kho'});
+    if(ti===1)items.push({t:1,s:0,z:st.tray==='2'?'Khay trống về kho, rồi cấp lại cho Loader':'Khay trống về kho chứa khay'});
     L.forEach(x=>items.push({t:ti,...x}))});
   let n=0;items.forEach(i=>{if(!i.z&&!i.turn)i.no=++n;i.area=i.z?'':at(T[i.t],i.s).m[1]});
   $('ttl').textContent=title;$('sum').textContent=T.length?n+' thiết bị / điểm trên tuyến. Bấm một dòng để đưa hành lý tới đó.':'Không tìm thấy tuyến trên bản vẽ.';
@@ -204,10 +210,10 @@ function pickers(){const f=document.activeElement&&document.activeElement.id;
   const ds=Object.entries(P.dest).map(([k,d])=>[k,d.c?`${d.name} · ${d.st}`:`${d.name}${k==='DEP_ML03'?' (Rush Bag DOM)':k==='DEP_ML07'?' (Rush Bag INT)':''} · ${d.st}`]);
   const br=()=>st.brs&&st.brs.length>1?sel('br','Vào băng chuyền qua',[['','Đường ngắn nhất'],...st.brs]):'';
   let h='';
-  if(st.tab==='dep'){const fx=['recL0','rec','des'].includes(st.sit);h=sel('src','Đảo check-in',P.lines.map((_,i)=>[i,`${isl(i)} ${i%2?'phải':'trái'} · ${i<2?'DOM':'INT'}`]))+sel('ck','Hình thức gửi',[['CK','Quầy check-in'],['SBD','Self Bag Drop']])+sel('sit','Tình huống soi chiếu',Object.entries(SIT),'w')+(fx?'':sel('dst','Điểm đến',ds)+br())}
+  if(st.tab==='dep'){const fx=['recL0','rec','des'].includes(st.sit);h=sel('src','Đảo hành lý',P.lines.map((_,i)=>[i,iName(i)]),'w')+sel('quay','Quầy',quays(st.src).map((q,k)=>[q[1],q[1]+(k<4?' · Self Bag Drop':'')]))+sel('sit','Tình huống soi chiếu',Object.entries(SIT),'w')+(fx?'':sel('dst','Điểm đến',ds)+br())}
   else if(st.tab==='tr')h=sel('tsrc','Nguồn',[['DEP_UNL01','Nội địa · DEP_UNL01'],['DEP_UNL02','Quốc tế · DEP_UNL02']])+sel('tsit','Tình huống soi chiếu',Object.entries(SIT).filter(([k])=>!['bit','recL0'].includes(k)))+(['rec','des'].includes(st.tsit)?'':sel('dst','Điểm đến',ds)+br());
-  else if(st.tab==='arr')h=sel('asrc','Băng dỡ',CC.map((c,i)=>[i,`ARR_AR${p2(i+2)} → CC${p2(c)}`]))+sel('asit','Kết quả soi CIS cấp 1',[['ok','Đạt → ra băng chuyền'],['l2','Nghi ngờ → gắn thẻ, soi cấp 2']]);
-  else h=sel('osrc','Luồng quá khổ',[[0,'Đi – nội địa (DOM OOG)'],[1,'Đi – quốc tế (INT OOG)'],[2,'Nối chuyến nội địa OOG'],[3,'Nối chuyến quốc tế OOG'],[4,'Đến – phía West'],[5,'Đến – phía East']],'w');
+  else if(st.tab==='arr')h=sel('asrc','Băng dỡ',CC.map((c,i)=>[i,`ARR_AR${p2(i+2)} → CC${p2(c)}`]))+(CC[+st.asrc]<3?'':sel('asit','Kết quả soi CIS',[['ok','Đạt → ra băng chuyền'],['l2','Nghi ngờ → rẽ gắn thẻ RFID → ra băng chuyền']]));
+  else h=sel('osrc','Luồng quá khổ',[[0,'Đi – nội địa (DOM OOG)'],[1,'Đi – quốc tế (INT OOG)'],[2,'Nối chuyến quốc tế OOG'],[3,'Đến – nội địa (OOG DOM)'],[4,'Đến – quốc tế (OOG INT)']],'w');
   $('pick').innerHTML=h;$('lt').hidden=!T[0]||!T[0].hit.some(h=>D.V[h.v].k==='UN');if(f&&$(f))$(f).focus({preventScroll:true})}
 // vẽ
 const cB=$('cB'),cP=$('cP'),cT=$('cT'),map=$('map');let w=0,h=0,dpr=1,shapes=[],fitS=1;
@@ -243,7 +249,7 @@ function top(){const c=cT.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRe
     if(big){c.fillStyle=on||dn?'#fff':'#0b2f5f';c.font='600 11px "Be Vietnam Pro",sans-serif';c.fillText(x.no,px,(V?sy((V.b[1]+V.b[3])/2):Y)+.5)}});
   if(probe){const b=probe.b;c.strokeStyle='#e8491d';c.lineWidth=3;c.setLineDash([5,4]);c.strokeRect(sx(b[0])-4,sy(b[1])-4,(b[2]-b[0])*view.s+8,(b[3]-b[1])*view.s+8);c.setLineDash([])}
   if(T.length){const [i,s]=loc(pos),p=at(T[i],s);bag(c,sx(p.x),sy(p.y)-2,p.m[0],i>0)}}
-const NH=document.documentElement.classList.contains('nh')&&parent!==self;let nhEnd=-1,nhC=-2,nhOn=0;
+let nhEnd=-1,nhC=-2,nhOn=0;
 const tell=m=>parent.postMessage({mfd:1,...m},location.origin);
 function nhung(){ // gửi danh sách chặng trước Loader cho trang 3D
   const V=D.V,i=st.den3d?items.findIndex(x=>x.v!=null&&V[x.v].k==='LD'):-1;nhEnd=i;nhC=-2;nhOn=1;const L=(i<0?items:items.slice(0,i)).filter(x=>!x.z);
@@ -268,7 +274,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(b){setPlay(false);go
 $('play').onclick=()=>{setPlay(!play);if(play&&!follow){setFollow(true);center(true)}};$('prev').onclick=()=>{setPlay(false);step(-1)};$('next').onclick=()=>{setPlay(false);step(1)};
 $('spd').onclick=()=>{spd={.5:1,1:2,2:4,4:.5}[spd];$('spd').textContent=String(spd).replace('.',',')+'×'};
 $('seek').oninput=e=>{setPlay(false);probe=null;pos=e.target.value/1000*total();mark();if(follow)center(true);dirty=true};
-$('tray').onchange=()=>build(true);$('turn').onchange=()=>build(true);
+$('tray').onchange=()=>{st.tray=$('tray').value;build(true);if(!play)setPlay(!reduce)};$('turn').onchange=()=>build(true);
 const zoom=(f,x=w/2,y=h/2)=>{const ns=Math.max(fitS*.9,Math.min(14,view.s*f)),X=view.x+(x-w/2)/view.s,Y=view.y+(y-h/2)/view.s;view.s=ns;view.x=X-(x-w/2)/ns;view.y=Y-(y-h/2)/ns;dirty=true};
 $('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zf').onclick=()=>{setFollow(false);fit()};$('zc').onclick=()=>{setFollow(!follow);if(follow)center(true)};
 const pt=new Map();let moved=0;
@@ -285,10 +291,10 @@ cT.onkeydown=e=>{if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==
 const ro=new ResizeObserver(()=>{if(D)size()});
 const hot=window.claude&&window.claude.hot;
 async function start(old){
-  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=74').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
-  if(old&&old.st){Object.assign(st,old.st);$('tray').checked=!!old.tray;$('turn').checked=!!old.turn}
+  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=75').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
+  if(old&&old.st){Object.assign(st,old.st);$('tray').value=st.tray||'1';$('turn').checked=!!old.turn}
   R=makeRouter(D);P=makePlan(D,R);prep();$('load').remove();ro.observe(map);size();build();window.__sim={get s(){return{pos,total:total(),items,T,st}},go};if(NH){tell({san:1});if(NHQ)nhDo(NHQ)}else setPlay(!reduce);requestAnimationFrame(frame)}
-if(hot&&hot.snapshot)hot.snapshot(()=>({st:{...st,brs:null},tray:$('tray').checked,turn:$('turn').checked}));
+if(hot&&hot.snapshot)hot.snapshot(()=>({st:{...st,brs:null},turn:$('turn').checked}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }
 </script></body></html>

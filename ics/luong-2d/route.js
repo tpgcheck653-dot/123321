@@ -81,7 +81,7 @@ function makePlan(D,R){
   function way(start,li,sit,dst){
     const to=n=>({n,opt:{ban}}),b=li>=0?op[li]:-1;
     const S={ok:()=>[start,to(dst)],
-      bit:()=>{const x=V[b].b;return [start,{n:nd(b),opt:{ban:banL3}},{n:dst,opt:{ban:banL3,rev:p=>p[0]>x[0]-3&&p[0]<x[2]+3&&p[1]>x[1]&&p[1]<x[3]+50}}]},
+      bit:()=>{const x=V[b].b,rc=near(c(V[b]),recBit),y=V[rc].b;return [start,{n:nd(b),opt:{ban:banL3}},{n:nd(rc),opt:{ban:banL3}},{n:nd(b),opt:{ban:banL3,rev:p=>p[0]>Math.min(x[0],y[0])-3&&p[0]<Math.max(x[2],y[2])+3&&p[1]>y[1]-6&&p[1]<x[3]+2}},{n:dst,opt:{ban:banL3,rev:p=>p[0]>x[0]-3&&p[0]<x[2]+3&&p[1]>x[1]&&p[1]<x[3]+50}}]},
       recL0:()=>[start,{n:nd(b),opt:{ban:banL3}},{n:nd(near(c(V[b]),recBit)),opt:{ban:banL3}}],
       lc:()=>[start,to(all(lc)),to(dst)],mes:()=>[start,to(all(mes)),to(dst)],
       l3:()=>[start,{n:all(l3),opt:{ban:banB}},to(dst)],
@@ -90,6 +90,6 @@ function makePlan(D,R){
       des:()=>[start,{n:all(l3),opt:{ban:banB}},to(all(bis)),to(nd(st.DEP_DES01))]};
     return S[sit]()}
   const SD=k=>by('SD',v=>v.t[0]===k).flatMap(nd),TB=all(by('TUB')),LD=all(by('LD'));
-  const tray=un=>R.path([nd(un),SD('S'),TB,SD('D'),LD],{tray:1});
+  const tray=(un,full)=>R.path([nd(un),SD('S'),TB,...(full?[SD('D'),LD]:[])],{tray:1});
   return {way,tray,op,V,c,by,st,nd,near,lines,recBit,lc,mes,l3,bis,un,dest,rec01}}
 if(typeof module!=='undefined')module.exports={makeRouter,along,makePlan};
