@@ -1,3 +1,9 @@
+## v72 — Luồng hành lý ICS: tình huống đặc biệt
+- Luồng hành lý có thêm nhánh MES (không đọc được nhãn, chọn đảo MES West hoặc East) và nhánh EDS L3, hành lý rẽ khỏi loop rồi nhập lại và đi tiếp tới đảo chất.
+- Thêm các trường hợp H/L/W, Rush Bag, OOG, FLS theo MFD.
+- Chặng trước Loader có hình đảo check-in CI01 đến CI08 cắt từ MFD để minh họa.
+- Giảm độ phân giải khi xoay trên máy cảm ứng để bớt giật.
+
 ## v71 — Quản lý FDR trong ASE
 - Hệ thống ASE có thêm thẻ "Quản lý FDR" chứa toàn bộ phần quản lý 32 FDR (hồ sơ tủ, cổng mạng, dây cáp, mô phỏng đấu dây, báo cáo PDF) tại `ase/fdr/`.
 
