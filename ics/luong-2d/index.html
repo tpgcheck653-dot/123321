@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luồng hành lý 2D · ICS</title>
+<meta name="theme-color" content="#0b2f5c"><link rel="icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}button,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+body{margin:0;overflow-x:clip}
+:focus-visible{outline:3px solid #ff9a6b;outline-offset:2px}
+/* ===== Bố cục đồng bộ với web Tra cứu thiết bị Long Thành ===== */
+:root{--cob:#0b63ce;--sf:light-dark(#fff,#0f1f35);--c2:light-dark(#f4f8fd,#0b1a2d);--ln:light-dark(#d6e1ee,#1f3552);--acs:light-dark(#e1eeff,#12304f);--tx2:light-dark(#0b1a2e,#e8f0fb);--mu2:light-dark(#587089,#93a8c2);--pg:light-dark(#e9f0f9,#081322);--ac2:light-dark(#0b63ce,#4da3ff)}
+html,body{height:auto}
+body{display:block;overflow:auto;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--pg);color:var(--tx2);font-size:15px;line-height:1.55}
+.hero{position:relative;overflow:hidden;color:#fff;background:#081a35;min-height:300px;padding:env(safe-area-inset-top,0px) 0 0;z-index:1}
+.hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(6,22,48,.74),rgba(6,22,48,.4) 72%),linear-gradient(180deg,rgba(6,22,48,.2),rgba(6,22,48,.1))}
+.hin{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:30px 16px 96px;text-align:center}
+.toprow{text-align:left}.logo{display:inline-block;max-width:100%;background:#fff;border-radius:14px;padding:9px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.logo img{display:block;height:52px;width:auto;max-width:100%}
+.orgs{margin:14px 0 4px;text-align:center}.orgs b{display:block;font-size:clamp(20px,4.2vw,34px);font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.03em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}.orgs span{display:inline-block;margin-top:8px;font-size:clamp(14px,2.4vw,18px);font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#ffd27a;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hin h1{font:800 clamp(26px,5vw,44px)/1.08 "Be Vietnam Pro",sans-serif;letter-spacing:-.02em;margin:12px 0 8px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hin p{max-width:620px;margin:0 auto;font-size:16px;color:#e6f0fb}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 24px;position:relative;z-index:2}
+.panel{margin-top:-62px;background:var(--sf);border:1px solid var(--ln);border-radius:20px;box-shadow:0 18px 50px rgba(6,26,56,.22);padding:18px}
+.back{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:2px solid var(--ln);border-radius:12px;background:var(--c2);color:var(--tx2);font:600 14px "Be Vietnam Pro",sans-serif;text-decoration:none;margin-bottom:14px}.back:hover{border-color:var(--ac2)}
+.foot{text-align:center;color:var(--mu2);font-size:13.5px;padding:8px 16px calc(28px + env(safe-area-inset-bottom,0px));line-height:1.6}.foot b{color:var(--tx2)}
+@media (max-width:640px){.logo{padding:7px 12px}.logo img{height:40px}.orgs{margin-top:12px}.hin{padding:24px 14px 90px}.panel{padding:14px}}
+.vt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin:0 0 14px}.vt a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 12px;border:2px solid var(--ln);border-radius:14px;background:var(--c2);color:var(--tx2);font:600 15px/1.25 "Be Vietnam Pro",sans-serif;text-decoration:none}.vt a:hover{border-color:var(--ac2)}.vt [aria-current]{background:linear-gradient(135deg,#0b63ce,#00a6a6);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(11,99,206,.35)}
+:root{--navy:#0b2f5f;--nv:light-dark(#0b2f5f,#a9cdff);--ink:var(--tx2);--mut:var(--mu2);--line:var(--ln);--acc:#e8491d;--soft:var(--acs)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+#tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#tabs{border-bottom:2px solid var(--ln)}#tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600}
+#tabs [aria-selected=true]{color:var(--ac2);border-color:var(--ac2)}
+#pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 0}
+#pick label{display:grid;gap:3px;font-size:13px;color:var(--mut);font-weight:500}
+#pick select{width:100%;height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--c2);color:var(--ink);padding:0 8px;font-size:16px;text-overflow:ellipsis}
+#pick .w{grid-column:1/-1}
+</style>
+<header class="hero"><img class="art" alt="Nhà ga hành khách Cảng hàng không quốc tế Long Thành" src="../../assets/hero.jpg">
+<div class="hin"><div class="toprow"><a class="logo" href="../../" aria-label="Về trang chủ"><img src="../../assets/logo.jpg" alt="ACV · Cảng hàng không quốc tế Long Thành"></a></div><div class="orgs"><b>Trung tâm Khai thác ga Long Thành</b><span>Đội Cơ điện lạnh</span></div><h1>Luồng hành lý 2D</h1><p>Mô phỏng hành lý chạy trên sơ đồ MFD, hiện từng thiết bị đã đi qua kèm mã trạm và khu vực.</p></div></header>
+<div class="wrap"><div class="panel"><a class="back" href="../../">← Hệ thống BHS</a>
+<nav class="vt" aria-label="Kiểu xem"><a href="../">Mô hình 3D</a><a href="./" aria-current="page">Luồng 2D (MFD)</a></nav>
+<div id="tabs" role="tablist" aria-label="Luồng"></div>
+<main>
+<section id="left">
+<div id="pick"></div>
+<style>
+#map{position:relative;height:56svh;min-height:330px;background:#fff;border:1px solid var(--line);border-radius:14px;color:#10223a;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#cP{mix-blend-mode:multiply}
+#zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;border:1px solid #b6c4d5;border-radius:8px;background:#fff;font-size:20px;font-weight:600;display:grid;place-items:center}
+#zoom [aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#now{position:absolute;left:10px;top:10px;right:10px;width:fit-content;max-width:min(460px,calc(100% - 20px));background:var(--navy);color:#fff;border-radius:10px;padding:8px 12px;pointer-events:none}
+#now b{display:block;font-size:16px;line-height:1.25}#now span{display:block;font-size:13px;color:#cfdcee}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:var(--mut);padding:20px;text-align:center}
+#bar{display:flex;gap:8px;align-items:center;padding:10px 0;flex-wrap:wrap}
+#bar button{height:44px;min-width:44px;border:1px solid var(--ln);background:var(--c2);border-radius:8px;padding:0 12px;font-weight:600}
+#play{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff;min-width:104px!important}
+#seek{flex:1 1 100%;order:-1;accent-color:var(--acc);height:28px;margin:0}
+#opt{display:flex;flex-wrap:wrap;gap:0 18px;padding:0;font-size:15px}
+#opt label{display:flex;align-items:center;gap:8px;min-height:44px}#opt input{width:20px;height:20px;accent-color:var(--navy)}
+#key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 0 12px;font-size:13px;color:var(--mut)}
+#key i{display:inline-block;width:22px;height:7px;border-radius:2px;margin-right:6px;vertical-align:1px}
+</style>
+<div id="map"><canvas id="cB"></canvas><canvas id="cP"></canvas><canvas id="cT" tabindex="0" aria-label="Sơ đồ MFD với hành lý đang di chuyển"></canvas>
+<div id="now" aria-live="polite" hidden></div>
+<div id="zoom"><button id="zi" aria-label="Phóng to">+</button><button id="zo" aria-label="Thu nhỏ">−</button><button id="zf" aria-label="Xem toàn sơ đồ" title="Toàn sơ đồ"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button><button id="zc" aria-pressed="true" aria-label="Camera bám theo hành lý" title="Bám theo hành lý"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="5"/><path d="M10 1v5M10 14v5M1 10h5M14 10h5"/></svg></button></div>
+<div id="load">Đang tải bản vẽ MFD…</div></div>
+<div id="bar"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Vị trí trên tuyến"><button id="play">Chạy</button><button id="prev" aria-label="Thiết bị trước">‹ Trước</button><button id="next" aria-label="Thiết bị sau">Sau ›</button><button id="spd" aria-label="Tốc độ">1×</button></div>
+<div id="opt"><label id="lt"><input type="checkbox" id="tray"> Chạy tiếp vòng khay rỗng quay về</label><label><input type="checkbox" id="turn"> Hiện cả điểm rẽ và điểm nhập</label></div>
+<div id="key"><span><i style="background:#5b8fd6"></i>RAW Line (băng tải thường)</span><span><i style="background:#12b35a"></i>ICS – khay có hàng</span><span><i style="background:#f2b200"></i>ICS – khay rỗng</span><span><i style="background:#a8662f"></i>ICS – rỗng/có hàng</span></div>
+</section>
+<style>
+#right{padding:14px 0 8px}
+h2{font-size:18px;line-height:1.25;margin:0 0 2px}
+#sum{margin:0 0 10px;color:var(--mut);font-size:15px}
+#list{list-style:none;margin:0;padding:0}
+#list li{position:relative}
+#list li.z{display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--nv);background:var(--soft);padding:7px 10px;border-radius:6px;margin:4px 0}
+#list button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;min-height:52px}
+#list .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:2px solid #9fb0c4;color:var(--mut);background:var(--sf)}
+#list .done .n{background:var(--navy);border-color:var(--navy);color:#fff}
+#list .on{background:light-dark(#fff1eb,#43210f)}#list .on .n{background:var(--acc);border-color:var(--acc);color:#fff}
+#list .t{font-weight:600;line-height:1.3;display:block}#list .d{font-size:13px;color:var(--mut);display:block;line-height:1.35}
+#list code{font:600 13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--nv);text-align:right;white-space:nowrap}
+#list .turn button{min-height:44px;padding-block:5px}#list .turn .n{border-style:dashed;width:22px;height:22px;margin-left:3px}#list .turn .t{font-weight:500;font-size:14px}
+#note{font-size:13px;color:var(--mut);margin:16px 0 0;max-width:68ch}
+@media(max-width:480px){#bar{gap:6px}#bar button{padding:0 9px}#play{min-width:84px!important}}
+@media(min-width:900px){.wrap,.hin{max-width:1280px}main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px;height:clamp(600px,88vh,900px)}
+#left{display:flex;flex-direction:column;min-height:0}#pick{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}#pick .w{grid-column:auto}
+#map{flex:1;height:auto;min-height:200px}#seek{flex:1 1 200px;order:0}
+#right{border-left:1px solid var(--line);padding-left:16px;overflow-y:auto}}
+</style>
+<section id="right"><h2 id="ttl">Thiết bị hành lý đi qua</h2><p id="sum"></p><ol id="list"></ol>
+<p id="note">Tuyến lấy từ nét vẽ và mũi tên trong tài liệu 06393-031-01000-EN F (01/11/2024): sơ đồ trang 2, loại băng tải trang 3, khu vực trang 6, mã trạm trang 10. Thiết bị không có mã là do trang 10 không ghi. Khi có nhiều đường hợp lệ, trang chọn đường ngắn nhất trên bản vẽ; đường thực tế do hệ thống điều khiển quyết định. Tốc độ chạy chỉ để minh họa.</p></section>
+</main></div></div>
+<footer class="foot"><b>Cảng hàng không quốc tế Long Thành</b> · Tra cứu thiết bị theo hệ thống<br>Đội Cơ điện lạnh · Trung tâm Khai thác ga</footer>
+<script src="route.js?v=73"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const K={ // tên theo LEGEND của MFD + diễn giải
+CK:['Quầy check-in','Check-In · cân (W) và kiểm tra chiều dài (L)'],SBD:['Máy tự gửi hành lý','Self Bag Drop · cân (W) và kiểm tra chiều dài (L)'],
+H:['Kiểm tra chiều cao (H)','Height check'],HL:['Kiểm tra cao và dài (H, L)','Height / Length check'],HLW:['Kiểm tra cao, dài, rộng (H, L, W)','Height / Length / Width check'],
+CIS:['Máy soi CIS','Customs & Security Screening'],BITop:['Bàn kiểm tra – nhân viên mở/kiểm','BIT · Operator Inspection'],BITrec:['Bàn đối chiếu với khách','BIT · Reconcile'],
+S360:['Máy quét mã vạch 360°','360° barcode scanner'],S270:['Máy quét mã vạch 270°','270° barcode scanner'],
+LD:['Bộ nạp hành lý lên khay','Loader'],LL:['Kiểm tra đã nạp lên khay (L)','Load check'],LCME:['Trạm chỉnh khay và nhập mã tay','LC/ME · Load Correction & Manual Encoding'],
+EDS:['Máy phát hiện chất nổ','EDS · Explosive Detection System'],EDS3:['Máy phát hiện chất nổ cấp 3','EDS L3 · Explosive Detection System L3'],BIS:['Trạm kiểm tra hành lý cấp 4','BIS · Level 4 Baggage Inspection Station (ETD)'],
+FS:['Cửa cuốn chống cháy','Fire shutter'],SS:['Cửa cuốn an ninh','Security shutter'],FSS:['Cửa cuốn chống cháy / an ninh','Fire/Security shutter'],
+UN:['Bộ dỡ hành lý khỏi khay','Unloader'],U:['Kiểm tra khay đã dỡ hết (U)','Unload check'],C:['Kiểm tra khay có hàng / rỗng (C)','Content check'],
+MES:['Trạm nhập mã thủ công','MES · Manual Encoding'],TMZ:['Khu bảo trì khay','TMZ · Carrier Maintenance Zone'],BRP:['Vị trí lấy hành lý ra','BRP · Bag Removal Position'],
+LOAD:['Bàn chất hàng','Load'],UNLOAD:['Băng dỡ hành lý từ dolly','Unload'],LAT:['Băng tập kết ngang','Lateral'],LIFT:['Thang nâng hành lý','Vertical Transport C, S Lift'],
+FLS:['Trạm báo kiện đầu – kiện cuối','FLS · First – Last Bag Station'],RFID:['Trạm gắn thẻ RFID','Tag Station'],SDS:['Bộ xếp chồng khay (Stacker)','ICS stacker unit'],SDD:['Bộ tách chồng khay (De-stacker)','ICS de-stacker unit'],
+TUB:['Kho khay rỗng','Empty Tub Store'],DES:['Khu tiêu hủy','Destruction unit'],ROL:['Bàn con lăn','Roller Table']};
+const AR={ARA:'Arrival Area',CIA:'Check-in Area',LOA:'Loader Area',TSA:'Tub Storage Area',HBA:'Screening Area',LPA:'Loop Area',TRA:'Transport Area',UNA:'Unloader Area'};
+const LOOP={LPA1401:'Lower Loop West',LPA1402:'Lower Loop West',LPA1403:'Upper Loop West',LPA1404:'Upper Loop West',LPA1411:'Lower Loop East',LPA1412:'Lower Loop East',LPA1413:'Upper Loop East',LPA1414:'Upper Loop East'};
+const LT={R:'RAW Line',F:'ICS khay có hàng',E:'ICS khay rỗng',B:'ICS khay rỗng/có hàng'},LC={R:'#5b8fd6',F:'#12b35a',E:'#f2b200',B:'#a8662f','':'#5b8fd6'};
+const p2=n=>String(n).padStart(2,'0'),isl=i=>'CI'+p2((i>>1)+1);
+const SIT={ok:'Đạt ở mọi cấp soi',bit:'CIS nghi ngờ → kiểm tại BIT → cho đi tiếp',recL0:'CIS nghi ngờ → giữ lại đối chiếu với khách',lc:'Khay lệch / thiếu mã → trạm LC/ME',mes:'Không đọc được mã → trạm MES',l3:'Cần soi thêm cấp 3 → đạt',l4:'Cấp 3 chưa đạt → kiểm cấp 4 (BIS) → đạt',rec:'Không đạt cấp 4 → Reconciliation International',des:'Không đạt cấp 4 → Destruction unit'};
+const TAB={dep:'Hành lý đi',tr:'Nối chuyến',arr:'Hành lý đến',oog:'Quá khổ (OOG)'};
+const CC=[1,2,2,3,4,5,6,6,7,8,8,9,9,10,11,11,12,13,14,15,15,16];
+let D,W,R,P,st={tab:'dep',src:'2',ck:'CK',sit:'ok',dst:'C8',br:'',tsrc:'DEP_UNL01',tsit:'ok',asrc:'0',asit:'ok',osrc:'0'},T=[],items=[],cur=-1,pos=0,play=false,dwell=0,spd=1,follow=true,view={s:1,x:0,y:0},dirty=true,probe=null;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function endsOf(){return P.dest[st.dst].n}
+function depPath(n){const tr=st.tab==='tr',s=tr?P.nd(P.st[st.tsrc]):[P.lines[+st.src]];return R.path(P.way(s,tr?-1:+st.src,tr?st.tsit:st.sit,n))}
+function lastLoop(q){let l='';for(let i=1;i<q.length;i++){const e=R.edge(q[i-1],q[i]);if(LOOP[e[3]])l=LOOP[e[3]]}return l}
+function track(q,kind,pre){
+  let a=along(D,R,q,{tub:kind==='tray'}),pts=a.P.map(p=>[...p]),meta=[];
+  for(let i=1;i<q.length;i++){const e=R.edge(q[i-1],q[i]);meta.push([e[2],e[3]])}
+  let fill='',fa='';for(let i=0;i<meta.length;i++){if(meta[i][0])fill=meta[i][0];else meta[i][0]=fill;if(meta[i][1])fa=meta[i][1];else meta[i][1]=fa}
+  fill=fa='';for(let i=meta.length-1;i>=0;i--){if(meta[i][0])fill=meta[i][0];else meta[i][0]=fill||'R';if(meta[i][1])fa=meta[i][1];else meta[i][1]=fa}
+  let sh=0,cut=0;
+  if(pre){ // điểm đặt hành lý tại quầy
+    while(pts.length>1&&pts[1][1]<pre[1]){cut+=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]);pts.shift();meta.shift()}
+    if(Math.abs(pts[0][1]-pre[1])>.1){cut+=pre[1]-pts[0][1];pts[0]=[pts[0][0],pre[1]]}
+    sh=Math.abs(pre[0]-pts[0][0])-cut;pts.unshift(pre);meta.unshift(['R',meta[0][1]])}
+  const S=[0];for(let i=1;i<pts.length;i++)S.push(S[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  return {kind,pts,S,meta,L:S[S.length-1],hit:a.hit.map(h=>({...h,s:h.s+sh})).filter(h=>h.s>=0),turn:a.turn.map(h=>({...h,s:h.s+sh})).filter(h=>h.s>0),q}}
+function at(t,s){let a=0,b=t.S.length-1;while(b-a>1){const m=(a+b)>>1;t.S[m]<=s?a=m:b=m}const l=t.S[b]-t.S[a]||1,u=Math.max(0,Math.min(1,(s-t.S[a])/l)),p=t.pts[a],q=t.pts[b];return {x:p[0]+u*(q[0]-p[0]),y:p[1]+u*(q[1]-p[1]),i:a,m:t.meta[a]}}
+function nameOf(v){const k=v.k==='CHK'?v.t:v.k==='BIT'?'BIT'+v.u:v.k==='SD'?'SD'+v.t[0]:v.k;let [a,b]=K[k]||[v.k,''];
+  if(v.k==='CIS'&&v.u)a+=v.u==='L1'?' cấp 1':' cấp 2';if(v.k==='CIS'&&(v.s||'').startsWith('DEP')||v.k==='CIS'&&!v.s)a+=' cấp 0';return [a,b,v.s||'']}
+function build(keep){
+  T=[];probe=null;let title='',endIt=null;
+  const V=D.V,mk=(q,k,p)=>{if(q)T.push(track(q,k,p))};
+  if(st.tab==='dep'||st.tab==='tr'){
+    const sit=st.tab==='dep'?st.sit:st.tsit,fixed=['recL0','rec','des'].includes(sit);
+    let ends=endsOf(),brs=[];
+    if(!fixed&&ends.length>1){brs=ends.map(n=>{const q=depPath([n]);return q&&[String(n),lastLoop(q)]}).filter(Boolean);if(!brs.some(b=>b[0]===st.br))st.br='';if(st.br)ends=[+st.br]}
+    st.brs=brs;const q=depPath(ends);let pre=null,ck=-1;
+    if(st.tab==='dep'){const l=D.N[P.lines[+st.src]],left=+st.src%2===0;
+      ck=P.by(st.ck,v=>v.t==='W L').filter(i=>{const x=P.c(V[i])[0]-l[0];return left?x<0&&x>-22:x>0&&x<22}).sort((a,b)=>V[a].b[1]-V[b].b[1]).find(i=>P.c(V[i])[1]>=l[1]);pre=P.c(V[ck])}
+    mk(q,'bag',pre);if(ck>=0)T[0].hit.unshift({v:ck,s:0});
+    if(!fixed){const d=P.dest[st.dst];endIt={n:d.c?'Băng chuyền tập kết '+d.name:'Điểm đến '+d.name,d:d.c?'Make-up Carousel · chất lên dolly/ULD ra tàu bay':'',c:d.st}}
+    else if(sit==='rec')endIt={n:'Reconciliation – International',d:'Khu đối chiếu hành lý quốc tế',c:'DEP_REC01'};
+    title=(st.tab==='dep'?isl(+st.src):st.tsrc==='DEP_UNL01'?'Nối chuyến nội địa':'Nối chuyến quốc tế')+' → '+(sit==='recL0'?'bàn đối chiếu':sit==='rec'?'Reconciliation International':sit==='des'?'Destruction unit':P.dest[st.dst].name);
+    if($('tray').checked){const u=T[0].hit.filter(h=>V[h.v].k==='UN').pop();if(u){const t=P.tray(u.v);if(t){const k=track(t,'tray');k.hit=k.hit.filter((h,i)=>h.s>2&&!(V[h.v].k==='TUB'&&k.hit[i-1]&&V[k.hit[i-1].v].k==='TUB'));T.push(k)}}}
+  }else if(st.tab==='arr'){
+    const i=+st.asrc,u=P.st['ARR_AR'+p2(i+2)],l2=P.by('CIS',v=>v.u==='L2').flatMap(P.nd),e=D.arr;
+    mk(R.path(st.asit==='ok'?[P.nd(u),e]:[P.nd(u),l2,e]),'bag');
+    const t=T[0],fl=P.near(P.c(V[u]),P.by('FLS'));t.hit=t.hit.filter(h=>h.v!==u);t.hit.unshift({v:fl,s:0},{v:u,s:.5});
+    if(st.asit!=='ok'){const h=t.hit.findIndex(h=>V[h.v].u==='L2'),rf=P.near(P.c(V[t.hit[h].v]),P.by('RFID'));t.hit.splice(h+1,0,{v:rf,s:t.hit[h].s+14})}
+    const cc=CC[i];endIt={n:'Băng chuyền trả hành lý '+cc,d:'Reclaim Carousel · ARA'+(1002+((cc-1)>>1)),c:'ARR_CC'+p2(cc)};title='ARR_AR'+p2(i+2)+' → ARR_CC'+p2(cc);
+    t.meta.forEach(m=>m[1]='ARA'+(1002+((cc-1)>>1)));
+  }else{
+    const O=[['Đi – nội địa (DOM OOG)',129,'LAT'],['Đi – quốc tế (INT OOG)',1467,'LAT'],['Nối chuyến nội địa OOG','DEP_UNL03','DEP_ML10'],['Nối chuyến quốc tế OOG','DEP_UNL04','DEP_ML11'],['Đến – phía West',409,'A'],['Đến – phía East',1250,'A']][+st.osrc];
+    title=O[0];
+    if(typeof O[1]==='string')mk(R.path([P.nd(P.st[O[1]]),P.nd(P.st[O[2]])]),'bag');
+    else{const col=D.N.map((p,i)=>i).filter(i=>Math.abs(D.N[i][0]-O[1])<3&&R.deg[i]&&(O[2]==='A'?D.N[i][1]>1000:D.N[i][1]<420&&D.N[i][1]>260)).sort((a,b)=>D.N[a][1]-D.N[b][1]);
+      if(O[2]==='A'){mk(R.path([[col[col.length-1]],[col[0]]]),'bag');const t=T[0],h=t.hit.findIndex(h=>V[h.v].k==='CIS'),w=+st.osrc===4;t.hit.splice(h+1,0,{v:P.near(P.c(V[t.hit[h].v]),P.by('RFID')),s:t.hit[h].s+16});t.first={n:'Bàn con lăn nhận hành lý quá khổ',d:'Roller Table',c:w?'ARR_AR01':'ARR_AR24'};endIt={n:'Bàn con lăn trả hành lý quá khổ',d:'Roller Table',c:w?'ARR_CL01':'ARR_CL02'}}
+      else{const la=P.by('LAT').find(i=>Math.abs(P.c(V[i])[0]-O[1])<9);mk(R.path([[col[0]],P.nd(la)]),'bag');T[0].first={n:'Quầy gửi hành lý quá khổ',d:'OOG Departure Drop-off · cân (W)',c:+st.osrc?'DEP_CI18':'DEP_CI01'}}}
+  }
+  // danh sách
+  items=[];T.forEach((t,ti)=>{let L=[];
+    if(t.first)L.push({s:0,...t.first});
+    t.hit.forEach(h=>{const [n,d,c]=nameOf(V[h.v]);L.push({s:h.s,n:V[h.v].k==='BIS'&&(st.tab==='tr'?st.tsit:st.sit)==='l3'?n+' (đi ngang qua)':n,d,c,v:h.v})});
+    if($('turn').checked)t.turn.forEach(h=>L.push({s:h.s,turn:1,n:(h.turn==='D'?'Rẽ nhánh ':'Nhập tuyến ')+h.deg,d:h.deg+(h.turn==='D'?' divert':' merge'),c:''}));
+    let z='',zs=0;t.meta.forEach((m,i)=>{const l=LOOP[m[1]]||'';if(l!==z){z=l;zs=t.S[i];if(l){let e=i;while(e<t.meta.length&&(LOOP[t.meta[e][1]]||'')===l)e++;if(t.S[e]-zs>45)L.push({s:zs,z:l})}}});
+    L.sort((a,b)=>a.s-b.s);L=L.filter((x,i)=>!(x.z&&i&&L[i-1].z===x.z));if(ti===0&&endIt)L.push({s:t.L,...endIt});
+    if(ti===1)items.push({t:1,s:0,z:'Khay rỗng quay về kho'});
+    L.forEach(x=>items.push({t:ti,...x}))});
+  let n=0;items.forEach(i=>{if(!i.z&&!i.turn)i.no=++n;i.area=i.z?'':at(T[i.t],i.s).m[1]});
+  $('ttl').textContent=title;$('sum').textContent=T.length?n+' thiết bị / điểm trên tuyến. Bấm một dòng để đưa hành lý tới đó.':'Không tìm thấy tuyến trên bản vẽ.';
+  if(!keep){pos=0;cur=-1;dwell=0}pos=Math.min(pos,total());
+  pickers();renderList();mark();if(follow)center(true);dirty=true}
+const total=()=>T.reduce((a,t)=>a+t.L,0),loc=g=>{let i=0;while(i<T.length-1&&g>T[i].L){g-=T[i].L;i++}return [i,g]},glob=x=>(x.t?T[0].L:0)+x.s;
+function renderList(){$('list').innerHTML=items.map((x,i)=>x.z?`<li class="z">${esc(x.z)}</li>`:`<li class="${x.turn?'turn':''}"><button data-i="${i}"><span class="n">${x.no||''}</span><span><span class="t">${esc(x.n)}</span><span class="d">${esc([x.d,x.area&&!(x.d||'').includes(x.area)?x.area:''].filter(Boolean).join(' · '))}</span></span><code>${esc(x.c||'')}</code></button></li>`).join('')}
+function mark(){const g=pos+.6;let c=-1;items.forEach((x,i)=>{if(!x.z&&glob(x)<=g)c=i});
+  if(c!==cur||!$('list').querySelector('.on')){cur=c;[...$('list').children].forEach((li,i)=>{li.classList.toggle('done',i<c);li.classList.toggle('on',i===c)});
+    const li=$('list').children[c];if(li&&innerWidth>=900){const r=$('right');const y=li.offsetTop-r.offsetTop;if(y<r.scrollTop+40||y>r.scrollTop+r.clientHeight-120)r.scrollTo({top:y-r.clientHeight/3,behavior:reduce?'auto':'smooth'})}}
+  const el=$('now');if(!T.length){el.hidden=true;return}
+  const [ti,s]=loc(pos),m=at(T[ti],s).m,x=probe||items[c];el.hidden=!x;
+  if(x){const h=`<b>${x.no&&!probe?x.no+'. ':''}${esc(x.n)}</b><span>${esc(probe?[x.d,x.c].filter(Boolean).join(' · '):[x.c,LOOP[m[1]]||(m[1]?(AR[m[1].slice(0,3)]||'')+' '+m[1].slice(3):''),ti?'khay rỗng':LT[m[0]]].filter(Boolean).join(' · '))}</span>`;if(el._h!==h)el.innerHTML=el._h=h}
+  $('seek').value=total()?pos/total()*1000:0}
+// bộ chọn
+const opt=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
+const sel=(id,l,o,c='')=>`<label class="${c}">${l}<select id="${id}">${opt(o,st[id])}</select></label>`;
+function pickers(){const f=document.activeElement&&document.activeElement.id;
+  $('tabs').innerHTML=Object.entries(TAB).map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===st.tab}">${t}</button>`).join('');
+  const ds=Object.entries(P.dest).map(([k,d])=>[k,d.c?`${d.name} · ${d.st}`:`${d.name}${k==='DEP_ML03'?' (Rush Bag DOM)':k==='DEP_ML07'?' (Rush Bag INT)':''} · ${d.st}`]);
+  const br=()=>st.brs&&st.brs.length>1?sel('br','Vào băng chuyền qua',[['','Đường ngắn nhất'],...st.brs]):'';
+  let h='';
+  if(st.tab==='dep'){const fx=['recL0','rec','des'].includes(st.sit);h=sel('src','Đảo check-in',P.lines.map((_,i)=>[i,`${isl(i)} ${i%2?'phải':'trái'} · ${i<2?'DOM':'INT'}`]))+sel('ck','Hình thức gửi',[['CK','Quầy check-in'],['SBD','Self Bag Drop']])+sel('sit','Tình huống soi chiếu',Object.entries(SIT),'w')+(fx?'':sel('dst','Điểm đến',ds)+br())}
+  else if(st.tab==='tr')h=sel('tsrc','Nguồn',[['DEP_UNL01','Nội địa · DEP_UNL01'],['DEP_UNL02','Quốc tế · DEP_UNL02']])+sel('tsit','Tình huống soi chiếu',Object.entries(SIT).filter(([k])=>!['bit','recL0'].includes(k)))+(['rec','des'].includes(st.tsit)?'':sel('dst','Điểm đến',ds)+br());
+  else if(st.tab==='arr')h=sel('asrc','Băng dỡ',CC.map((c,i)=>[i,`ARR_AR${p2(i+2)} → CC${p2(c)}`]))+sel('asit','Kết quả soi CIS cấp 1',[['ok','Đạt → ra băng chuyền'],['l2','Nghi ngờ → gắn thẻ, soi cấp 2']]);
+  else h=sel('osrc','Luồng quá khổ',[[0,'Đi – nội địa (DOM OOG)'],[1,'Đi – quốc tế (INT OOG)'],[2,'Nối chuyến nội địa OOG'],[3,'Nối chuyến quốc tế OOG'],[4,'Đến – phía West'],[5,'Đến – phía East']],'w');
+  $('pick').innerHTML=h;$('lt').hidden=!T[0]||!T[0].hit.some(h=>D.V[h.v].k==='UN');if(f&&$(f))$(f).focus({preventScroll:true})}
+// vẽ
+const cB=$('cB'),cP=$('cP'),cT=$('cT'),map=$('map');let w=0,h=0,dpr=1,shapes=[],fitS=1;
+const BX=[28,62,1684,1172];
+function size(){const r=map.getBoundingClientRect();if(!r.width)return;w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,2.5);[cB,cP,cT].forEach(c=>{c.width=w*dpr;c.height=h*dpr});fitS=Math.min(w/(BX[2]-BX[0]),h/(BX[3]-BX[1]));if(follow&&T.length)center(true);else fit();dirty=true}
+const fit=()=>{view={s:fitS,x:(BX[0]+BX[2])/2,y:(BX[1]+BX[3])/2};dirty=true};
+const zoomS=()=>Math.max(fitS*1.02,Math.min(3.4,w/200));
+function center(hard){if(!T.length)return;const [i,s]=loc(pos),p=at(T[i],s);if(hard)view={s:zoomS(),x:p.x,y:p.y};else{const k=.14;view.x+=(p.x-view.x)*k;view.y+=(p.y-view.y)*k}dirty=true}
+const sx=x=>(x-view.x)*view.s+w/2,sy=y=>(y-view.y)*view.s+h/2;
+function prep(){shapes=W.s.map(a=>{const p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=2;k<a.length;k++){const q=a[k];for(let i=0;i<q.length;i+=2){const x=q[i]/10,y=q[i+1]/10;i?p.lineTo(x,y):p.moveTo(x,y);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}if(a[1])p.closePath();return {p,y:W.y[a[0]],b:[x0,y0,x1,y1],z:Math.max(x1-x0,y1-y0)}})}
+function base(){const c=cB.getContext('2d'),s=view.s;c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.fillRect(0,0,cB.width,cB.height);
+  const X0=view.x-w/2/s,X1=view.x+w/2/s,Y0=view.y-h/2/s,Y1=view.y+h/2/s;
+  c.setTransform(s*dpr,0,0,s*dpr,(w/2-view.x*s)*dpr,(h/2-view.y*s)*dpr);c.lineJoin='round';
+  for(const o of shapes){if(o.b[0]>X1||o.b[2]<X0||o.b[1]>Y1||o.b[3]<Y0||o.z*s<1)continue;const y=o.y;
+    if(y[2]){c.fillStyle=y[2];c.fill(o.p)}if(y[0]){c.strokeStyle=y[0];c.lineWidth=Math.max(y[1],.55/s);c.setLineDash(y[3]||[]);c.stroke(o.p)}}
+  c.setLineDash([]);c.textAlign='center';c.textBaseline='middle';
+  for(const t of W.t){const x=t[1]/10,y=t[2]/10,z=t[3]/10;if(z*s<3.2||x<X0-60||x>X1+60||y<Y0-60||y>Y1+60)continue;c.save();c.translate(x,y);if(t[4])c.rotate(-t[4]*Math.PI/180);c.fillStyle=t[5];c.font=(t[6]?'700 ':'')+z*.88+'px Arial,sans-serif';c.fillText(t[0],0,0,t[7]/10*1.05);c.restore()}}
+function route(){const c=cP.getContext('2d'),s=view.s;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cP.width,cP.height);c.setTransform(dpr,0,0,dpr,0,0);c.lineCap=c.lineJoin='round';
+  const [ci,cs]=loc(pos);T.forEach((t,ti)=>{if(ti>ci&&ti>0)c.globalAlpha=.3;
+    const lw=Math.max(4.5,5*s);let i=0;while(i<t.meta.length){let j=i;while(j<t.meta.length&&t.meta[j][0]===t.meta[i][0])j++;
+      const seg=(a,b,al)=>{c.globalAlpha=al;c.strokeStyle=LC[t.meta[i][0]];c.lineWidth=lw;c.beginPath();const p=at(t,a+1e-6);c.moveTo(sx(p.x),sy(p.y));for(let k=i;k<=j;k++)if(t.S[k]>a&&t.S[k]<b)c.lineTo(sx(t.pts[k][0]),sy(t.pts[k][1]));const q=at(t,b-1e-6);c.lineTo(sx(q.x),sy(q.y));c.stroke()};
+      const a=t.S[i],b=t.S[j],d=ti<ci?b:ti>ci?a:Math.max(a,Math.min(b,cs));c.lineCap='butt';if(d<b)seg(d,b,.38);if(d>a)seg(a,d,1);i=j}});c.globalAlpha=1;
+  items.forEach(x=>{if(x.v==null)return;const b=D.V[x.v].b;c.clearRect(sx(b[0]),sy(b[1]),(b[2]-b[0])*s,(b[3]-b[1])*s)})}
+function bag(c,x,y,ty,tray){c.save();c.translate(x,y);
+  if(ty!=='R'||tray){c.fillStyle='#24364c';c.beginPath();c.roundRect(-21,8,42,8,4);c.fill();c.fillStyle='#8fa3ba';c.beginPath();c.roundRect(-18,6,36,5,2.5);c.fill()}
+  if(!tray){c.strokeStyle='#7c220a';c.lineWidth=3;c.beginPath();c.roundRect(-6,-19,12,8,3);c.stroke();c.fillStyle='#e8491d';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.roundRect(-16,-13,32,22,5);c.fill();c.stroke();c.fillStyle='#b93410';c.fillRect(-9,-12,3,20);c.fillRect(6,-12,3,20);c.fillStyle='#fff';c.fillRect(-3,-5,6,7)}c.restore()}
+function top(){const c=cT.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cT.width,cT.height);c.setTransform(dpr,0,0,dpr,0,0);
+  const big=view.s>1.5;c.textAlign='center';c.textBaseline='middle';
+  items.forEach((x,i)=>{if(x.z||x.turn)return;const V=x.v!=null&&D.V[x.v],p=at(T[x.t],x.s),X=sx(p.x),Y=sy(p.y);if(X<-80||X>w+80||Y<-80||Y>h+80)return;const on=i===cur,dn=i<cur;
+    if(V&&(on||big)){c.strokeStyle=on?'#e8491d':dn?'#0b2f5f':'#7f93ab';c.lineWidth=on?3.5:2;const b=V.b,m=on?4:2;c.strokeRect(sx(b[0])-m,sy(b[1])-m,(b[2]-b[0])*view.s+2*m,(b[3]-b[1])*view.s+2*m)}
+    const r=big?11:on?6:3.5,ox=big&&V?Math.min((V.b[2]-V.b[0])*view.s/2+15,90):0;let px=big&&V?sx(V.b[2])+15:X;
+    c.beginPath();c.arc(px,big&&V?sy((V.b[1]+V.b[3])/2):Y,r,0,7);c.fillStyle=on?'#e8491d':dn?'#0b2f5f':'#fff';c.fill();c.strokeStyle=on?'#e8491d':'#0b2f5f';c.lineWidth=1.5;c.stroke();
+    if(big){c.fillStyle=on||dn?'#fff':'#0b2f5f';c.font='600 11px "Be Vietnam Pro",sans-serif';c.fillText(x.no,px,(V?sy((V.b[1]+V.b[3])/2):Y)+.5)}});
+  if(probe){const b=probe.b;c.strokeStyle='#e8491d';c.lineWidth=3;c.setLineDash([5,4]);c.strokeRect(sx(b[0])-4,sy(b[1])-4,(b[2]-b[0])*view.s+8,(b[3]-b[1])*view.s+8);c.setLineDash([])}
+  if(T.length){const [i,s]=loc(pos),p=at(T[i],s);bag(c,sx(p.x),sy(p.y)-2,p.m[0],i>0)}}
+let last=0;
+function frame(t){const dt=Math.min(60,t-last)/1000;last=t;
+  if(play&&T.length){if(dwell>0){dwell-=dt*spd}else{const o=pos;let n=pos+dt*85*spd;const x=items.find(x=>!x.z&&!x.turn&&glob(x)>o+.6&&glob(x)<=n);if(x){n=glob(x);dwell=.75}if(n>=total()){n=total();setPlay(false)}pos=n;mark()}
+    if(follow)center();dirty=true}
+  if(dirty){dirty=false;base();route();top()}requestAnimationFrame(frame)}
+function setPlay(v){if(v&&pos>=total()-.5){pos=0;cur=-1;mark()}play=v;if(v)probe=null;$('play').textContent=v?'Dừng':pos>=total()-.5?'Chạy lại':'Chạy';dirty=true}
+const setFollow=v=>{follow=v;$('zc').setAttribute('aria-pressed',v)};
+function go(i){const x=items[i];if(!x)return;probe=null;pos=glob(x);dwell=.75;setFollow(true);center(true);mark();if(!play)$('play').textContent=pos>=total()-.5?'Chạy lại':'Chạy';dirty=true}
+const step=d=>{let i=cur+d;while(items[i]&&(items[i].z))i+=d;if(items[i])go(i)};
+// sự kiện
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){st.tab=b.dataset.t;build();setPlay(!reduce)}};
+$('pick').onchange=e=>{st[e.target.id]=e.target.value;if(['src','dst','sit','tsit','tsrc'].includes(e.target.id))st.br='';build();setPlay(!reduce)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){setPlay(false);go(+b.dataset.i);if(innerWidth<900)$('map').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}};
+$('play').onclick=()=>{setPlay(!play);if(play&&!follow){setFollow(true);center(true)}};$('prev').onclick=()=>{setPlay(false);step(-1)};$('next').onclick=()=>{setPlay(false);step(1)};
+$('spd').onclick=()=>{spd={.5:1,1:2,2:4,4:.5}[spd];$('spd').textContent=String(spd).replace('.',',')+'×'};
+$('seek').oninput=e=>{setPlay(false);probe=null;pos=e.target.value/1000*total();mark();if(follow)center(true);dirty=true};
+$('tray').onchange=()=>build(true);$('turn').onchange=()=>build(true);
+const zoom=(f,x=w/2,y=h/2)=>{const ns=Math.max(fitS*.9,Math.min(14,view.s*f)),X=view.x+(x-w/2)/view.s,Y=view.y+(y-h/2)/view.s;view.s=ns;view.x=X-(x-w/2)/ns;view.y=Y-(y-h/2)/ns;dirty=true};
+$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zf').onclick=()=>{setFollow(false);fit()};$('zc').onclick=()=>{setFollow(!follow);if(follow)center(true)};
+const pt=new Map();let moved=0;
+cT.onpointerdown=e=>{cT.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1)moved=0};
+cT.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];
+  if(pt.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>6){setFollow(false);view.x-=(n[0]-o[0])/view.s;view.y-=(n[1]-o[1])/view.s;dirty=true}}
+  else{const q=[...pt].find(p=>p[0]!==e.pointerId)[1],a=Math.hypot(o[0]-q[0],o[1]-q[1])||1,b=Math.hypot(n[0]-q[0],n[1]-q[1]);moved=99;zoom(b/a,q[0],q[1])}
+  pt.set(e.pointerId,n)};
+cT.onpointerup=cT.onpointercancel=e=>{if(pt.size===1&&moved<=6&&e.type==='pointerup'&&D){const x=view.x+(e.offsetX-w/2)/view.s,y=view.y+(e.offsetY-h/2)/view.s,m=5/view.s;
+    const v=D.V.filter(v=>x>=v.b[0]-m&&x<=v.b[2]+m&&y>=v.b[1]-m&&y<=v.b[3]+m).sort((a,b)=>(a.b[2]-a.b[0])*(a.b[3]-a.b[1])-(b.b[2]-b.b[0])*(b.b[3]-b.b[1]))[0];
+    setPlay(false);if(v){const [n,d,c]=nameOf(v);probe={n,d,c,b:v.b}}else probe=null;mark();dirty=true}pt.delete(e.pointerId)};
+map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+cT.onkeydown=e=>{if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+const ro=new ResizeObserver(()=>{if(D)size()});
+const hot=window.claude&&window.claude.hot;
+async function start(old){
+  try{[D,W]=await Promise.all(['net.json','draw.json'].map(f=>fetch(f+'?v=73').then(r=>{if(!r.ok)throw 0;return r.json()})))}catch(e){$('load').textContent='Không tải được dữ liệu bản vẽ. Hãy tải lại trang.';return}
+  if(old&&old.st){Object.assign(st,old.st);$('tray').checked=!!old.tray;$('turn').checked=!!old.turn}
+  R=makeRouter(D);P=makePlan(D,R);prep();$('load').remove();ro.observe(map);size();build();window.__sim={get s(){return{pos,total:total(),items,T,st}},go};setPlay(!reduce);requestAnimationFrame(frame)}
+if(hot&&hot.snapshot)hot.snapshot(()=>({st:{...st,brs:null},tray:$('tray').checked,turn:$('turn').checked}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script></body></html>

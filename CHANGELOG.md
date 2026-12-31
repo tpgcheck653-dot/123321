@@ -1,3 +1,7 @@
+## v73 — Luồng hành lý 2D theo MFD
+- Trang mới `ics/luong-2d/`: hành lý chạy trên sơ đồ MFD (check-in, nối chuyến, hành lý đến, OOG), hiện từng thiết bị đi qua kèm mã trạm và khu vực, có các tình huống soi chiếu và vòng khay rỗng.
+- Thêm thẻ "Luồng hành lý 2D" trong mục BHS và nút chuyển "Mô hình 3D / Luồng 2D (MFD)" ở trang ICS.
+
 ## v72 — Luồng hành lý ICS: tình huống đặc biệt
 - Luồng hành lý có thêm nhánh MES (không đọc được nhãn, chọn đảo MES West hoặc East) và nhánh EDS L3, hành lý rẽ khỏi loop rồi nhập lại và đi tiếp tới đảo chất.
 - Thêm các trường hợp H/L/W, Rush Bag, OOG, FLS theo MFD.
