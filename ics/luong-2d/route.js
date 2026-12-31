@@ -89,7 +89,12 @@ function makePlan(D,R){
       rec:()=>[start,{n:all(l3),opt:{ban:banB}},to(all(bis)),to([rec01])],
       des:()=>[start,{n:all(l3),opt:{ban:banB}},to(all(bis)),to(nd(st.DEP_DES01))]};
     return S[sit]()}
-  const SD=k=>by('SD',v=>v.t[0]===k).flatMap(nd),TB=all(by('TUB')),LD=all(by('LD'));
-  const tray=(un,full)=>R.path([nd(un),SD('S'),TB,...(full?[SD('D'),LD]:[])],{tray:1});
-  return {way,tray,op,V,c,by,st,nd,near,lines,recBit,lc,mes,l3,bis,un,dest,rec01}}
+  // mỗi bên (West/East) có kho khay riêng: khay về kho cùng bên với chỗ dỡ
+  const mid=848,west=i=>c(V[i])[0]<mid,back=(un,w,full)=>{const g=l=>l.filter(i=>west(i)===w).flatMap(nd),sd=k=>by('SD',v=>v.t[0]===k);
+    return R.path([nd(un),g(sd('S')),g(by('TUB')),...(full?[g(sd('D')),g(by('LD'))]:[])],{tray:1})};
+  const over=(q,w)=>q.slice(1).reduce((a,v,i)=>a+((D.N[v][0]<mid)!==w?R.len(q[i],v):0),0);
+  // vài Unloader ở giữa (C6, đối chiếu/tiêu hủy) nhập thẳng vào loop bên kia: khay thuộc bên đó
+  const side=un=>{const w=west(un),q=back(un,w);return q&&over(q,w)<600?w:!w};
+  const tray=(un,full)=>back(un,side(un),full);
+  return {way,tray,side,op,V,c,by,st,nd,near,lines,recBit,lc,mes,l3,bis,un,dest,rec01}}
 if(typeof module!=='undefined')module.exports={makeRouter,along,makePlan};

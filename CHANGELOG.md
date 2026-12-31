@@ -1,3 +1,6 @@
+## v76 — Khay trống về đúng kho từng bên
+- Mỗi bên có kho chứa khay riêng: khay dỡ ở phía West về kho West, phía East về kho East (cả 2D và 3D). Trước đó trang chọn kho theo đường ngắn nhất nên có khay chạy sang bên kia.
+
 ## v75 — Luồng hành lý theo MFD BHS Revised 10/12/2026
 - Sơ đồ 2D cập nhật theo bản mới: cụm C5 đến C7, đường ra MES, nối chuyến soi CIS, hành lý đến bỏ soi cấp 2, đảo trả 1 và 2 không có CIS, bỏ OOG nối chuyến nội địa.
 - Đảo hành lý mang tên A đến J, chọn được từng quầy A1 đến J14 (4 quầy đầu mỗi dãy là Self Bag Drop), ở cả trang 2D và 3D.
