@@ -1,3 +1,9 @@
+## v79 — ICS 3D dựng lại từ file IFC
+- Hình khối 3D lấy từ file IFC (khoảng 148 nghìn đối tượng), có màu thật theo file gốc, đủ băng tải, thiết bị, sàn, cầu thang; bỏ phần chữ mô hình để nhẹ.
+- Chia 88 ô nhỏ (khoảng 20 MB), tải dần từ gần ra xa, đã giảm số tam giác còn khoảng 1,9 triệu.
+- Nhãn, đường vẽ, tìm kiếm và luồng hành lý giữ nguyên; nếu không tải được IFC thì dùng lại mô hình cũ.
+
+
 ## v78 — Khay trống về kho theo đảo xuất phát
 - Khay của đảo phía West (A đến E) luôn về kho West, đảo phía East (F đến J) luôn về kho East, dù hành lý dỡ ở băng chuyền nào. Nối chuyến tính theo Loader. Riêng J 1, J 2 và Reconciliation Domestic về kho nằm sát bên. Áp dụng cho cả 2D và 3D.
 

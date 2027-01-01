@@ -233,10 +233,22 @@ async function init3(){
   const l=await js('lib.json');LIB={n:l.n,f:l.f,s:l.s,v:new Int16Array(u8(l.v)),i:new Uint16Array(u8(l.i)),vo:[0],fo:[0]};
   l.n.forEach((n,k)=>{LIB.vo.push(LIB.vo[k]+n*3);LIB.fo.push(LIB.fo[k]+l.f[k])});
   look();seams().catch(()=>{});if(sel)go3(sel,1);else if(hot.length){line3();fit3(hot,1)}
+  try{await ifcLoad()}catch(e){console.error(e);X3.solid.visible=true;$('load').textContent='Không tải được mô hình IFC, dùng mô hình cũ.'}
   const t=X3.ctl.target,ord=[...SC.cols].sort((p,q)=>Math.abs(p*30+15-t.x)-Math.abs(q*30+15-t.x));let n=0;
   for(const c of ord){$('load').textContent=`Đang dựng mô hình ${Math.round(n++/ord.length*100)}%`;try{await coarse(c)}catch(e){console.error(e);$('load').textContent='Một phần mô hình chưa tải được. Hãy tải lại trang.';return}await nap()}
   $('load').textContent='';
 }
+
+// ---------- mô hình IFC: hình khối thật, có màu, chia ô ----------
+async function ifcLoad(){
+  mats();const ix=await js('m/index.json'),pal=new Uint8Array(ix.pal.flat());X3.ifc=new THREE.Group();X3.ifc.position.z=-Z0;X3.scene.add(X3.ifc);
+  const t=X3.ctl.target,L=ix.t.map(a=>[Math.hypot((a[1]+a[4])/2-t.x,(a[2]+a[5])/2-t.y),a]).sort((p,q)=>p[0]-q[0]);let n=0;
+  const one=async a=>{const r=await fetch('m/'+a[0]+'.bin');if(!r.ok)throw Error(a[0]);const B=await r.arrayBuffer(),h=new DataView(B),nv=h.getUint32(0,1),nt=h.getUint32(4,1),o=[8,12,16].map(k=>h.getFloat32(k,1)),st=[20,24,28].map(k=>h.getFloat32(k,1)),
+      q=new Int16Array(B,32,nv*3),ci=new Uint8Array(B,32+nv*6,nv),io=(32+nv*7+3)&~3,I=new Uint16Array(B.slice(io,io+nt*6)),V=new Float32Array(nv*3),C=new Uint8Array(nv*3);
+    for(let i=0;i<nv;i++){V[i*3]=o[0]+(q[i*3]+32768)*st[0];V[i*3+1]=o[1]+(q[i*3+1]+32768)*st[1];V[i*3+2]=o[2]+(q[i*3+2]+32768)*st[2];const c=ci[i]*3;C[i*3]=pal[c];C[i*3+1]=pal[c+1];C[i*3+2]=pal[c+2]}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(V,3));G.setAttribute('color',new THREE.BufferAttribute(C,3,true));G.setIndex(new THREE.BufferAttribute(I,1));G.computeBoundingSphere();X3.ifc.add(new THREE.Mesh(G,matS))};
+  for(let i=0;i<L.length;i+=3){await Promise.all(L.slice(i,i+3).map(x=>one(x[1])));n=Math.min(L.length,i+3);$('load').textContent=`Đang tải mô hình IFC ${Math.round(n/L.length*100)}%`;need();await nap();if(i===0)X3.solid.visible=false}
+  X3.ifcOK=1;X3.solid.visible=false;if(ovl){X3.scene.remove(ovl.M);ovl.M.geometry.dispose();ovl.n=0}need()}
 function home3(now){ // góc nhìn được lưu trong file gốc
   const v=SC.view,q=new THREE.Quaternion(v[3],v[4],v[5],v[6]),p=new THREE.Vector3(v[0],v[1],v[2]-Z0),d=new THREE.Vector3(0,0,-1).applyQuaternion(q),t=p.clone().addScaledVector(d,Math.max(8,(p.z-2)/Math.max(.2,-d.z)));
   move3(t,p.distanceTo(t),now,d.negate(),1)}
@@ -305,7 +317,7 @@ async function fine(at){ // chi tiết nhỏ, nét vẽ và chữ quanh nơi đa
   const R=RF(),ks=[],cs=new Set(),i0=v=>Math.floor((v-R)/TS),i1=v=>Math.floor((v+R)/TS);for(let i=i0(c.x);i<=i1(c.x);i++)for(let j=i0(c.y);j<=i1(c.y);j++){const dx=Math.max(i*TS-c.x,0,c.x-(i+1)*TS),dy=Math.max(j*TS-c.y,0,c.y-(j+1)*TS);if(dx*dx+dy*dy<=R*R){ks.push([dx*dx+dy*dy,i+'-'+j]);cs.add(Math.floor(i/2))}}
   try{await Promise.all([...cs].filter(x=>SC.cols.includes(x)).map(column))}catch{$('load').textContent='Chưa tải được chi tiết khu vực này.';return}if(me!==fineN)return;
   const keep=new Set(ks.map(k=>k[1]));for(const[k,t]of TL)if(t.f&&!keep.has(k)){for(const m of t.f){X3.scene.remove(m);m.geometry.dispose()}t.f=null}
-  for(const[,k]of ks.sort((p,q)=>p[0]-q[0])){const t=TL.get(k);if(!t||t.f)continue;{const f=b=>!(b&(1024|512|192)),sm=(b,g)=>b&256||ext(g)<TINY;t.f=build(t.D,(b,g)=>f(b)&&!sm(b,g)).concat(raw(build(t.D,(b,g)=>f(b)&&sm(b,g))))}for(const m of t.f)X3.scene.add(m);need();await nap();if(me!==fineN)return}}
+  for(const[,k]of ks.sort((p,q)=>p[0]-q[0])){const t=TL.get(k);if(!t||t.f)continue;{const f=b=>!(b&(1024|512|192)),sm=(b,g)=>b&256||ext(g)<TINY;t.f=build(t.D,(b,g)=>f(b)&&!sm(b,g)).concat(raw(build(t.D,(b,g)=>f(b)&&sm(b,g))))}for(const m of t.f){if(X3.ifcOK&&m.isMesh)m.visible=false;X3.scene.add(m)}need();await nap();if(me!==fineN)return}}
 function theme3(){need()}
 function clip3(){if(!X3)return;const l=LV[lv];X3.r.clippingPlanes=lv?[new THREE.Plane(new THREE.Vector3(0,0,1),-(Math.max(l[1],-100)-Z0)),new THREE.Plane(new THREE.Vector3(0,0,-1),Math.min(l[2],500)-Z0)]:[];need()}
 function size3(){if(!X3||!W)return;X3.r.setSize(W,H);X3.cam.aspect=W/H;X3.cam.updateProjectionMatrix();need()}
