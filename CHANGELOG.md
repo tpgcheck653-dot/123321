@@ -1,3 +1,6 @@
+## v81 — Khay trống đi thẳng, bỏ khúc cua chưa có
+- Sơ đồ MFD 2D: bỏ đoạn nối chữ U ở cuối đường Upper Loop West (chưa xây), khay trống đi thẳng tiếp rồi tới kho khay.
+
 ## v80 — Khay chờ tại Loader
 - Trước khi hành lý được nạp, thêm một khay rỗng chạy từ bộ tách chồng khay (khu khay trống) tới Loader và chờ nhận hành lý, có dòng chú thích trên thanh thông báo.
 
