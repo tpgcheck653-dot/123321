@@ -1,3 +1,6 @@
+## v83 — Khay rỗng từ kho chạy ra, gặp hành lý tại Loader (2D)
+- Sơ đồ MFD 2D: khay rỗng xuất phát từ kho khay trống, qua bộ tách chồng khay, chạy tới Loader đồng thời với hành lý và hai bên gặp nhau tại Loader.
+
 ## v82 — Khay chờ tại Loader trên sơ đồ 2D
 - Sơ đồ MFD 2D: trước khi hành lý tới Loader có một khay rỗng từ bộ tách chồng khay chạy tới Loader và chờ, kèm nhãn "Khay chờ đến Loader".
 

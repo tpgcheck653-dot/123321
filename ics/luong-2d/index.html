@@ -161,9 +161,9 @@ function build(keep){
     else if(sit==='rec')endIt={n:'Reconciliation – International',d:'Khu đối chiếu hành lý quốc tế',c:'DEP_REC01'};
     title=(st.tab==='dep'?'Quầy '+st.quay:st.tsrc==='DEP_UNL01'?'Nối chuyến nội địa':'Nối chuyến quốc tế')+' → '+(sit==='recL0'?'bàn đối chiếu':sit==='rec'?'Reconciliation International':sit==='des'?'Destruction unit':P.dest[st.dst].name);
     if(st.tray!=='0'&&!NH){const u=T[0].hit.filter(h=>V[h.v].k==='UN').pop();if(u){const t=P.tray(u.v,st.tab==='tr'?st.tsrc==='DEP_UNL01':+st.src<8,st.tray==='2');if(t){const k=track(t,'tray');k.hit=k.hit.filter((h,i)=>h.s>2&&!(V[h.v].k==='TUB'&&k.hit[i-1]&&V[k.hit[i-1].v].k==='TUB'));T.push(k)}}}
-    {const h=T[0]&&T[0].hit.find(h=>V[h.v].k==='LD');if(h){const q=P.wait(h.v);if(q&&q.length>1){const k=track(q,'tray');if(k.L>3)WT={t:k,s:h.s}}
-      if(!WT){const e=P.c(V[h.v]),d=P.by('SD',v=>v.t[0]==='D').map(i=>[i,Math.hypot(P.c(V[i])[0]-e[0],P.c(V[i])[1]-e[1])]).sort((a,b)=>a[1]-b[1])[0];
-        if(d&&d[1]<90){const a=P.c(V[d[0]]),pts=[[a[0],a[1]],[e[0],e[1]]];WT={t:{kind:'tray',pts,S:[0,d[1]],meta:[['R','']],L:d[1],hit:[],turn:[]},s:h.s}}}}}
+    {const h=T[0]&&T[0].hit.find(h=>V[h.v].k==='LD');if(h){const w=P.wait(h.v);if(w){const k=track(w.q,'tray'),e=P.c(V[h.v]),l=k.pts[k.pts.length-1],g=Math.hypot(e[0]-l[0],e[1]-l[1]);
+      if(!w.end&&g>.5){k.pts.push([e[0],e[1]]);k.S.push(k.L+g);k.meta.push(k.meta[k.meta.length-1]||['R','']);k.L+=g}
+      if(k.L>3)WT={t:k,s:h.s}}}}
   }else if(st.tab==='arr'){
     const i=+st.asrc,u=P.st['ARR_AR'+p2(i+2)],e=D.arr,c0=CC[i];if(c0<3)st.asit='ok';
     let q=R.path([P.nd(u),e]),rf=-1;
@@ -251,9 +251,9 @@ function top(){const c=cT.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRe
     c.beginPath();c.arc(px,big&&V?sy((V.b[1]+V.b[3])/2):Y,r,0,7);c.fillStyle=on?'#e8491d':dn?'#0b2f5f':'#fff';c.fill();c.strokeStyle=on?'#e8491d':'#0b2f5f';c.lineWidth=1.5;c.stroke();
     if(big){c.fillStyle=on||dn?'#fff':'#0b2f5f';c.font='600 11px "Be Vietnam Pro",sans-serif';c.fillText(x.no,px,(V?sy((V.b[1]+V.b[3])/2):Y)+.5)}});
   if(probe){const b=probe.b;c.strokeStyle='#e8491d';c.lineWidth=3;c.setLineDash([5,4]);c.strokeRect(sx(b[0])-4,sy(b[1])-4,(b[2]-b[0])*view.s+8,(b[3]-b[1])*view.s+8);c.setLineDash([])}
-  if(WT&&T.length){const [i,s]=loc(pos);if(i===0&&s<WT.s){const L=WT.t.L,d=WT.s-s,u=Math.max(0,Math.min(L,L-(d-25))),q=at(WT.t,u);
+  if(WT&&T.length){const [i,s]=loc(pos);if(i===0&&s<WT.s){const L=WT.t.L,d=WT.s-s,u=Math.max(0,Math.min(L,L*(1-d/WT.s))),q=at(WT.t,u);
     c.save();c.strokeStyle='rgba(242,178,0,.8)';c.lineWidth=Math.max(2,2*view.s);c.setLineDash([6,5]);c.beginPath();WT.t.pts.forEach((p,k)=>k?c.lineTo(sx(p[0]),sy(p[1])):c.moveTo(sx(p[0]),sy(p[1])));c.stroke();c.restore();
-    bag(c,sx(q.x),sy(q.y)-2,'R',true);c.save();c.fillStyle='#7a5200';c.font='600 12px "Be Vietnam Pro",sans-serif';c.textAlign='center';c.fillText(u>=L-.5?'Khay chờ tại Loader':'Khay chờ đến Loader',sx(q.x),sy(q.y)-26);c.restore()}}
+    bag(c,sx(q.x),sy(q.y)-2,'R',true);c.save();c.fillStyle='#7a5200';c.font='600 12px "Be Vietnam Pro",sans-serif';c.textAlign='center';c.fillText('Khay rỗng từ kho khay trống',sx(q.x),sy(q.y)-26);c.restore()}}
   if(T.length){const [i,s]=loc(pos),p=at(T[i],s);bag(c,sx(p.x),sy(p.y)-2,p.m[0],i>0)}}
 let nhEnd=-1,nhC=-2,nhOn=0;
 const tell=m=>parent.postMessage({mfd:1,...m},location.origin);
