@@ -1,3 +1,6 @@
+## v82 — Khay chờ tại Loader trên sơ đồ 2D
+- Sơ đồ MFD 2D: trước khi hành lý tới Loader có một khay rỗng từ bộ tách chồng khay chạy tới Loader và chờ, kèm nhãn "Khay chờ đến Loader".
+
 ## v81 — Khay trống đi thẳng, bỏ khúc cua chưa có
 - Sơ đồ MFD 2D: bỏ đoạn nối chữ U ở cuối đường Upper Loop West (chưa xây), khay trống đi thẳng tiếp rồi tới kho khay.
 

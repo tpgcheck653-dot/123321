@@ -94,6 +94,7 @@ function makePlan(D,R){
   const back=(un,w,full)=>{const no=new Set([...pick(sdk('S'),!w),...pick(by('TUB'),!w)]);
     return R.path([nd(un),pick(sdk('S'),w),pick(by('TUB'),w),...(full?[pick(sdk('D'),w),pick(by('LD'),w)]:[])],{tray:1,ban:no})};
   // J 1.x, J 2.x và Reconciliation Domestic nằm sát kho, băng khay chỉ dẫn về kho cùng bên
+  const wait=ldv=>{const p=c(V[ldv]);return R.path([pick(sdk('D'),true).concat(pick(sdk('D'),false)),by('LD',v=>Math.hypot(c(v)[0]-p[0],c(v)[1]-p[1])<30).flatMap(nd)],{tray:1})}; // khay rỗng chờ: từ bộ tách chồng khay tới Loader
   const side=(un,w)=>back(un,w)?w:!w,tray=(un,w,full)=>back(un,side(un,w),full);
-  return {way,tray,side,op,V,c,by,st,nd,near,lines,recBit,lc,mes,l3,bis,un,dest,rec01}}
+  return {way,tray,wait,side,op,V,c,by,st,nd,near,lines,recBit,lc,mes,l3,bis,un,dest,rec01}}
 if(typeof module!=='undefined')module.exports={makeRouter,along,makePlan};
