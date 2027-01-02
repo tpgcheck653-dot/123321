@@ -1,3 +1,6 @@
+## v80 — Khay chờ tại Loader
+- Trước khi hành lý được nạp, thêm một khay rỗng chạy từ bộ tách chồng khay (khu khay trống) tới Loader và chờ nhận hành lý, có dòng chú thích trên thanh thông báo.
+
 ## v79 — ICS 3D dựng lại từ file IFC
 - Hình khối 3D lấy từ file IFC (khoảng 148 nghìn đối tượng), có màu thật theo file gốc, đủ băng tải, thiết bị, sàn, cầu thang; bỏ phần chữ mô hình để nhẹ.
 - Chia 88 ô nhỏ (khoảng 20 MB), tải dần từ gần ra xa, đã giảm số tam giác còn khoảng 1,9 triệu.
